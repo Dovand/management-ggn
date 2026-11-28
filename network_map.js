@@ -1776,9 +1776,28 @@
         }
       }
 
-      // Prioritas 2: Exact Full Name (Hanya jika nama lengkap >= 6 karakter dan match persis, TANPA substring)
-      if (!m && cleanName && cleanName.length >= 6) {
-        const cand = clientsByName.get(cleanName) || clientsByUser.get(cleanName);
+      // Prioritas 1B: ID Pelanggan dengan suffix /000, /001, /0 dsb
+      if (!m && cleanId && cleanId.length >= 4 && !cleanId.startsWith('plg')) {
+        const baseId = cleanId.replace(/0+$/, '');
+        if (baseId && baseId.length >= 4) {
+          const cand = clientsByUser.get(baseId) || clientsByCommentId.get(baseId);
+          if (cand && !claimedClients.has(cand.pppoe_user)) {
+            m = cand;
+          }
+        }
+      }
+
+      // Prioritas 2: Full Name atau Name Prefix Matching
+      if (!m && cleanName && cleanName.length >= 4 && cleanName !== 'pelanggan' && cleanName !== 'unknown') {
+        let cand = clientsByName.get(cleanName) || clientsByUser.get(cleanName);
+        if (!cand) {
+          for (const [k, cl] of clientsByName) {
+            if (k.startsWith(cleanName) || cleanName.startsWith(k)) {
+              cand = cl;
+              break;
+            }
+          }
+        }
         if (cand && !claimedClients.has(cand.pppoe_user)) {
           m = cand;
         }
