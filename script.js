@@ -20445,6 +20445,16 @@ function renderModemTable() {
             modelRaw = 'F663NV3a';
         } else if (commentUpper.includes('XP663')) {
             modelRaw = 'XP663N';
+        } else if (commentUpper.includes('GM220')) {
+            modelRaw = 'GM220-S';
+        } else if (commentUpper.includes('F452')) {
+            modelRaw = 'F452';
+        } else if (commentUpper.includes('F451')) {
+            modelRaw = 'F451';
+        } else if (commentUpper.includes('HG8245')) {
+            modelRaw = 'HG8245H';
+        } else if (commentUpper.includes('JS-680') || commentUpper.includes('OPTINET')) {
+            modelRaw = 'OptiNet JS-680L';
         }
         let cleanModel = modelRaw ? modelRaw.replace(/^(ZTE|Huawei|ZTE\s+ONT)\s+/i, '').trim() : '';
         if (!cleanModel || cleanModel === '-' || cleanModel === 'Perangkat Pelanggan' || cleanModel === 'GPON ONT') {
@@ -20462,7 +20472,7 @@ function renderModemTable() {
 
         // Cek jika di comment ada serial ZTEG...
         if (!serialText || serialText === '-' || serialText === item.pppoe_user) {
-            const snM = (item.raw_comment || '').match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8})\b/i);
+            const snM = (item.raw_comment || '').match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8}|ZTGE[0-9A-Fa-f]{8}|FHTT[0-9A-Fa-f]{8})\b/i);
             if (snM) serialText = snM[1].toUpperCase();
         }
 
@@ -20845,6 +20855,9 @@ async function openModemHistoryModal(arg1, arg2, arg3) {
         if (!client) {
             client = allModemList.find(c => (c.pppoe_user || '').trim().toLowerCase() === cleanUser);
         }
+        if (!client) {
+            client = allModemList.find(c => (c.customer_name || '').trim().toLowerCase() === cleanUser);
+        }
     }
     if (!client && ip && ip !== '-' && ip !== '0.0.0.0' && /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip)) {
         client = allModemList.find(c => c.ip_address === ip);
@@ -20881,9 +20894,14 @@ async function openModemHistoryModal(arg1, arg2, arg3) {
     else if (rawComm.includes('F677')) cleanModel = 'F677';
     else if (rawComm.includes('F663')) cleanModel = 'F663NV3a';
     else if (rawComm.includes('XP663')) cleanModel = 'XP663N';
+    else if (rawComm.includes('GM220')) cleanModel = 'GM220-S';
+    else if (rawComm.includes('F452')) cleanModel = 'F452';
+    else if (rawComm.includes('F451')) cleanModel = 'F451';
+    else if (rawComm.includes('HG8245')) cleanModel = 'HG8245H';
+    else if (rawComm.includes('JS-680') || rawComm.includes('OPTINET')) cleanModel = 'OptiNet JS-680L';
 
     if (!cleanModel || cleanModel === '-' || cleanModel === 'Perangkat Pelanggan' || cleanModel === 'GPON ONT') {
-        cleanModel = cleanBrand === 'ZTE' ? 'F670L' : (cleanBrand === 'Huawei' ? 'HG8245H' : 'F670L');
+        cleanModel = '-';
     }
 
     let cleanSerial = (opt && opt.serial && opt.serial !== '-' && opt.serial !== cUser)
@@ -20891,7 +20909,7 @@ async function openModemHistoryModal(arg1, arg2, arg3) {
         : (client.serial && client.serial !== '-' && client.serial !== cUser ? client.serial : '-');
 
     if (!cleanSerial || cleanSerial === '-' || cleanSerial === cUser) {
-        const snM = (client.raw_comment || '').match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8})\b/i);
+        const snM = (client.raw_comment || '').match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8}|ZTGE[0-9A-Fa-f]{8}|FHTT[0-9A-Fa-f]{8})\b/i);
         if (snM) cleanSerial = snM[1].toUpperCase();
     }
     if (!cleanSerial || cleanSerial === '-' || cleanSerial === cUser) {

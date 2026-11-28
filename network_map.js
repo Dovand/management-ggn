@@ -750,11 +750,16 @@
 
       /* POPUP MODAL: SPEECH-BUBBLE STYLE DENGAN UJUNG LANCIP TEPAT DI TENGAH BAWAH MENGARAH KE PIN */
       .leaflet-popup {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
         max-width: calc(100vw - 20px) !important;
         margin-bottom: 0 !important;
         z-index: 999999 !important;
       }
       .leaflet-popup-content-wrapper {
+        position: relative !important;
+        margin: 0 auto !important;
         padding: 0 !important;
         border-radius: 14px !important;
         overflow: hidden !important;
@@ -778,13 +783,13 @@
       .leaflet-popup-tip-container {
         width: 28px !important;
         height: 14px !important;
-        position: absolute !important;
-        left: 50% !important;
-        top: 100% !important;
-        bottom: auto !important;
+        position: relative !important;
+        margin: -2px auto 0 !important;
+        left: auto !important;
         right: auto !important;
-        transform: translateX(-50%) !important;
-        margin: -2px 0 0 0 !important;
+        top: auto !important;
+        bottom: auto !important;
+        transform: none !important;
         padding: 0 !important;
         overflow: hidden !important;
         pointer-events: none !important;

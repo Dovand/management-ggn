@@ -144,7 +144,7 @@ function resolveOntSerial(mac, user, optSerial, rawComment = '') {
 
   // 1. Ekstrak Serial Number jika tercatat di rawComment
   if (rawComment) {
-    const snM = String(rawComment).match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10}|ZICG[0-9A-Fa-f]{8})\b/i) ||
+    const snM = String(rawComment).match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10}|ZICG[0-9A-Fa-f]{8}|ZTGE[0-9A-Fa-f]{8}|FHTT[0-9A-Fa-f]{8})\b/i) ||
       String(rawComment).match(/\bSN[:\s=]+([A-Za-z0-9_-]{8,16})\b/i);
     if (snM && isValidOntSerial(snM[1])) return snM[1].toUpperCase();
   }
@@ -436,22 +436,33 @@ const clientsMemoryCache = new Map();
 const activeClientTracker = new Map(); // username -> { isActive, ip, mac, lastSeen, lastOff }
 
 // Inisialisasi cepat dari disk cache agar request pertama langsung instan tanpa jeda
-try {
-  const staticClientsCacheFile = path.join(DATA_DIR, 'modem_clients_cache.json');
-  if (fs.existsSync(staticClientsCacheFile)) {
-    const rawDisc = fs.readFileSync(staticClientsCacheFile, 'utf8');
-    const parsedDisc = JSON.parse(rawDisc);
-    if (Array.isArray(parsedDisc) && parsedDisc.length > 0) {
-      clientsMemoryCache.set('all', {
-        data: parsedDisc,
-        time: Date.now()
-      });
-      console.log(`⚡ [MODEM CACHE] Memuat ${parsedDisc.length} klien seketika dari disk cache (modem_clients_cache.json)`);
+const diskClientsCache = new Map();
+function reloadDiskClientsCache() {
+  try {
+    const staticClientsCacheFile = path.join(DATA_DIR, 'modem_clients_cache.json');
+    if (fs.existsSync(staticClientsCacheFile)) {
+      const rawDisc = fs.readFileSync(staticClientsCacheFile, 'utf8');
+      const parsedDisc = JSON.parse(rawDisc);
+      if (Array.isArray(parsedDisc) && parsedDisc.length > 0) {
+        clientsMemoryCache.set('all', {
+          data: parsedDisc,
+          time: Date.now()
+        });
+        parsedDisc.forEach(c => {
+          if (c.pppoe_user) diskClientsCache.set(c.pppoe_user.toLowerCase().trim(), c);
+          if (c.mac_address && c.mac_address.length >= 12) {
+            const cm = c.mac_address.replace(/[^A-Fa-f0-9]/g, '').toUpperCase();
+            if (cm.length === 12) diskClientsCache.set(cm, c);
+          }
+        });
+        console.log(`⚡ [MODEM CACHE] Memuat ${parsedDisc.length} klien seketika dari disk cache (modem_clients_cache.json)`);
+      }
     }
+  } catch (e) {
+    console.warn('[MODEM CACHE] Gagal memuat disk cache awal:', e.message);
   }
-} catch (e) {
-  console.warn('[MODEM CACHE] Gagal memuat disk cache awal:', e.message);
 }
+reloadDiskClientsCache();
 
 // Record optical reading to history
 function recordOpticalHistory(key, record) {
@@ -688,6 +699,8 @@ function decodeHtmlEntities(str) {
 const MAC_OUI_DATABASE = {
   non_olt: [
     // Tenda (F3, N301, AC10, TX3, dll)
+    { prefix: '809FE4', brand: 'Tenda', model: 'Router / AP WiFi' },
+    { prefix: '909A4A', brand: 'TP-Link', model: 'Router / AP WiFi' },
     { prefix: 'D83214', brand: 'Tenda', model: 'Router / AP WiFi' },
     { prefix: '500FF5', brand: 'Tenda', model: 'Router / AP WiFi' },
     { prefix: 'B40F3B', brand: 'Tenda', model: 'Router / AP WiFi' },
@@ -747,7 +760,18 @@ const MAC_OUI_DATABASE = {
     { prefix: 'B4B055', brand: 'ZTE', model: 'GM220-S (XPON ONT)' },
     { prefix: '64F88A', brand: 'ZTE', model: 'GM220-S (GPON ONT)' },
     { prefix: 'B4E46B', brand: 'ZTE', model: 'GM220-S (GPON ONT)' },
+    { prefix: 'AC8B6A', brand: 'ZTE', model: 'GM220-S (GPON ONT)' },
     { prefix: 'D49E04', brand: 'ZTE', model: 'F477V2 / EPON ONT' },
+    // OptiNet ONT
+    { prefix: 'A48933', brand: 'OptiNet', model: 'JS-680L' },
+    // Huawei GPON ONT
+    { prefix: '20AB48', brand: 'Huawei', model: 'HG8245H' },
+    { prefix: 'F033E5', brand: 'Huawei', model: 'HG8245H' },
+    { prefix: '5434EF', brand: 'Huawei', model: 'HG8245H' },
+    { prefix: 'AC6175', brand: 'Huawei', model: 'HG8245H' },
+    { prefix: 'B44326', brand: 'Huawei', model: 'HG8245H' },
+    { prefix: '684AAE', brand: 'Huawei', model: 'HG8245H' },
+    { prefix: '785860', brand: 'Huawei', model: 'HG8245H' },
     // Huawei GPON ONT
     { prefix: '9C713A', brand: 'Huawei', model: 'HG8245H' },
     { prefix: '001E10', brand: 'Huawei', model: 'HG8245H' },
@@ -820,6 +844,11 @@ const MAC_OUI_DATABASE = {
     { prefix: '80B686', brand: 'ZTE', model: '-' },
     { prefix: '001146', brand: 'ZTE', model: '-' },
     { prefix: 'D8E844', brand: 'ZTE', model: '-' },
+    { prefix: '94BF80', brand: 'ZTE', model: '-' },
+    { prefix: '90869B', brand: 'ZTE', model: '-' },
+    { prefix: 'A0CFF5', brand: 'ZTE', model: '-' },
+    { prefix: '781D4A', brand: 'ZTE', model: '-' },
+    { prefix: '4CABFC', brand: 'ZTE', model: '-' },
 
     // Fiberhome ONT
     { prefix: '000FE2', brand: 'Fiberhome', model: 'AN5506' },
@@ -3636,6 +3665,32 @@ const server = http.createServer(async (req, res) => {
               : macInfo.model);
             const safeOptSerial = (bestOpt && isValidOntSerial(bestOpt.serial) && (!bestOpt.user || bestOpt.user === s.name)) ? bestOpt.serial : null;
             let serial = isHtb ? '-' : resolveOntSerial(mac, s.name, safeOptSerial, rawComment);
+
+            // Sinkronisasi dengan Disk Cache & OLT Config agar perangkat fisik tidak pernah hilang atau turun ke '-'
+            const cleanMUpper = String(mac || '').replace(/[^A-Fa-f0-9]/g, '').toUpperCase();
+            const diskClient = diskClientsCache.get(s.name.toLowerCase().trim()) || (cleanMUpper.length === 12 ? diskClientsCache.get(cleanMUpper) : null);
+            if (diskClient && !isHtb) {
+              if ((brand === '-' || brand === 'Unknown' || !brand) && diskClient.brand && diskClient.brand !== '-' && diskClient.brand !== 'Unknown') {
+                brand = diskClient.brand;
+              }
+              if ((model === '-' || model === 'Perangkat Pelanggan' || model === 'GPON ONT' || !model) && diskClient.model && diskClient.model !== '-' && diskClient.model !== 'Perangkat Pelanggan' && diskClient.model !== 'GPON ONT') {
+                model = diskClient.model;
+              }
+              if ((serial === '-' || !serial) && diskClient.serial && diskClient.serial !== '-' && isValidOntSerial(diskClient.serial)) {
+                serial = diskClient.serial;
+              }
+              if ((!bestOpt || bestOpt.rx_power === '-' || bestOpt.status === 'Port Closed') && diskClient.optical && diskClient.optical.rx_power && diskClient.optical.rx_power !== '-' && !diskClient.optical.rx_power.includes('Closed')) {
+                bestOpt = diskClient.optical;
+              }
+            }
+
+            const oltOnu = !isHtb ? findOltOnu(s.name, ipAddress, mac, r.id) : null;
+            if (oltOnu) {
+              if (oltOnu.brand && (brand === '-' || brand === 'Unknown' || !brand)) brand = oltOnu.brand;
+              if (oltOnu.model && oltOnu.model !== 'GPON ONT' && (model === '-' || !model)) model = oltOnu.model;
+              if (oltOnu.sn && isValidOntSerial(oltOnu.sn) && (serial === '-' || !serial)) serial = oltOnu.sn;
+            }
+
             if (serial && serial !== '-' && serial.length > 5) {
               if (claimedSerialsInService.has(serial)) {
                 serial = '-';
@@ -3800,9 +3855,16 @@ const server = http.createServer(async (req, res) => {
         time: Date.now()
       });
 
-      // Simpan ke static cache file agar map & frontend bisa memuat seketika tanpa nunggu router
+      // Simpan ke static cache file dan update memory cache agar data fisik selalu terjaga
       if (selectedRouter === 'all' && allClients.length > 500) {
         try {
+          allClients.forEach(c => {
+            if (c.pppoe_user) diskClientsCache.set(c.pppoe_user.toLowerCase().trim(), c);
+            if (c.mac_address && c.mac_address.length >= 12) {
+              const cm = c.mac_address.replace(/[^A-Fa-f0-9]/g, '').toUpperCase();
+              if (cm.length === 12) diskClientsCache.set(cm, c);
+            }
+          });
           fs.writeFileSync(path.join(DATA_DIR, 'modem_clients_cache.json'), JSON.stringify(allClients, null, 2), 'utf8');
         } catch (_) { }
       }
@@ -3910,10 +3972,13 @@ const server = http.createServer(async (req, res) => {
     let optHist = getHistList(opticalHistory, user, ip);
     let discHist = getHistList(disconnectHistory, user, ip);
 
-    // Fallback: Jika optHist kosong pada saat modem mati, ambil data redaman terakhir dari cache memory
+    // Fallback: Jika optHist kosong pada saat modem mati, ambil data redaman terakhir dari cache memory atau disk
     if (optHist.length === 0 && user) {
       const allClients = clientsMemoryCache.get('all')?.data || [];
-      const c = allClients.find(cl => (cl.pppoe_user || '').toLowerCase() === user.toLowerCase());
+      let c = allClients.find(cl => (cl.pppoe_user || '').toLowerCase() === user.toLowerCase());
+      if (!c) {
+        c = diskClientsCache.get(user.toLowerCase().trim());
+      }
       if (c && c.optical && c.optical.rx_power && c.optical.rx_power !== '-' && !c.optical.rx_power.includes('Closed')) {
         optHist = [{
           timestamp: c.last_logged_out && c.last_logged_out !== '-' ? c.last_logged_out : new Date().toISOString(),
@@ -3931,7 +3996,10 @@ const server = http.createServer(async (req, res) => {
     // Fallback: Jika discHist kosong, ambil dari catatan last_logged_out klien
     if (discHist.length === 0 && user) {
       const allClients = clientsMemoryCache.get('all')?.data || [];
-      const c = allClients.find(cl => (cl.pppoe_user || '').toLowerCase() === user.toLowerCase());
+      let c = allClients.find(cl => (cl.pppoe_user || '').toLowerCase() === user.toLowerCase());
+      if (!c) {
+        c = diskClientsCache.get(user.toLowerCase().trim());
+      }
       if (c && c.last_logged_out && c.last_logged_out !== '-') {
         discHist = [{
           logged_out: c.last_logged_out,
