@@ -133,9 +133,11 @@ try {
 function isValidOntSerial(sn) {
   if (!sn || sn === '-' || sn === 'undefined' || sn.length < 8) return false;
   const s = String(sn).trim().toUpperCase();
-  if (s.startsWith('ZTEG') || s.startsWith('ZTGE') || s.startsWith('RTEG') || s.startsWith('ZXIC') || s.startsWith('ZICG') || s.startsWith('HWTC') || s.startsWith('485754') || s.startsWith('ALCL') || s.startsWith('ISKT') || s.startsWith('FHTT')) return true;
+  if (s.startsWith('ZTEG') || s.startsWith('ZTGE') || s.startsWith('RTEG') || s.startsWith('RTEE') || s.startsWith('ZXIC') || s.startsWith('ZICG') || s.startsWith('HWTC') || s.startsWith('485754') || s.startsWith('ALCL') || s.startsWith('ISKT') || s.startsWith('FHTT') || s.startsWith('QXT') || s.startsWith('ELWR')) return true;
+  if (/^[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}$/i.test(s)) return true; // Format MAC / PON Serial EPON F677
+  if (/^[0-9A-F]{16,18}$/i.test(s)) return true; // Format Serial Hex F451/F452/F460
   if (s.match(/^[0-9]{4}[A-Z][0-9]{7}[A-Z]$/i)) return true;
-  if (s.match(/^[0-9A-F]{12}$/i)) return false; // Blokir mutlak MAC Address yang menyamar jadi SN!
+  if (s.match(/^[0-9A-F]{12}$/i)) return false; // Blokir mutlak raw MAC tanpa format
   return true;
 }
 
@@ -1142,42 +1144,55 @@ function formatMikrotikDateStr(str) {
   return str;
 }
 
-// Socket Connection Helper (Direct network/VPN socket to customer modem)
+// Socket Connection Helper (Direct network/VPN socket to customer modem or SOCKS4 proxy on MikroTik)
 function connectSocket(targetIp, targetPort, routerHost = null, timeout = 2500) {
   return new Promise((resolve, reject) => {
-    let done = false;
-    const socket = new net.Socket();
-    const hardTimer = setTimeout(() => {
-      if (!done) {
-        done = true;
-        try { socket.destroy(); } catch (_) { }
-        reject(new Error('Timeout connectSocket'));
-      }
-    }, timeout);
+    let isDone = false;
+    const isDirectSubnet = targetIp.startsWith('10.10.') || targetIp.startsWith('10.12.') || targetIp.startsWith('172.16.5.');
+    
+    if (isDirectSubnet) {
+      const s = new net.Socket();
+      s.setTimeout(timeout);
+      s.connect(targetPort, targetIp, () => {
+        if (!isDone) { isDone = true; resolve(s); }
+      });
+      s.on('error', () => {
+        if (!isDone) { isDone = true; trySocks(); }
+      });
+      s.on('timeout', () => {
+        s.destroy();
+        if (!isDone) { isDone = true; trySocks(); }
+      });
+      return;
+    }
 
-    socket.setTimeout(timeout);
-    socket.connect(targetPort, targetIp, () => {
-      if (!done) {
-        done = true;
-        clearTimeout(hardTimer);
-        resolve(socket);
-      }
-    });
-    socket.on('error', (err) => {
-      if (!done) {
-        done = true;
-        clearTimeout(hardTimer);
-        reject(err);
-      }
-    });
-    socket.on('timeout', () => {
-      if (!done) {
-        done = true;
-        clearTimeout(hardTimer);
-        try { socket.destroy(); } catch (_) { }
-        reject(new Error('Timeout Direct Socket'));
-      }
-    });
+    trySocks();
+
+    function trySocks() {
+      if (!routerHost) return reject(new Error('No routerHost for SOCKS'));
+      let sDone = false;
+      const sock = new net.Socket();
+      sock.setTimeout(timeout);
+      sock.connect(2080, routerHost, () => {
+        const ipParts = targetIp.split('.').map(Number);
+        const portHigh = (targetPort >> 8) & 0xff;
+        const portLow = targetPort & 0xff;
+        sock.write(Buffer.from([0x04, 0x01, portHigh, portLow, ...ipParts, 0x00]));
+      });
+      sock.once('data', d => {
+        if (!sDone) {
+          sDone = true;
+          if (d[0] === 0x00 && d[1] === 0x5a) {
+            resolve(sock);
+          } else {
+            sock.destroy();
+            reject(new Error('SOCKS4 rejected: ' + d.toString('hex')));
+          }
+        }
+      });
+      sock.on('error', (err) => { if (!sDone) { sDone = true; reject(err); } });
+      sock.on('timeout', () => { if (!sDone) { sDone = true; sock.destroy(); reject(new Error('SOCKS4 timeout')); } });
+    }
   });
 }
 
@@ -1283,7 +1298,7 @@ function decodeTransfer(val) {
 // - ZTE F663NV3a: superadmin / suportadmin
 // - ZTE XP663N: superadmin / suportadmin (SHA-256 hashed password)
 async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
-  return new Promise((resolve) => {
+  return new Promise(async (resolve) => {
     let isDone = false;
     let req = null;
     const cleanup = (val) => {
@@ -1297,15 +1312,26 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
 
     const hardTimer = setTimeout(() => cleanup(null), 15000);
     const timeoutMs = 2500;
-    const createConn = (routerHost && ip && (ip.startsWith('172.') || ip.startsWith('10.') || ip.startsWith('192.168.')))
-      ? (options, cb) => connectSocket(ip, targetPort, routerHost, timeoutMs).then(s => cb(null, s)).catch(cb)
-      : undefined;
-
-    const reqOptions = { timeout: timeoutMs, headers: { 'User-Agent': 'Mozilla/5.0' } };
-    if (createConn) reqOptions.createConnection = createConn;
 
     try {
-      req = http.get(`http://${ip}:${targetPort}/`, reqOptions, (res) => {
+      let initSock = null;
+      try {
+        initSock = await connectSocket(ip, targetPort, routerHost, timeoutMs);
+      } catch (connErr) {
+        return cleanup(null);
+      }
+
+      const reqOptions = {
+        hostname: ip,
+        port: targetPort,
+        path: '/',
+        method: 'GET',
+        headers: { 'Host': ip, 'User-Agent': 'Mozilla/5.0' },
+        createConnection: () => initSock,
+        timeout: timeoutMs
+      };
+
+      req = http.request(reqOptions, (res) => {
         let html = '';
         const initCookies = (res.headers['set-cookie'] || []).map(c => c.split(';')[0]).join('; ');
         res.on('data', c => html += c);
@@ -1443,21 +1469,29 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
             }
             const postData = querystring.stringify(postObj);
 
-            const loginAttempt = await new Promise((lResolve) => {
+            const loginAttempt = await new Promise(async (lResolve) => {
+              let pSock = null;
+              try {
+                pSock = await connectSocket(ip, targetPort, routerHost, 2000);
+              } catch (_) {
+                return lResolve(false);
+              }
+
               const pReqOptions = {
                 hostname: ip,
                 port: targetPort,
                 path: '/',
                 method: 'POST',
                 headers: {
+                  'Host': ip,
                   'Content-Type': 'application/x-www-form-urlencoded',
                   'Content-Length': Buffer.byteLength(postData),
                   'Cookie': initCookies || '',
                   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
                 },
-                timeout: 1500
+                createConnection: () => pSock,
+                timeout: 2000
               };
-              if (createConn) pReqOptions.createConnection = createConn;
               const pReq = http.request(pReqOptions, (pRes) => {
                 let pBody = '';
                 pRes.on('data', c => pBody += c);
@@ -1510,36 +1544,51 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           const allCookieHeader = [...(initCookies ? [initCookies] : []), ...sessionCookies.map(c => c.split(';')[0])].join('; ');
 
           // Kunjungi /start.ghtml untuk registrasi & aktivasi sesi di mini web server ZTE
-          await new Promise((pRes) => {
+          await new Promise(async (pRes) => {
+            let sSock = null;
+            try {
+              sSock = await connectSocket(ip, targetPort, routerHost, timeoutMs);
+            } catch (_) { return pRes(); }
             const sOptions = {
               hostname: ip,
               port: targetPort,
               path: '/start.ghtml',
-              headers: { 'Cookie': allCookieHeader, 'User-Agent': 'Mozilla/5.0' },
+              headers: { 'Host': ip, 'Cookie': allCookieHeader, 'User-Agent': 'Mozilla/5.0' },
+              createConnection: () => sSock,
               timeout: timeoutMs
             };
-            if (createConn) sOptions.createConnection = createConn;
-            http.get(sOptions, (r) => { r.resume(); r.on('end', pRes); }).on('error', () => pRes());
+            const sReq = http.request(sOptions, (r) => { r.resume(); r.on('end', pRes); });
+            sReq.on('error', () => pRes());
+            sReq.on('timeout', () => { sReq.destroy(); pRes(); });
+            sReq.end();
           });
 
-          const fetchPage = (pageName) => new Promise((pRes) => {
+          const fetchPage = (pageName) => new Promise(async (pRes) => {
+            let fSock = null;
+            try {
+              fSock = await connectSocket(ip, targetPort, routerHost, timeoutMs);
+            } catch (_) { return pRes(''); }
             const fOptions = {
               hostname: ip,
               port: targetPort,
               path: `/getpage.gch?pid=1002&nextpage=${pageName}`,
               headers: {
+                'Host': ip,
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'Cookie': allCookieHeader,
                 'Connection': 'close'
               },
+              createConnection: () => fSock,
               timeout: timeoutMs
             };
-            if (createConn) fOptions.createConnection = createConn;
-            http.get(fOptions, (r) => {
+            const fReq = http.request(fOptions, (r) => {
               let buf = '';
               r.on('data', c => buf += c);
               r.on('end', () => pRes(buf));
-            }).on('error', () => pRes(''));
+            });
+            fReq.on('error', () => pRes(''));
+            fReq.on('timeout', () => { fReq.destroy(); pRes(''); });
+            fReq.end();
           });
 
           // 1. Coba halaman status perangkat dev info
@@ -1626,7 +1675,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
 
           // 2. Jika rxVal belum ada, coba status link PON / GPON
           if (rxVal === null) {
-            const isEpon = tUpper.includes('XP663') || tUpper.includes('F451') || tUpper.includes('EPON') || tUpper.includes('GM220');
+            const isEpon = tUpper.includes('XP663') || tUpper.includes('F451') || tUpper.includes('EPON') || tUpper.includes('GM220') || tUpper.includes('F677') || (inforMap['pon mode'] && inforMap['pon mode'].toUpperCase().includes('EPON'));
             const candidatePages = isEpon
               ? ['epon_status_link_info_t.gch', 'pon_status_link_info_t.gch', 'status_pon_status_t.gch', 'page_pon_status_link_info_t.gch', 'status_optical_info_t.gch', 'pon_optical_info_t.gch', 'gpon_status_link_t.gch']
               : ['gpon_status_link_t.gch', 'pon_status_link_info_t.gch', 'status_pon_status_t.gch', 'page_pon_status_link_info_t.gch', 'status_optical_info_t.gch', 'pon_optical_info_t.gch', 'epon_status_link_info_t.gch'];
