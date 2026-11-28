@@ -133,7 +133,7 @@ try {
 function isValidOntSerial(sn) {
   if (!sn || sn === '-' || sn === 'undefined' || sn.length < 8) return false;
   const s = String(sn).trim().toUpperCase();
-  if (s.startsWith('ZTEG') || s.startsWith('RTEG') || s.startsWith('ZXIC') || s.startsWith('ZICG') || s.startsWith('HWTC') || s.startsWith('485754') || s.startsWith('ALCL') || s.startsWith('ISKT') || s.startsWith('FHTT')) return true;
+  if (s.startsWith('ZTEG') || s.startsWith('ZTGE') || s.startsWith('RTEG') || s.startsWith('ZXIC') || s.startsWith('ZICG') || s.startsWith('HWTC') || s.startsWith('485754') || s.startsWith('ALCL') || s.startsWith('ISKT') || s.startsWith('FHTT')) return true;
   if (s.match(/^[0-9]{4}[A-Z][0-9]{7}[A-Z]$/i)) return true;
   if (s.match(/^[0-9A-F]{12}$/i)) return false; // Blokir mutlak MAC Address yang menyamar jadi SN!
   return true;
@@ -787,39 +787,39 @@ const MAC_OUI_DATABASE = {
     { prefix: 'F4C4D5', brand: 'Huawei', model: 'HG8245H' },
     { prefix: 'F84ABF', brand: 'Huawei', model: 'HG8245H' },
 
-    // ZTE GPON ONT (Termasuk Dual Band F670L, F677, F663, XP663)
-    { prefix: '9016BA', brand: 'ZTE', model: 'F670L' },
-    { prefix: '689FF0', brand: 'ZTE', model: 'F670L' },
-    { prefix: '004A77', brand: 'ZTE', model: 'F670L' },
-    { prefix: '74B57E', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'C4A366', brand: 'ZTE', model: 'F670L' },
-    { prefix: '981333', brand: 'ZTE', model: 'F670L' },
-    { prefix: '688AF0', brand: 'ZTE', model: 'F670L' },
-    { prefix: '30D386', brand: 'ZTE', model: 'F670L' },
-    { prefix: '083FBC', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'D0608C', brand: 'ZTE', model: 'F670L' },
-    { prefix: '702E22', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'F4E4AD', brand: 'ZTE', model: 'F670L' },
-    { prefix: '78C1A7', brand: 'ZTE', model: 'F670L' },
-    { prefix: '48A74E', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'D8A8C8', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'A091C8', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'C42728', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'E865D4', brand: 'ZTE', model: 'F670L' },
-    { prefix: '84742A', brand: 'ZTE', model: 'F670L' },
-    { prefix: '4482E5', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'DC028E', brand: 'ZTE', model: 'F670L' },
-    { prefix: '8C11CB', brand: 'ZTE', model: 'F670L' },
-    { prefix: '90671C', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'E005C5', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'B88960', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'CC81DA', brand: 'ZTE', model: 'F670L' },
-    { prefix: '001E73', brand: 'ZTE', model: 'F670L' },
-    { prefix: '0019C6', brand: 'ZTE', model: 'F670L' },
-    { prefix: '002293', brand: 'ZTE', model: 'F670L' },
-    { prefix: '80B686', brand: 'ZTE', model: 'F670L' },
-    { prefix: '001146', brand: 'ZTE', model: 'F670L' },
-    { prefix: 'D8E844', brand: 'ZTE', model: 'F670L' },
+    // ZTE GPON ONT (Deteksi merk ZTE dari MAC, model riil harus dibaca dari Web GUI/Title/Komentar, jangan dipaksa F670L)
+    { prefix: '9016BA', brand: 'ZTE', model: '-' },
+    { prefix: '689FF0', brand: 'ZTE', model: '-' },
+    { prefix: '004A77', brand: 'ZTE', model: '-' },
+    { prefix: '74B57E', brand: 'ZTE', model: '-' },
+    { prefix: 'C4A366', brand: 'ZTE', model: '-' },
+    { prefix: '981333', brand: 'ZTE', model: '-' },
+    { prefix: '688AF0', brand: 'ZTE', model: '-' },
+    { prefix: '30D386', brand: 'ZTE', model: '-' },
+    { prefix: '083FBC', brand: 'ZTE', model: '-' },
+    { prefix: 'D0608C', brand: 'ZTE', model: '-' },
+    { prefix: '702E22', brand: 'ZTE', model: '-' },
+    { prefix: 'F4E4AD', brand: 'ZTE', model: '-' },
+    { prefix: '78C1A7', brand: 'ZTE', model: '-' },
+    { prefix: '48A74E', brand: 'ZTE', model: '-' },
+    { prefix: 'D8A8C8', brand: 'ZTE', model: '-' },
+    { prefix: 'A091C8', brand: 'ZTE', model: '-' },
+    { prefix: 'C42728', brand: 'ZTE', model: '-' },
+    { prefix: 'E865D4', brand: 'ZTE', model: '-' },
+    { prefix: '84742A', brand: 'ZTE', model: '-' },
+    { prefix: '4482E5', brand: 'ZTE', model: '-' },
+    { prefix: 'DC028E', brand: 'ZTE', model: '-' },
+    { prefix: '8C11CB', brand: 'ZTE', model: '-' },
+    { prefix: '90671C', brand: 'ZTE', model: '-' },
+    { prefix: 'E005C5', brand: 'ZTE', model: '-' },
+    { prefix: 'B88960', brand: 'ZTE', model: '-' },
+    { prefix: 'CC81DA', brand: 'ZTE', model: '-' },
+    { prefix: '001E73', brand: 'ZTE', model: '-' },
+    { prefix: '0019C6', brand: 'ZTE', model: '-' },
+    { prefix: '002293', brand: 'ZTE', model: '-' },
+    { prefix: '80B686', brand: 'ZTE', model: '-' },
+    { prefix: '001146', brand: 'ZTE', model: '-' },
+    { prefix: 'D8E844', brand: 'ZTE', model: '-' },
 
     // Fiberhome ONT
     { prefix: '000FE2', brand: 'Fiberhome', model: 'AN5506' },
@@ -1266,7 +1266,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
       }
     };
 
-    const hardTimer = setTimeout(() => cleanup(null), 6000);
+    const hardTimer = setTimeout(() => cleanup(null), 15000);
     const timeoutMs = 2500;
     const createConn = (routerHost && ip && (ip.startsWith('172.') || ip.startsWith('10.') || ip.startsWith('192.168.')))
       ? (options, cb) => connectSocket(ip, targetPort, routerHost, timeoutMs).then(s => cb(null, s)).catch(cb)
@@ -1283,6 +1283,41 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
         res.on('end', async () => {
           const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
           const title = titleMatch ? titleMatch[1].trim() : 'ZTE ONT';
+          const tUpper = title.toUpperCase();
+
+          let detectedBrand = 'ZTE';
+          let detectedModel = '-';
+
+          if (tUpper.includes('OPTINET') || html.includes('OptiNet')) {
+            detectedBrand = 'OptiNet';
+            detectedModel = title.replace(/^OptiNet-?/i, '').trim() || 'JS-680L';
+          } else if (/ZXHN[\s-_]*F670L/i.test(html) || /F670L/i.test(tUpper)) {
+            detectedBrand = 'ZTE'; detectedModel = 'F670L';
+          } else if (/ZXHN[\s-_]*F670\b/i.test(html) || /F670\b/i.test(tUpper)) {
+            detectedBrand = 'ZTE'; detectedModel = 'F670';
+          } else if (/ZXHN[\s-_]*F677/i.test(html) || /F677/i.test(tUpper)) {
+            detectedBrand = 'ZTE'; detectedModel = 'F677';
+          } else if (/ZXHN[\s-_]*F663/i.test(html) || /F663/i.test(tUpper)) {
+            detectedBrand = 'ZTE'; detectedModel = 'F663NV3a';
+          } else if (/XP663/i.test(html) || tUpper.includes('XP663')) {
+            detectedBrand = 'ZTE'; detectedModel = 'XP663N';
+          } else if (/F609/i.test(html) || tUpper.includes('F609')) {
+            detectedBrand = 'ZTE'; detectedModel = 'F609';
+          } else if (/F660/i.test(html) || tUpper.includes('F660')) {
+            detectedBrand = 'ZTE'; detectedModel = 'F660';
+          } else if (/F451/i.test(html) || tUpper.includes('F451')) {
+            detectedBrand = 'ZTE'; detectedModel = 'F451';
+          } else if (/F452/i.test(html) || tUpper.includes('F452')) {
+            detectedBrand = 'ZTE'; detectedModel = 'F452';
+          } else if (/F477/i.test(html) || tUpper.includes('F477')) {
+            detectedBrand = 'ZTE'; detectedModel = 'F477V2';
+          } else if (/GM220/i.test(html) || tUpper.includes('GM220')) {
+            detectedBrand = 'Fiberhome'; detectedModel = 'GM220-S';
+          } else if (/HG8245/i.test(html) || tUpper.includes('HG8245') || tUpper.includes('HUAWEI')) {
+            detectedBrand = 'Huawei'; detectedModel = 'HG8245H';
+          } else if (title && title !== 'ZTE ONT' && title !== 'Login' && title !== 'Document') {
+            detectedModel = title;
+          }
 
           const tokenMatch = html.match(/getObj\("Frm_Logintoken"\)\.value\s*=\s*"(\d+)"/) || html.match(/Frm_Logintoken[^>]*value="([^"]+)"/i);
           const token = tokenMatch ? tokenMatch[1] : '1';
@@ -1291,8 +1326,20 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
 
           // Susun kandidat username & password berdasarkan tipe modem
           const credCandidates = [];
-          const tUpper = title.toUpperCase();
 
+          // Cek apakah web login mem-prefill username (misal OptiNet: getObj("username").value = "user")
+          const prefilledUser = html.match(/getObj\("username"\)\.value\s*=\s*"([^"]+)"/i) || html.match(/var\s+UserStr\s*=\s*"([^"]+)"/i);
+          const defaultUser = prefilledUser ? prefilledUser[1].trim() : '';
+          if (defaultUser) {
+            credCandidates.push([defaultUser, defaultUser]);
+            credCandidates.push([defaultUser, 'admin']);
+            credCandidates.push([defaultUser, '1234']);
+          }
+
+          if (tUpper.includes('OPTINET') || html.includes('OptiNet')) {
+            credCandidates.push(['user', 'user']);
+            credCandidates.push(['admin', 'admin']);
+          }
           if (tUpper.includes('XP663') || tUpper.includes('XP663N')) {
             credCandidates.push(['superadmin', 'suportadmin']);
             credCandidates.push(['superadmin', 'supportadmin']);
@@ -1411,38 +1458,13 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
             }
           }
 
-          let detectedModel = 'F670L';
-          if (/ZXHN[\s-_]*F670L/i.test(html) || /F670L/i.test(html) || title.toUpperCase().includes('F670L')) {
-            detectedModel = 'F670L';
-          } else if (/ZXHN[\s-_]*F670\b/i.test(html) || /F670\b/i.test(html) || title.toUpperCase().includes('F670')) {
-            detectedModel = 'F670';
-          } else if (/ZXHN[\s-_]*F677/i.test(html) || /F677/i.test(html) || title.toUpperCase().includes('F677')) {
-            detectedModel = 'F677';
-          } else if (/ZXHN[\s-_]*F663/i.test(html) || /F663/i.test(html) || title.toUpperCase().includes('F663')) {
-            detectedModel = 'F663NV3a';
-          } else if (/XP663/i.test(html) || title.toUpperCase().includes('XP663')) {
-            detectedModel = 'XP663N';
-          } else if (/F609/i.test(html) || title.toUpperCase().includes('F609')) {
-            detectedModel = 'F609';
-          } else if (/F660/i.test(html) || title.toUpperCase().includes('F660')) {
-            detectedModel = 'F660';
-          } else if (/F451/i.test(html) || title.toUpperCase().includes('F451')) {
-            detectedModel = 'F451';
-          } else if (/F452/i.test(html) || title.toUpperCase().includes('F452')) {
-            detectedModel = 'F452';
-          } else if (/F477/i.test(html) || title.toUpperCase().includes('F477')) {
-            detectedModel = 'F477V2 EPON';
-          } else if (title && title !== 'ZTE ONT' && title !== 'Login') {
-            detectedModel = title;
-          }
-
           let htmlSn = null;
-          const snMatchInHtml = html.match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10})\b/i);
+          const snMatchInHtml = html.match(/\b(ZTGE[0-9A-Fa-f]{8}|ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10})\b/i);
           if (snMatchInHtml) htmlSn = snMatchInHtml[1].toUpperCase();
 
           if (!loginSuccess) {
-            return resolve({
-              brand: 'ZTE',
+            return cleanup({
+              brand: detectedBrand,
               model: detectedModel,
               serial: htmlSn || '-',
               rx_power: '-',
@@ -1494,7 +1516,9 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           // 1. Coba halaman status perangkat dev info
           const devHtml = await fetchPage('status_dev_info_t.gch');
           function decodeHtmlEntities(str) {
-            return (str || '').replace(/&#(\d+);/g, (match, dec) => String.fromCharCode(dec))
+            return (str || '')
+              .replace(/&#x([0-9a-fA-F]+);/g, (match, hex) => String.fromCharCode(parseInt(hex, 16)))
+              .replace(/&#(\d+);/g, (match, dec) => String.fromCharCode(parseInt(dec, 10)))
               .replace(/&nbsp;/g, ' ')
               .replace(/&quot;/g, '"')
               .replace(/&amp;/g, '&');
@@ -1519,19 +1543,21 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
             return m ? decodeTransfer(m[1]) : null;
           };
 
-          let model = inforMap['model'] || inforMap['model name'] || getTransfer(devHtml, 'ModelName') || title;
+          let model = (detectedModel && detectedModel !== '-') ? detectedModel : (inforMap['model'] || inforMap['model name'] || getTransfer(devHtml, 'ModelName') || title);
           let rawSerial = inforMap['pon serial number'] || inforMap['gpon sn'] || inforMap['epon sn'] || inforMap['serial number'] || getTransfer(devHtml, 'SerialNumber') || getTransfer(devHtml, 'SN') || getTransfer(devHtml, 'GponSN') || getTransfer(devHtml, 'EponSN') || '-';
 
           if (rawSerial === '-') {
-            const ponSnTd = devHtml.match(/<td[^>]*id=["']Frm_PonSerialNumber["'][^>]*>([\s\S]*?)<\/td>/i) ||
-              devHtml.match(/<td[^>]*id=["']Frm_SerialNumber["'][^>]*>([\s\S]*?)<\/td>/i);
+            const ponSnTd = devHtml.match(/<td[^>]*id=["'](?:Frm_PonSerialNumber|Frm_SerialNumber|Frm_Sn|Frm_GponSn)["'][^>]*>([\s\S]*?)<\/td>/i);
             if (ponSnTd) {
-              rawSerial = decodeHtmlEntities(ponSnTd[1].replace(/<[^>]+>/g, '').trim());
+              const decSn = decodeHtmlEntities(ponSnTd[1].replace(/<[^>]+>/g, '').trim());
+              const mSn = decSn.match(/\b(ZTGE[0-9A-Fa-f]{8}|ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10}|ALCL[0-9A-Fa-f]{8}|FHTT[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8})\b/i);
+              if (mSn) rawSerial = mSn[1].toUpperCase();
+              else if (decSn.length >= 8) rawSerial = decSn;
             }
           }
 
           let serial = rawSerial;
-          const cleanSnMatch = String(rawSerial).match(/\b(ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10}|ALCL[0-9A-Fa-f]{8}|FHTT[0-9A-Fa-f]{8})\b/i);
+          const cleanSnMatch = String(rawSerial).match(/\b(ZTGE[0-9A-Fa-f]{8}|ZTEG[0-9A-Fa-f]{8}|RTEG[0-9A-Fa-f]{8}|ZICG[0-9A-Fa-f]{8}|ZXIC[0-9A-Fa-f]{8}|HWTC[0-9A-Fa-f]{8}|485754[0-9A-Fa-f]{10}|ALCL[0-9A-Fa-f]{8}|FHTT[0-9A-Fa-f]{8})\b/i);
           if (cleanSnMatch) {
             serial = cleanSnMatch[1].toUpperCase();
           }
@@ -1768,8 +1794,8 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           }
 
           cleanup({
-            brand: 'ZTE',
-            model: model || title,
+            brand: detectedBrand || 'ZTE',
+            model: (model && model !== 'ZTE ONT' && model !== 'GPON ONT') ? model : (detectedModel || title),
             serial: serial,
             rx_power: rxDbm,
             rx_val: rxVal,
