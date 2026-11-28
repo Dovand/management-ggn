@@ -21010,8 +21010,6 @@ async function openModemHistoryModal(arg1, arg2, arg3) {
                     </tr>
                 `;
             } else {
-                `;
-            } else {
                 let rows = '';
                 list.forEach((rec, idx) => {
                     const timeStr = new Date(rec.timestamp).toLocaleString('id-ID', {
