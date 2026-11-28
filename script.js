@@ -20547,7 +20547,7 @@ function renderModemTable() {
                     <button class="btn btn-outline btn-sm" onclick="restartModemClient('${item.ip_address}', '${item.pppoe_user}', '${(item.customer_name || '').replace(/'/g, "\\'")}', this)" style="padding:4px 8px;font-size:11px;border-radius:6px;color:#dc2626;border-color:#fca5a5;display:inline-flex;align-items:center;gap:3px;" title="Restart Modem Pelanggan">
                         <i class="fas fa-power-off"></i> Restart
                     </button>
-                    <button class="btn btn-outline btn-sm" onclick="openModemHistoryModal('${item.ip_address}', '${item.pppoe_user}')" style="padding:4px 8px;font-size:11px;border-radius:6px;color:#059669;border-color:#10b981;display:inline-flex;align-items:center;gap:3px;" title="Lihat Riwayat Redaman & Disconnect">
+                    <button class="btn btn-outline btn-sm" onclick="openModemHistoryModal('${(item.pppoe_user || '').replace(/'/g, "\\'")}', '${item.router_id || item.router || ''}', '${item.ip_address || '-'}')" style="padding:4px 8px;font-size:11px;border-radius:6px;color:#059669;border-color:#10b981;display:inline-flex;align-items:center;gap:3px;" title="Lihat Riwayat Redaman & Disconnect">
                         <i class="fas fa-chart-line"></i> Riwayat
                     </button>
                     <a href="http://${item.ip_address}" target="_blank" class="btn btn-outline btn-sm" style="padding:4px 7px;font-size:11px;border-radius:6px;color:#2563eb;text-decoration:none;" title="Buka Web GUI">
@@ -20803,9 +20803,24 @@ async function checkAllVisibleModems() {
 // ========================================================
 // MODAL RIWAYAT REDAMAN & DISCONNECT PER PELANGGAN
 // ========================================================
-async function openModemHistoryModal(ip, user) {
+async function openModemHistoryModal(arg1, arg2, arg3) {
     const modal = document.getElementById('modemHistoryModal');
     if (!modal) return;
+
+    // Normalisasi parameter agar mendukung pemanggilan (user, routerId, ip) maupun (ip, user, routerId)
+    let user = '';
+    let routerId = '';
+    let ip = '';
+
+    if (arg1 && /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(arg1)) {
+        ip = arg1;
+        user = arg2 || '';
+        routerId = arg3 || '';
+    } else {
+        user = arg1 || '';
+        routerId = arg2 || '';
+        ip = (arg3 && arg3 !== '-') ? arg3 : '';
+    }
 
     const titleEl = document.getElementById('histModalTitle');
     const subtitleEl = document.getElementById('histModalSubtitle');
@@ -20815,10 +20830,31 @@ async function openModemHistoryModal(ip, user) {
     const gaugeLabel = document.getElementById('histModalGaugeLabel');
     const btnRecheck = document.getElementById('btnHistRecheck');
 
-    const client = allModemList.find(c => c.ip_address === ip || (user && c.pppoe_user === user)) || {};
+    // Pencarian Klien Akurat Berdasarkan User & Router (JANGAN PERNAH cocokkan '-' === '-')
+    let client = null;
+    const cleanUser = (user || '').trim().toLowerCase();
+    const cleanRouter = (routerId || '').trim().toLowerCase();
+
+    if (cleanUser && cleanUser !== '-') {
+        if (cleanRouter) {
+            client = allModemList.find(c =>
+                (c.pppoe_user || '').trim().toLowerCase() === cleanUser &&
+                ((c.router_id || c.router || '').trim().toLowerCase() === cleanRouter)
+            );
+        }
+        if (!client) {
+            client = allModemList.find(c => (c.pppoe_user || '').trim().toLowerCase() === cleanUser);
+        }
+    }
+    if (!client && ip && ip !== '-' && ip !== '0.0.0.0' && /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(ip)) {
+        client = allModemList.find(c => c.ip_address === ip);
+    }
+    if (!client) client = {};
+
     const cName = client.customer_name || 'Pelanggan';
-    const cUser = user || client.pppoe_user || '-';
-    const cIp = ip || client.ip_address || '-';
+    const cUser = client.pppoe_user || user || '-';
+    const cIp = client.ip_address && client.ip_address !== '-' ? client.ip_address : (ip && ip !== '-' ? ip : '-');
+    const cRouter = (client.router_name || client.router_id || routerId || '-').toUpperCase();
     const opt = client.optical;
 
     if (titleEl) titleEl.textContent = `Riwayat & Analisis: ${cName}`;
@@ -20828,7 +20864,7 @@ async function openModemHistoryModal(ip, user) {
             <span>&bull;</span>
             <span><b>IP Address:</b> <code style="background:#f1f5f9;border:1px solid #e2e8f0;padding:2px 7px;border-radius:4px;color:#2563eb;font-weight:700;">${cIp}</code></span>
             <span>&bull;</span>
-            <span><b>Router:</b> <span style="background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;">${(client.router_name || '').toUpperCase()}</span></span>
+            <span><b>Router:</b> <span style="background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;">${cRouter}</span></span>
         `;
     }
 
@@ -20889,12 +20925,23 @@ async function openModemHistoryModal(ip, user) {
         }
     }
 
+    // Status Koneksi Faktual (Online / Offline Riil)
+    const isOnline = client.is_active === true || (client.uptime && client.uptime !== '-' && client.uptime !== 'Offline' && cIp !== '-');
+    const statusBg = isOnline ? '#f0fdf4' : '#fef2f2';
+    const statusBorder = isOnline ? '#bbf7d0' : '#fecaca';
+    const statusTitleCol = isOnline ? '#166534' : '#991b1b';
+    const statusTextCol = isOnline ? '#15803d' : '#dc2626';
+    const statusIconText = isOnline ? '🟢 Online (Aktif)' : '🔴 Offline (Padam)';
+    const statusSubText = isOnline
+        ? `Uptime: ${client.uptime || '-'}`
+        : `Padam sejak: ${client.last_logged_out || client.uptime || '-'}`;
+
     if (statsGrid) {
         statsGrid.innerHTML = `
-            <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;border-radius:12px;">
-                <div style="font-size:11px;color:#166534;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Status Koneksi</div>
-                <div style="font-size:15px;font-weight:800;color:#15803d;margin-top:4px;">🟢 Online (Aktif)</div>
-                <div style="font-size:11px;color:#166534;margin-top:2px;">Uptime: ${client.uptime || '-'}</div>
+            <div style="background:${statusBg};border:1px solid ${statusBorder};padding:14px;border-radius:12px;">
+                <div style="font-size:11px;color:${statusTitleCol};font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Status Koneksi</div>
+                <div style="font-size:15px;font-weight:800;color:${statusTextCol};margin-top:4px;">${statusIconText}</div>
+                <div style="font-size:11px;color:${statusTitleCol};margin-top:2px;">${statusSubText}</div>
             </div>
             <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px;">
                 <div style="font-size:11px;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Redaman RX Terakhir</div>
@@ -20920,7 +20967,7 @@ async function openModemHistoryModal(ip, user) {
             this.disabled = true;
             this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang Memeriksa...';
             await checkSingleModem(cIp, null, cUser);
-            await openModemHistoryModal(cIp, cUser);
+            await openModemHistoryModal(cUser, client.router_id || routerId, cIp);
             this.disabled = false;
             this.innerHTML = origHtml;
         };
@@ -20933,12 +20980,25 @@ async function openModemHistoryModal(ip, user) {
     switchHistModalTab('opt');
 
     try {
-        const res = await fetch(`${MODEM_API_BASE}/api/modem/history?ip=${encodeURIComponent(cIp)}&user=${encodeURIComponent(cUser)}`);
+        const fetchIp = (cIp && cIp !== '-') ? cIp : '';
+        const res = await fetch(`${MODEM_API_BASE}/api/modem/history?ip=${encodeURIComponent(fetchIp)}&user=${encodeURIComponent(cUser)}`);
         const json = await res.json();
 
         // 1. Render Optical History
         if (optBody) {
-            const list = json.optical_history || [];
+            let list = json.optical_history || [];
+            if (list.length === 0 && client.optical && client.optical.rx_power && client.optical.rx_power !== '-' && !client.optical.rx_power.includes('Closed')) {
+                list = [{
+                    timestamp: client.last_logged_out && client.last_logged_out !== '-' ? client.last_logged_out : new Date().toISOString(),
+                    rx_power: client.optical.rx_power,
+                    rx_val: client.optical.rx_val,
+                    tx_power: client.optical.tx_power || '-',
+                    temperature: client.optical.temperature || '-',
+                    voltage: client.optical.voltage || '-',
+                    brand: cleanBrand,
+                    model: cleanModel
+                }];
+            }
             if (list.length === 0) {
                 optBody.innerHTML = `
                     <tr>
@@ -20948,6 +21008,8 @@ async function openModemHistoryModal(ip, user) {
                             <span style="font-size:11px;">Klik tombol "<b>Cek Redaman Sekarang</b>" di bawah untuk membaca dan menyimpan data redaman terkini.</span>
                         </td>
                     </tr>
+                `;
+            } else {
                 `;
             } else {
                 let rows = '';

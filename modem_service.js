@@ -3860,19 +3860,63 @@ const server = http.createServer(async (req, res) => {
 
   // 5. Get Optical & Disconnect History for Specific Client
   if (pathname === '/api/modem/history') {
-    const ip = parsedUrl.query.ip || '';
-    const user = parsedUrl.query.user || '';
-    const key = user || ip;
+    const ip = (parsedUrl.query.ip || '').trim();
+    const user = (parsedUrl.query.user || '').trim();
 
-    const optHist = (opticalHistory[key] || opticalHistory[user] || opticalHistory[ip] || []).slice(0, 50);
-    const discHist = (disconnectHistory[key] || disconnectHistory[user] || disconnectHistory[ip] || []).slice(0, 50);
+    function getHistList(dict, u, i) {
+      if (u && u !== '-') {
+        if (dict[u] && Array.isArray(dict[u]) && dict[u].length > 0) return dict[u];
+        const lowerU = u.toLowerCase();
+        const foundKey = Object.keys(dict).find(k => k.toLowerCase() === lowerU);
+        if (foundKey && Array.isArray(dict[foundKey]) && dict[foundKey].length > 0) return dict[foundKey];
+      }
+      if (i && i !== '-' && i !== '0.0.0.0') {
+        if (dict[i] && Array.isArray(dict[i]) && dict[i].length > 0) return dict[i];
+      }
+      return [];
+    }
+
+    let optHist = getHistList(opticalHistory, user, ip);
+    let discHist = getHistList(disconnectHistory, user, ip);
+
+    // Fallback: Jika optHist kosong pada saat modem mati, ambil data redaman terakhir dari cache memory
+    if (optHist.length === 0 && user) {
+      const allClients = clientsMemoryCache.get('all')?.data || [];
+      const c = allClients.find(cl => (cl.pppoe_user || '').toLowerCase() === user.toLowerCase());
+      if (c && c.optical && c.optical.rx_power && c.optical.rx_power !== '-' && !c.optical.rx_power.includes('Closed')) {
+        optHist = [{
+          timestamp: c.last_logged_out && c.last_logged_out !== '-' ? c.last_logged_out : new Date().toISOString(),
+          rx_power: c.optical.rx_power,
+          rx_val: c.optical.rx_val,
+          tx_power: c.optical.tx_power || '-',
+          temperature: c.optical.temperature || '-',
+          voltage: c.optical.voltage || '-',
+          brand: c.brand || c.optical.brand || '-',
+          model: c.model || c.optical.model || '-'
+        }];
+      }
+    }
+
+    // Fallback: Jika discHist kosong, ambil dari catatan last_logged_out klien
+    if (discHist.length === 0 && user) {
+      const allClients = clientsMemoryCache.get('all')?.data || [];
+      const c = allClients.find(cl => (cl.pppoe_user || '').toLowerCase() === user.toLowerCase());
+      if (c && c.last_logged_out && c.last_logged_out !== '-') {
+        discHist = [{
+          logged_out: c.last_logged_out,
+          reason: c.last_reason_raw || (c.last_reason && c.last_reason.label) || '-',
+          reason_info: c.last_reason || {},
+          caller_id: c.mac_address || '-'
+        }];
+      }
+    }
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       success: true,
-      key,
-      optical_history: optHist,
-      disconnect_history: discHist
+      key: user || ip,
+      optical_history: optHist.slice(0, 50),
+      disconnect_history: discHist.slice(0, 50)
     }));
     return;
   }

@@ -2608,7 +2608,7 @@
               </span>
             ` : `
               <span style="background:#fef3c7; color:#b45309; font-family:'Consolas',monospace; font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:4px; border:1px solid #fde68a;">
-                ❓ TANPA ID
+                ❓ ID BELUM TERISI
               </span>
             `}
           </div>
