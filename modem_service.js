@@ -973,7 +973,7 @@ function detectModemInfoFromMac(mac, rawComment = '') {
   }
 
   if (!mac || mac === '-') {
-    return { isOlt: true, brand: 'ZTE', model: 'F670L', isHtb: false, serial: '-' };
+    return { isOlt: true, brand: '-', model: '-', isHtb: false, serial: '-' };
   }
 
   const cleanMac = mac.replace(/[^A-Fa-f0-9]/g, '').toUpperCase();
@@ -1308,6 +1308,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           }
           if (tUpper.includes('F663') || tUpper.includes('F677') || tUpper.includes('F670') || tUpper.includes('F660') || tUpper.includes('F609')) {
             credCandidates.push(['admin', 'admin']);
+            credCandidates.push(['user', 'user']);
             credCandidates.push(['superadmin', 'suportadmin']);
             credCandidates.push(['superadmin', 'sigma123']);
           }
@@ -1315,12 +1316,12 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           // Default & fallback credentials (termasuk HG8245H & XP663N)
           credCandidates.push(
             ['admin', 'admin'],
+            ['user', 'user'],
             ['superadmin', 'suportadmin'],
             ['useradmin', 'isthebest'],
             ['telecomadmin', 'admintelecom'],
             ['superadmin', 'sigma123'],
-            ['admin', 'telkomdso123'],
-            ['user', 'user']
+            ['admin', 'telkomdso123']
           );
 
           // Hapus duplikasi kredensial
@@ -1572,17 +1573,21 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           if (rxVal === null) {
             const isEpon = tUpper.includes('XP663') || tUpper.includes('F451') || tUpper.includes('EPON') || tUpper.includes('GM220');
             const candidatePages = isEpon
-              ? ['epon_status_link_info_t.gch', 'pon_status_link_info_t.gch', 'gpon_status_link_t.gch']
-              : ['gpon_status_link_t.gch', 'epon_status_link_info_t.gch', 'pon_status_link_info_t.gch'];
+              ? ['epon_status_link_info_t.gch', 'pon_status_link_info_t.gch', 'status_pon_status_t.gch', 'page_pon_status_link_info_t.gch', 'status_optical_info_t.gch', 'pon_optical_info_t.gch', 'gpon_status_link_t.gch']
+              : ['gpon_status_link_t.gch', 'pon_status_link_info_t.gch', 'status_pon_status_t.gch', 'page_pon_status_link_info_t.gch', 'status_optical_info_t.gch', 'pon_optical_info_t.gch', 'epon_status_link_info_t.gch'];
 
             for (const page of candidatePages) {
               if (rxVal !== null) break;
               const pContent = await fetchPage(page);
               if (pContent) {
-                const rxMatch = pContent.match(/var\s+RxPower\s*=\s*"(-?[0-9]+)"/i);
-                const txMatch = pContent.match(/var\s+TxPower\s*=\s*"(-?[0-9]+)"/i);
-                const voltMatch = pContent.match(/id=["']Frm_Volt["'][^>]*>([0-9]+)</i);
-                const tempMatch = pContent.match(/id=["']Frm_Temp["'][^>]*>([0-9]+)</i);
+                const rxMatch = pContent.match(/var\s+RxPower\s*=\s*"(-?[0-9]+(?:\.[0-9]+)?)"/i) ||
+                  pContent.match(/(?:RxPower|RxOpticalPower|Rx_Power|optical_rx_power)\s*[:=]\s*["']?(-?[0-9]+(?:\.[0-9]+)?)/i) ||
+                  pContent.match(/(?:Rx\s*Power|Rx\s*Optical\s*Power|Receive\s*Power)[^<]*<\/td>\s*<td[^>]*>[\s]*(-?[0-9]+(?:\.[0-9]+)?)/i) ||
+                  pContent.match(/id=["']Frm_RxPower["'][^>]*>([ -]?[0-9]+(?:\.[0-9]+)?)</i);
+                const txMatch = pContent.match(/var\s+TxPower\s*=\s*"(-?[0-9]+(?:\.[0-9]+)?)"/i) ||
+                  pContent.match(/(?:TxPower|TxOpticalPower|Tx_Power)\s*[:=]\s*["']?(-?[0-9]+(?:\.[0-9]+)?)/i);
+                const voltMatch = pContent.match(/id=["']Frm_Volt["'][^>]*>([0-9]+(?:\.[0-9]+)?)</i);
+                const tempMatch = pContent.match(/id=["']Frm_Temp["'][^>]*>([0-9]+(?:\.[0-9]+)?)</i);
                 const losMatch = pContent.match(/var\s+LosInfo\s*=\s*"([0-9]+)"/i);
 
                 if (rxMatch) {

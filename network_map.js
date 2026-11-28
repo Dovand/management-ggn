@@ -780,10 +780,12 @@
         height: 14px !important;
         position: absolute !important;
         left: 50% !important;
-        margin-left: -14px !important;
-        margin-top: -2px !important;
-        top: auto !important;
-        transform: none !important;
+        top: 100% !important;
+        bottom: auto !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        margin: -2px 0 0 0 !important;
+        padding: 0 !important;
         overflow: hidden !important;
         pointer-events: none !important;
         z-index: 1000 !important;
