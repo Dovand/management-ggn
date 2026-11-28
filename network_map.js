@@ -778,8 +778,12 @@
       .leaflet-popup-tip-container {
         width: 28px !important;
         height: 14px !important;
-        position: relative !important;
-        margin: -1px auto 0 !important;
+        position: absolute !important;
+        left: 50% !important;
+        margin-left: -14px !important;
+        margin-top: -2px !important;
+        top: auto !important;
+        transform: none !important;
         overflow: hidden !important;
         pointer-events: none !important;
         z-index: 1000 !important;

@@ -833,6 +833,86 @@ const MAC_OUI_DATABASE = {
   ]
 };
 
+// Deteksi otomatis Nama Pelanggan & ID Pelanggan dari kedua kolom MikroTik (kolom 'name' dan 'comment')
+function extractSmartCustomerNameAndId(pppoeName, rawComment) {
+  const pName = String(pppoeName || '').trim();
+  const rComment = String(rawComment || '').trim();
+
+  const isLikelyId = (str) => {
+    if (!str) return false;
+    const s = str.trim();
+    if (/\/rtl\//i.test(s) || /^[a-z0-9\-]+\/[a-z0-9\-\/]+$/i.test(s)) return true;
+    if (/^odp[\-_]/i.test(s) || /^cl\d{3,5}$/i.test(s)) return true;
+    if (/^(08|\+?628)\d{7,12}$/.test(s.replace(/[-\s]/g, ''))) return true;
+    if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s)) return true;
+    if (/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(s)) return true;
+    if (/^\d+$/.test(s) && s.length >= 3) return true;
+    return false;
+  };
+
+  const cleanHumanName = (str) => {
+    if (!str) return '';
+    let s = str.trim();
+    // Hilangkan prefix kode teknis (CL0005_, PLG_, USER_, CUST_)
+    s = s.replace(/^(cl\d+[\-_]|plg[\-_]|user[\-_]|cust[\-_])/i, '');
+    // Hilangkan suffix router (.rdg, _rdg, .wnj, _sdo, dll)
+    s = s.replace(/[\._\-](rdg|wnj|sdo|kdj|kta|cdp|tkng|bjwr|klt|kebonan|sukodono|randuagung|wonorejo|lumajang)$/i, '');
+    // Ubah underscore jadi spasi jika memisahkan kata
+    s = s.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+    if (s.length >= 2 && /[a-zA-Z]/.test(s) && !isLikelyId(s)) {
+      return s;
+    }
+    return '';
+  };
+
+  let extractedId = '';
+  let candidateNames = [];
+
+  // 1. Periksa kolom comment (bisa dipisah |, ,, atau -)
+  if (rComment) {
+    const parts = rComment.split(/[\x7c,]/);
+    for (const part of parts) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      if (isLikelyId(trimmed)) {
+        if (!extractedId) extractedId = trimmed;
+      } else {
+        const cleaned = cleanHumanName(trimmed);
+        if (cleaned) candidateNames.push(cleaned);
+      }
+    }
+  }
+
+  // 2. Periksa kolom name (PPPoE secret name)
+  if (pName) {
+    if (isLikelyId(pName)) {
+      if (!extractedId) extractedId = pName;
+    }
+    const cleanedFromColName = cleanHumanName(pName);
+    if (cleanedFromColName) {
+      candidateNames.push(cleanedFromColName);
+    }
+  }
+
+  // Cari nama terbaik: prioritaskan nama yang lebih panjang/deskriptif dari huruf asli
+  let bestName = '-';
+  if (candidateNames.length > 0) {
+    candidateNames.sort((a, b) => b.replace(/[^a-zA-Z]/g, '').length - a.replace(/[^a-zA-Z]/g, '').length);
+    bestName = candidateNames[0].toUpperCase();
+  } else {
+    bestName = cleanHumanName(pName) || pName || rComment || '-';
+  }
+
+  if (!extractedId) {
+    const idPattern = String(rComment + ' ' + pName).match(/([0-9a-zA-Z\-_]{1,10}\/RTL\/[0-9a-zA-Z\-_\/]+)/i) ||
+                      String(rComment + ' ' + pName).match(/([0-9a-zA-Z\-_]{1,10}\/[0-9a-zA-Z\-_\/]+)/i);
+    if (idPattern) extractedId = idPattern[1];
+    else if (pName && isLikelyId(pName)) extractedId = pName;
+  }
+
+  return { customerName: bestName, customerId: extractedId || '-' };
+}
+
 // Deteksi otomatis Merk / Brand, Tipe & Status OLT/Non-OLT dari MAC Address (OUI) & Komentar
 function detectModemInfoFromMac(mac, rawComment = '') {
   const cUpper = String(rawComment || '').toUpperCase();
@@ -3457,15 +3537,10 @@ const server = http.createServer(async (req, res) => {
               processedNames.add(activeItem.name.trim().toLowerCase());
             }
 
-            let customerName = '-';
             const rawComment = (activeItem && activeItem.comment) || s.comment || '';
-            if (rawComment) {
-              const parts = rawComment.split('|');
-              customerName = parts.length > 1 ? parts[1].trim() : rawComment.trim();
-            }
-            if ((!customerName || customerName === '-') && s.name) {
-              customerName = s.name;
-            }
+            const smart = extractSmartCustomerNameAndId(s.name, rawComment);
+            const customerName = smart.customerName;
+            const customerId = smart.customerId;
 
             const ipAddress = isOnline ? (activeItem.address || '-') : (s['remote-address'] || '-');
             const mac = isOnline ? (activeItem['caller-id'] || s['last-caller-id'] || s['caller-id'] || '-') : (s['last-caller-id'] || s['caller-id'] || '-');
@@ -3596,13 +3671,10 @@ const server = http.createServer(async (req, res) => {
             if (!item.name || processedNames.has(item.name)) return;
             processedNames.add(item.name);
 
-            let customerName = '-';
             const rawComment = item.comment || '';
-            if (rawComment) {
-              const parts = rawComment.split('|');
-              customerName = parts.length > 1 ? parts[1].trim() : rawComment.trim();
-            }
-            if (!customerName || customerName === '-') customerName = item.name;
+            const smart = extractSmartCustomerNameAndId(item.name, rawComment);
+            const customerName = smart.customerName;
+            const customerId = smart.customerId;
 
             const mac = item['caller-id'] || '-';
             const macInfo = detectModemInfoFromMac(mac, rawComment || item.name);
@@ -3650,16 +3722,17 @@ const server = http.createServer(async (req, res) => {
         }
       }));
 
-      // Dedup across routers: jika ada user sama di multiple router, utamakan yang ONLINE (is_active: true)
+      // Jaga identitas router: setiap client unik berdasarkan kombinasi router_id + pppoe_user
       const clientMap = new Map();
       resultsByRouter.flat().forEach(c => {
-        const key = (c.pppoe_user || '').trim().toLowerCase();
-        if (!key) return;
+        const user = (c.pppoe_user || '').trim().toLowerCase();
+        if (!user) return;
+        const key = `${c.router_id || ''}:${user}`;
         const existing = clientMap.get(key);
         if (!existing) {
           clientMap.set(key, c);
         } else if (!existing.is_active && c.is_active) {
-          clientMap.set(key, c); // Timpa dengan session yang sedang ONLINE!
+          clientMap.set(key, c); // Timpa dengan session yang sedang ONLINE pada router yang sama!
         } else if (existing.is_active && !c.is_active) {
           // Pertahankan yang online
         } else if (c.uptime && c.uptime !== '-' && c.uptime !== 'Offline') {
@@ -3827,11 +3900,8 @@ const server = http.createServer(async (req, res) => {
           (secretRes.results || []).forEach(s => {
             if (s.name && s['last-logged-out']) {
               const isActive = activeNames.has(s.name);
-              let customerName = '-';
-              if (s.comment) {
-                const parts = s.comment.split('|');
-                customerName = parts.length > 1 ? parts[1].trim() : s.comment.trim();
-              }
+              const smart = extractSmartCustomerNameAndId(s.name, s.comment);
+              const customerName = smart.customerName;
 
               const reasonInfo = parseDisconnectReason(s['last-disconnect-reason']);
 
