@@ -153,11 +153,11 @@
     for (let i = 0; i < 3; i++) {
       if (!txt.includes('&')) break;
       txt = txt.replace(/&amp;/gi, '&')
-               .replace(/&apos;/gi, "'")
-               .replace(/&#39;/gi, "'")
-               .replace(/&quot;/gi, '"')
-               .replace(/&lt;/gi, '<')
-               .replace(/&gt;/gi, '>');
+        .replace(/&apos;/gi, "'")
+        .replace(/&#39;/gi, "'")
+        .replace(/&quot;/gi, '"')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>');
     }
     return txt;
   }
@@ -421,7 +421,7 @@
         filter: drop-shadow(0 0 5px #ef4444);
       }
       .marker-cust-dead::after {
-        content: 'PADAM';
+        content: 'OFFLINE';
         position: absolute;
         top: -4px;
         right: -8px;
@@ -1726,31 +1726,68 @@
     window.allModemList = clientList;
 
     // Strict 1-to-1 matching structures
+    function extractIdFromCommentStr(comm) {
+      if (!comm || comm === '-') return '';
+      const parts = String(comm).split(/[\x7c,]/);
+      for (const p of parts) {
+        const s = p.trim();
+        if (/\/RTL\//i.test(s) || /^[0-9a-zA-Z\-_]{1,10}\/[a-z0-9\-\/]+$/i.test(s) || /^cl\d{3,5}$/i.test(s)) {
+          return s;
+        }
+      }
+      const m = String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/RTL\/[0-9a-zA-Z\-_\/]+)\b/i) ||
+                String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/[0-9a-zA-Z\-_\/]{3,})\b/i);
+      return m ? m[1].trim() : '';
+    }
+
     const clientsByUser = new Map();
     const clientsByName = new Map();
     const clientsByCommentId = new Map();
 
     clientList.forEach(m => {
       if (!m) return;
+
+      // 1. SUMBER 1: COMMENT PPPOE (Prioritas Utama untuk ID Pelanggan)
+      const commId = m.customer_id || extractIdFromCommentStr(m.raw_comment);
+      if (commId) {
+        m.customer_id = commId;
+        const rawC = commId.toLowerCase().trim();
+        const cleanC = rawC.replace(/[^a-z0-9]/g, '');
+        clientsByCommentId.set(rawC, m);
+        if (cleanC) clientsByCommentId.set(cleanC, m);
+        const baseC = cleanC.replace(/0+$/, '');
+        if (baseC.length >= 4) clientsByCommentId.set(baseC, m);
+      }
+
+      if (m.raw_comment && m.raw_comment !== '-') {
+        const parts = String(m.raw_comment).split(/[\x7c,]/);
+        parts.forEach(p => {
+          const s = p.trim().toLowerCase();
+          const cl = s.replace(/[^a-z0-9]/g, '');
+          if (cl.length >= 4) {
+            clientsByCommentId.set(cl, m);
+            const b = cl.replace(/0+$/, '');
+            if (b.length >= 4) clientsByCommentId.set(b, m);
+          }
+        });
+      }
+
+      // 2. SUMBER 2: NAME / USER PPPOE
       if (m.pppoe_user) {
         const u = m.pppoe_user.trim().toLowerCase();
         clientsByUser.set(u, m);
         const cleanU = u.replace(/[^a-z0-9]/g, '');
         if (cleanU) clientsByUser.set(cleanU, m);
+        const baseU = cleanU.replace(/0+$/, '');
+        if (baseU.length >= 4) clientsByUser.set(baseU, m);
       }
+
+      // 3. Nama Pelanggan
       if (m.customer_name && m.customer_name !== '-') {
         const c = m.customer_name.trim().toLowerCase();
         const cleanC = c.replace(/[^a-z0-9]/g, '');
-        if (cleanC && cleanC.length >= 5 && cleanC !== 'pelanggan' && cleanC !== 'unknown') {
+        if (cleanC && cleanC.length >= 4 && cleanC !== 'pelanggan' && cleanC !== 'unknown') {
           if (!clientsByName.has(cleanC)) clientsByName.set(cleanC, m);
-        }
-      }
-      if (m.raw_comment && m.raw_comment !== '-') {
-        const r = m.raw_comment.trim().toLowerCase();
-        const idM = r.match(/([0-9]{1,4}\/[a-z0-9\-\/]+)/i);
-        if (idM) {
-          const cleanIdMatch = idM[1].toLowerCase().replace(/[^a-z0-9]/g, '');
-          if (cleanIdMatch) clientsByCommentId.set(cleanIdMatch, m);
         }
       }
     });
@@ -1768,19 +1805,23 @@
 
       let m = null;
 
-      // Prioritas 1: Exact ID Pelanggan (1-to-1)
+      // Prioritas 1: Exact ID Pelanggan dari 2 SUMBER (COMMENT PPPOE & USER PPPOE)
       if (cleanId && cleanId.length >= 3 && !cleanId.startsWith('plg')) {
-        const cand = clientsByUser.get(kId) || clientsByUser.get(cleanId) || clientsByCommentId.get(cleanId);
+        const cand = clientsByCommentId.get(cleanId) ||
+                     clientsByCommentId.get(kId) ||
+                     clientsByUser.get(cleanId) ||
+                     clientsByUser.get(kId);
         if (cand && !claimedClients.has(cand.pppoe_user)) {
           m = cand;
         }
       }
 
-      // Prioritas 1B: ID Pelanggan dengan suffix /000, /001, /0 dsb
+      // Prioritas 1B: ID Pelanggan dengan suffix /000, /001, /0 dsb di kedua sumber (COMMENT & USER)
       if (!m && cleanId && cleanId.length >= 4 && !cleanId.startsWith('plg')) {
         const baseId = cleanId.replace(/0+$/, '');
         if (baseId && baseId.length >= 4) {
-          const cand = clientsByUser.get(baseId) || clientsByCommentId.get(baseId);
+          const cand = clientsByCommentId.get(baseId) ||
+                       clientsByUser.get(baseId);
           if (cand && !claimedClients.has(cand.pppoe_user)) {
             m = cand;
           }
@@ -1806,6 +1847,12 @@
       if (m) {
         claimedClients.add(m.pppoe_user);
 
+        // Update ID pelanggan di pin jika sebelumnya masih plg_... atau kosong
+        const officialId = m.customer_id || extractIdFromCommentStr(m.raw_comment);
+        if (officialId && (!c.id || c.id.startsWith('plg_') || c.id === '-')) {
+          c.id = officialId;
+        }
+
         // Cek serial number: Cegah 2 pelanggan berbeda menampilkan serial yang sama
         const sn = (m.serial || m.optical?.serial || '').trim();
         if (sn && sn !== '-' && sn !== m.pppoe_user) {
@@ -1830,7 +1877,7 @@
         const urlId = (urlP.get('id') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         const urlName = (urlP.get('name') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         const isUrlTarget = (urlId && cleanId && (cleanId === urlId || urlId.includes(cleanId) || cleanId.includes(urlId))) ||
-                            (urlName && cleanName && (cleanName === urlName || urlName.includes(cleanName) || cleanName.includes(urlName)));
+          (urlName && cleanName && (cleanName === urlName || urlName.includes(cleanName) || cleanName.includes(urlName)));
 
         if (isUrlTarget && urlStatus === 'offline') {
           c.isModemDead = true;
@@ -2124,8 +2171,8 @@
 
       const isTargetOdp = S.selectedTargetCoord &&
         ((odp.id && odp.id === S.selectedTargetCoord.id) ||
-         (odp.name && odp.name === S.selectedTargetCoord.name) ||
-         Math.hypot(odp.lat - S.selectedTargetCoord.lat, odp.lng - S.selectedTargetCoord.lng) < 0.00015);
+          (odp.name && odp.name === S.selectedTargetCoord.name) ||
+          Math.hypot(odp.lat - S.selectedTargetCoord.lat, odp.lng - S.selectedTargetCoord.lng) < 0.00015);
 
       const marker = L.marker([odp.lat, odp.lng], { icon });
 
@@ -2262,7 +2309,7 @@
     S.data.pelanggans.forEach(c => {
       const isSelectedTarget = S.selectedTargetCoord &&
         ((c.id && c.id === S.selectedTargetCoord.id) ||
-         Math.hypot(c.lat - S.selectedTargetCoord.lat, c.lng - S.selectedTargetCoord.lng) < 0.00015);
+          Math.hypot(c.lat - S.selectedTargetCoord.lat, c.lng - S.selectedTargetCoord.lng) < 0.00015);
 
       // Pelanggan yang sedang dicari/ditargetkan WAJIB selalu dirender (meskipun filter kecamatan atau status berbeda)
       if (!isSelectedTarget && !isMatchKec(c.kec)) return;
@@ -2565,7 +2612,21 @@
   function buildCustomerPopupHtml(c) {
     const admin = isAdmin();
     const isConn = c.hasDropcore !== false;
-    const realId = (c.id && !c.id.startsWith('plg_') && c.id !== '-') ? c.id : null;
+    
+    // AMBIL ID RESMI DARI COMMENT PPPOE MIKROTIK atau User PPPoE atau Pin
+    const commId = c.modemData?.customer_id || (c.modemData?.raw_comment ? (function(r){
+      const parts = String(r).split(/[\x7c,]/);
+      for (const p of parts) {
+        const s = p.trim();
+        if (/\/RTL\//i.test(s) || /^[0-9a-zA-Z\-_]{1,10}\/[a-z0-9\-\/]+$/i.test(s) || /^cl\d{3,5}$/i.test(s)) return s;
+      }
+      const m = String(r).match(/\b([0-9a-zA-Z\-_]{1,10}\/RTL\/[0-9a-zA-Z\-_\/]+)\b/i) || String(r).match(/\b([0-9a-zA-Z\-_]{1,10}\/[0-9a-zA-Z\-_\/]{3,})\b/i);
+      return m ? m[1].trim() : '';
+    })(c.modemData.raw_comment) : '');
+
+    const realId = (c.id && !c.id.startsWith('plg_') && c.id !== '-')
+      ? c.id
+      : (commId || (c.modemData?.pppoe_user && !c.modemData.pppoe_user.startsWith('plg') ? c.modemData.pppoe_user : null));
 
     const hasModemData = !!(c.modemData && (c.modemData.is_active || c.modemData.ip_address || c.modemData.last_logged_out || c.modemData.mac_address || c.modemData.brand || c.modemData.router_name));
     let mBrand = '-';
@@ -2629,14 +2690,19 @@
               📍 PELANGGAN FTTH
             </span>
             ${realId ? `
-              <span style="background:#ffffff; color:#1d4ed8; font-family:'Consolas',monospace; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:4px; border:1px solid #bfdbfe;">
-                ${escapeHtml(realId)}
+              <span style="background:#ffffff; color:#1d4ed8; font-family:'Consolas',monospace; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:4px; border:1px solid #bfdbfe;" title="ID Pelanggan (dari Comment / PPPoE MikroTik)">
+                🆔 ${escapeHtml(realId)}
               </span>
             ` : `
               <span style="background:#fef3c7; color:#b45309; font-family:'Consolas',monospace; font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:4px; border:1px solid #fde68a;">
                 ❓ ID BELUM TERISI
               </span>
             `}
+            ${c.modemData && c.modemData.pppoe_user && c.modemData.pppoe_user !== realId ? `
+              <span style="background:#f1f5f9; color:#475569; font-family:'Consolas',monospace; font-size:9.5px; font-weight:700; padding:1px 5px; border-radius:4px; border:1px solid #cbd5e1;" title="Username PPPoE MikroTik">
+                User: ${escapeHtml(c.modemData.pppoe_user)}
+              </span>
+            ` : ''}
           </div>
           <div style="font-size:13.5px; font-weight:900; color:#0f172a; line-height:1.2; text-transform:uppercase; word-break:break-word; padding-right:24px;">
             ${escapeHtml((c.nama || '').replace(/&[a-z0-9#]+;/gi, "'"))}
@@ -2842,32 +2908,32 @@
                   Belum ada pelanggan terhubung ke ODP ini (Port Kosong)
                 </div>
               ` : connectedCusts.map((c, idx) => {
-                const isDead = !!c.isModemDead;
-                const isOnline = !!(c.modemData && c.modemData.is_active);
-                let badgeColor = '#ca8a04';
-                let badgeBg = '#fef9c3';
-                let statusLabel = 'Standby';
-                let dotIcon = '🟡';
-                if (isDead) {
-                  badgeColor = '#dc2626';
-                  badgeBg = '#fee2e2';
-                  statusLabel = 'Mati / Offline';
-                  dotIcon = '🔴';
-                } else if (isOnline) {
-                  badgeColor = '#16a34a';
-                  badgeBg = '#dcfce7';
-                  statusLabel = 'Online';
-                  dotIcon = '🟢';
-                }
+      const isDead = !!c.isModemDead;
+      const isOnline = !!(c.modemData && c.modemData.is_active);
+      let badgeColor = '#ca8a04';
+      let badgeBg = '#fef9c3';
+      let statusLabel = 'Standby';
+      let dotIcon = '🟡';
+      if (isDead) {
+        badgeColor = '#dc2626';
+        badgeBg = '#fee2e2';
+        statusLabel = 'Mati / Offline';
+        dotIcon = '🔴';
+      } else if (isOnline) {
+        badgeColor = '#16a34a';
+        badgeBg = '#dcfce7';
+        statusLabel = 'Online';
+        dotIcon = '🟢';
+      }
 
-                const dist = (typeof c.lat === 'number' && typeof c.lng === 'number' && typeof odp.lat === 'number' && typeof odp.lng === 'number')
-                  ? Math.round(calcDistM(c.lat, c.lng, odp.lat, odp.lng))
-                  : null;
+      const dist = (typeof c.lat === 'number' && typeof c.lng === 'number' && typeof odp.lat === 'number' && typeof odp.lng === 'number')
+        ? Math.round(calcDistM(c.lat, c.lng, odp.lat, odp.lng))
+        : null;
 
-                const custKey = c.id || c.nama;
-                const ipStr = (c.modemData && c.modemData.ip_address) ? c.modemData.ip_address : '';
+      const custKey = c.id || c.nama;
+      const ipStr = (c.modemData && c.modemData.ip_address) ? c.modemData.ip_address : '';
 
-                return `
+      return `
                   <div onclick="window.gisClickCustomerFromOdp('${escapeJsAttr(custKey)}')"
                     style="display:flex; align-items:center; justify-content:space-between; padding:7px 9px; margin-bottom:4px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer; transition:all 0.15s ease;"
                     onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#f0f9ff';"
@@ -2894,7 +2960,7 @@
                     </div>
                   </div>
                 `;
-              }).join('')}
+    }).join('')}
             </div>
           </div>
 
@@ -3080,17 +3146,17 @@
                   Belum ada jalur kabel distribusi yang terhubung ke ODC ini di peta.
                 </div>
               ` : connectedOdps.map((o, idx) => {
-                const dist = Math.round(calcDistM(odc.lat, odc.lng, o.lat, o.lng));
-                const oClean = (o.name || '').trim().toUpperCase();
-                let custCount = 0;
-                if (Array.isArray(S.data.pelanggans)) {
-                  custCount = S.data.pelanggans.filter(p => {
-                    const pOdp = (p.odp || '').trim().toUpperCase();
-                    return pOdp === oClean || (pOdp.length >= 3 && oClean.includes(pOdp));
-                  }).length;
-                }
+      const dist = Math.round(calcDistM(odc.lat, odc.lng, o.lat, o.lng));
+      const oClean = (o.name || '').trim().toUpperCase();
+      let custCount = 0;
+      if (Array.isArray(S.data.pelanggans)) {
+        custCount = S.data.pelanggans.filter(p => {
+          const pOdp = (p.odp || '').trim().toUpperCase();
+          return pOdp === oClean || (pOdp.length >= 3 && oClean.includes(pOdp));
+        }).length;
+      }
 
-                return `
+      return `
                   <div class="odc-odp-item" onclick="window.gisHighlightOdpFromOdc('${escapeJsAttr(o.name)}', this)"
                     style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; margin-bottom:5px; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:7px; cursor:pointer; transition:all 0.15s ease;"
                     onmouseover="if(this.style.borderColor!=='rgb(234, 88, 12)') { this.style.borderColor='#fbbf24'; this.style.background='#fffbeb'; }"
@@ -3116,7 +3182,7 @@
                     </div>
                   </div>
                 `;
-              }).join('')}
+    }).join('')}
             </div>
           </div>
 
@@ -6137,11 +6203,11 @@
     <Folder>
       <name>Titik Pelanggan (${(S.data.pelanggans || []).length})</name>
       ${(S.data.pelanggans || []).map(c => {
-        const isDead = !!c.isModemDead;
-        const isOnline = !!(c.modemData && c.modemData.is_active);
-        const statusStr = isDead ? '🔴 MODEM MATI' : (isOnline ? '🟢 ONLINE' : '⚪ OFFLINE');
-        return `<Placemark><name>${escapeHtml(c.nama)}</name><styleUrl>#style-pelanggan</styleUrl><description><![CDATA[ID: ${escapeHtml(c.id || '-')}<br>ODP: ${escapeHtml(c.odp || '-')}<br>Status: ${statusStr}<br>IP: ${escapeHtml(c.modemData?.ip_address || '-')}<br>Redaman: ${escapeHtml(c.modemData?.optical?.rx_power || '-')}]]></description><Point><coordinates>${c.lng},${c.lat},0</coordinates></Point></Placemark>`;
-      }).join('')}
+      const isDead = !!c.isModemDead;
+      const isOnline = !!(c.modemData && c.modemData.is_active);
+      const statusStr = isDead ? '🔴 MODEM MATI' : (isOnline ? '🟢 ONLINE' : '⚪ OFFLINE');
+      return `<Placemark><name>${escapeHtml(c.nama)}</name><styleUrl>#style-pelanggan</styleUrl><description><![CDATA[ID: ${escapeHtml(c.id || '-')}<br>ODP: ${escapeHtml(c.odp || '-')}<br>Status: ${statusStr}<br>IP: ${escapeHtml(c.modemData?.ip_address || '-')}<br>Redaman: ${escapeHtml(c.modemData?.optical?.rx_power || '-')}]]></description><Point><coordinates>${c.lng},${c.lat},0</coordinates></Point></Placemark>`;
+    }).join('')}
     </Folder>
     ${(S.data.cutPoints && S.data.cutPoints.length > 0) ? `
     <Folder>

@@ -20531,7 +20531,10 @@ function renderModemTable() {
             <tr id="modem-row-${item.ip_address.replace(/\./g, '-')}" style="border-bottom:1px solid #f1f5f9;">
                 <td style="text-align:center;font-weight:600;color:#64748b;">${no}</td>
                 <td>${routerBadge}</td>
-                <td style="font-weight:700;color:#1e293b;font-family:monospace;">${item.pppoe_user}</td>
+                <td style="font-weight:700;color:#1e293b;font-family:monospace;">
+                    <div>${item.customer_id && item.customer_id !== '-' ? item.customer_id : item.pppoe_user}</div>
+                    ${item.customer_id && item.customer_id !== '-' && item.customer_id !== item.pppoe_user ? `<div style="font-size:10px;color:#64748b;font-weight:500;">User: ${item.pppoe_user}</div>` : ''}
+                </td>
                 <td style="color:#334155;max-width:200px;overflow:hidden;text-overflow:ellipsis;" title="${item.customer_name}">${item.customer_name}</td>
                 <td>
                     <a href="http://${item.ip_address}" target="_blank" style="color:#2563eb;font-weight:600;font-family:monospace;text-decoration:none;" title="Buka Web GUI Modem">

@@ -944,6 +944,20 @@ function extractSmartCustomerNameAndId(pppoeName, rawComment) {
   return { customerName: bestName, customerId: extractedId || '-' };
 }
 
+function extractedIdFromComment(comm) {
+  if (!comm || comm === '-') return '';
+  const parts = String(comm).split(/[\x7c,]/);
+  for (const p of parts) {
+    const s = p.trim();
+    if (/\/RTL\//i.test(s) || /^[0-9a-zA-Z\-_]{1,10}\/[a-z0-9\-\/]+$/i.test(s) || /^cl\d{3,5}$/i.test(s)) {
+      return s;
+    }
+  }
+  const m = String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/RTL\/[0-9a-zA-Z\-_\/]+)\b/i) ||
+            String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/[0-9a-zA-Z\-_\/]{3,})\b/i);
+  return m ? m[1].trim() : '';
+}
+
 // Deteksi otomatis Merk / Brand, Tipe & Status OLT/Non-OLT dari MAC Address (OUI) & Komentar
 function detectModemInfoFromMac(mac, rawComment = '') {
   const cUpper = String(rawComment || '').toUpperCase();
@@ -3782,6 +3796,7 @@ const server = http.createServer(async (req, res) => {
               router_id: r.id,
               router: r.id,
               router_name: r.name,
+              customer_id: customerId || extractedIdFromComment(rawComment) || s.name,
               pppoe_user: s.name,
               customer_name: customerName,
               raw_comment: rawComment,
@@ -3819,6 +3834,7 @@ const server = http.createServer(async (req, res) => {
               router_id: r.id,
               router: r.id,
               router_name: r.name,
+              customer_id: customerId || extractedIdFromComment(rawComment) || item.name,
               pppoe_user: item.name,
               customer_name: customerName,
               raw_comment: rawComment,
