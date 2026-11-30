@@ -1229,6 +1229,86 @@ function resolveServerFromOdpOrAlamat(odp = '', alamat = '') {
   return { id: 'unknown', name: 'TIDAK DIKETAHUI' };
 }
 
+function resolveServerName(c) {
+  if (!c) return 'SERVER SUKODONO';
+
+  let raw = String(c.router_name || c.router_id || c.router || '').toUpperCase().trim();
+  if (raw && !raw.includes('PETA JARINGAN') && !raw.includes('FTTH_MAP') && raw !== 'SERVER') {
+    const norm = normalizeRouterId(raw);
+    if (norm === 'server banjarwaru') return 'SERVER BANJARWARU';
+    if (norm === 'wonorejo') return 'SERVER WONOREJO';
+    if (norm === 'sukodono') return 'SERVER SUKODONO';
+    if (norm === 'kota') return 'SERVER KOTA';
+    if (norm === 'randuagung') return 'SERVER RANDUAGUNG';
+    if (norm === 'tekung') return 'SERVER TEKUNG';
+    if (norm === 'kebonan') return 'SERVER KEBONAN';
+    if (norm === 'senduro') return 'SERVER SENDURO';
+    if (norm === 'candipuro') return 'SERVER CANDIPURO';
+    if (norm === 'pasrujambe') return 'SERVER PASRUJAMBE';
+    if (raw.startsWith('SERVER ')) return raw;
+    return `SERVER ${raw}`;
+  }
+
+  // Cek apakah ada data modemData
+  if (c._systemData && c._systemData.modemData && c._systemData.modemData.router_name) {
+    const mSrv = String(c._systemData.modemData.router_name).toUpperCase();
+    if (!mSrv.includes('PETA JARINGAN') && !mSrv.includes('FTTH_MAP')) {
+      return mSrv.startsWith('SERVER ') ? mSrv : `SERVER ${mSrv}`;
+    }
+  }
+
+  // Cross-reference dengan cache MikroTik
+  const idFromComment = extractCustomerId(c.raw_comment, c.pppoe_user);
+  const cleanId = String(idFromComment || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const cleanUser = String(c.pppoe_user || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const cleanName = String(c.customer_name || c.nama || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+  const foundMikrotik = (cachedClients || []).find(item => {
+    if (item.router_id === 'ftth_map') return false;
+    const itemId = extractCustomerId(item.raw_comment, item.pppoe_user).replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const itemUser = (item.pppoe_user || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const itemName = (item.customer_name || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+    if (cleanId && cleanId.length >= 4 && (itemId === cleanId || itemUser === cleanId)) return true;
+    if (cleanUser && cleanUser.length >= 4 && (itemId === cleanUser || itemUser === cleanUser)) return true;
+    if (cleanName && cleanName.length >= 4 && itemName === cleanName) return true;
+    return false;
+  });
+
+  if (foundMikrotik) {
+    const norm = normalizeRouterId(foundMikrotik.router_id);
+    if (norm === 'server banjarwaru') return 'SERVER BANJARWARU';
+    if (norm === 'wonorejo') return 'SERVER WONOREJO';
+    if (norm === 'sukodono') return 'SERVER SUKODONO';
+    if (norm === 'kota') return 'SERVER KOTA';
+    if (norm === 'randuagung') return 'SERVER RANDUAGUNG';
+    if (norm === 'tekung') return 'SERVER TEKUNG';
+    if (norm === 'kebonan') return 'SERVER KEBONAN';
+    if (foundMikrotik.router_name) return foundMikrotik.router_name.toUpperCase();
+    return `SERVER ${norm.toUpperCase()}`;
+  }
+
+  // Resolve dari ODP atau Alamat
+  const odp = c.odp || c._systemData?.odp || '';
+  const alamat = c.alamat || c._systemData?.alamat || c._systemData?.kec || '';
+  const srvResolved = resolveServerFromOdpOrAlamat(odp, alamat);
+  if (srvResolved && srvResolved.id !== 'unknown' && srvResolved.name !== 'TIDAK DIKETAHUI') {
+    return srvResolved.name;
+  }
+
+  // Resolve dari prefix ID (WNJ, SKD, KT, RDG, BJW, TKNG, KBN)
+  const idStr = String(c.id || idFromComment || c.pppoe_user || '').toUpperCase();
+  if (idStr.includes('WNJ')) return 'SERVER WONOREJO';
+  if (idStr.includes('SKD')) return 'SERVER SUKODONO';
+  if (idStr.includes('KT') || idStr.includes('LMJ')) return 'SERVER KOTA';
+  if (idStr.includes('RDG')) return 'SERVER RANDUAGUNG';
+  if (idStr.includes('BJW')) return 'SERVER BANJARWARU';
+  if (idStr.includes('TKNG')) return 'SERVER TEKUNG';
+  if (idStr.includes('KBN')) return 'SERVER KEBONAN';
+
+  return 'SERVER SUKODONO';
+}
+
 function matchMapCustomerToClient(sp, clientsList) {
   if (!sp || !clientsList || clientsList.length === 0) return null;
   const spIdClean = (sp.id || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
@@ -1312,12 +1392,7 @@ async function sendCustomerDetail(chatId, client) {
     console.log(`[DETAIL EXEC] client=${client.pppoe_user}, cached_active=${client.is_active}, trafficRes=`, JSON.stringify(trafficRes));
 
     // 1. Status Koneksi (Validasi Live Real-Time MikroTik)
-    let srvRouter = client.router_name || (client.router_id || 'SERVER').toUpperCase();
-    if (normalizeRouterId(client.router_id) === 'server banjarwaru') {
-      srvRouter = 'SERVER BANJARWARU';
-    } else if (srvRouter === 'PETA JARINGAN FTTH' || client.router_id === 'ftth_map') {
-      srvRouter = 'PETA JARINGAN FTTH';
-    }
+    let srvRouter = resolveServerName(client);
 
     let isOnline = isClientOnline(client, trafficRes);
     let isDisabled = false;
@@ -1545,7 +1620,39 @@ async function sendCustomerDetail(chatId, client) {
     // ID Pelanggan mutlak dikunci dari Comment / Secret Router pelanggan ini sendiri agar TIDAK BISA tertukar antar server
     const idFromComment = extractCustomerId(rawComment, client.pppoe_user);
     const officialId = (idFromComment && idFromComment !== '-') ? idFromComment : (client.pppoe_user && !client.pppoe_user.startsWith('plg_') ? client.pppoe_user : (ticketHist && ticketHist.kodePelanggan && ticketHist.kodePelanggan !== '-' ? ticketHist.kodePelanggan : client.pppoe_user));
-    let odpName = (ticketHist && (ticketHist.odppelanggan || ticketHist.odp)) || '-';
+    // Cari data pelanggan di Peta Jaringan FTTH (map_network.json)
+    const cleanLockedId = (officialId || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const cleanUserPpp = (client.pppoe_user || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const cleanCustName = (cleanCustomerName || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+    let mapCust = null;
+    if (client._systemData && (client._systemData.alamat || client._systemData.kec || client._systemData.lat)) {
+      mapCust = client._systemData;
+    }
+
+    if (!mapCust && (cleanLockedId.length >= 3 || cleanUserPpp.length >= 3)) {
+      mapCust = (mapNetworkData.pelanggans || []).find(p => {
+        const pId = (p.id || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+        return pId && (pId === cleanLockedId || pId === cleanUserPpp);
+      });
+    }
+
+    if (!mapCust && cleanCustName.length >= 3) {
+      const candidates = (mapNetworkData.pelanggans || []).filter(p => {
+        const pName = (p.nama || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+        return pName === cleanCustName;
+      });
+      if (candidates.length === 1) {
+        mapCust = candidates[0];
+      } else if (candidates.length > 1) {
+        mapCust = candidates.find(p => {
+          const s = resolveServerFromOdpOrAlamat(p.odp, p.alamat || p.kec);
+          return s && normalizeRouterId(s.id) === normalizeRouterId(srvRouter);
+        }) || candidates[0];
+      }
+    }
+
+    let odpName = (ticketHist && (ticketHist.odppelanggan || ticketHist.odp)) || (mapCust && mapCust.odp) || '-';
     if (!odpName || odpName === '-') {
       const extractedOdp = extractOdpFromUserOrComment(client.pppoe_user, rawComment);
       if (extractedOdp) {
@@ -1559,33 +1666,56 @@ async function sendCustomerDetail(chatId, client) {
     }
     const tagPelanggan = (ticketHist && ticketHist.taging_lokasi) || null;
     const tagOdp = (ticketHist && ticketHist.taging_odp) || getOdpCoords(odpName) || null;
-    let custAlamat = (ticketHist && ticketHist.alamat && ticketHist.alamat !== '-') ? ticketHist.alamat : null;
-    const clientRouterId = normalizeRouterId(client.router_id || client.router || '');
 
-    // Cross-check mutlak: Alamat TIDAK BOLEH berada di wilayah router server lain!
-    if (clientRouterId && custAlamat) {
-      const srvFromAlamat = resolveServerFromOdpOrAlamat(odpName, custAlamat);
-      if (srvFromAlamat && srvFromAlamat.id && srvFromAlamat.id !== 'unknown' && normalizeRouterId(srvFromAlamat.id) !== clientRouterId) {
-        // Pengecualian khusus: Wilayah Krasak berada di Kecamatan Kedungjajang tetapi secara fisik terhubung ke SERVER SUKODONO
-        const isKrasakOnSukodono = (custAlamat.toUpperCase().includes('KRASAK') || odpName.toUpperCase().includes('KRASAK') || (client.customer_name && client.customer_name.toUpperCase().includes('KRASAK'))) && clientRouterId === 'sukodono';
-        if (!isKrasakOnSukodono) {
-          console.warn(`[SERVER MISMATCH] Router ${clientRouterId} tidak cocok dengan alamat "${custAlamat}". Dikoreksi ke wilayah router.`);
-          custAlamat = getWilayahFromRouter(clientRouterId);
+    // Resolusi Alamat & Wilayah Asli dari Peta Jaringan / Tiket
+    let custAlamat = null;
+    if (mapCust) {
+      if (mapCust.alamat && mapCust.alamat !== '-') {
+        custAlamat = mapCust.alamat;
+        if (mapCust.kec && mapCust.kec !== '-' && !mapCust.alamat.toUpperCase().includes(mapCust.kec.toUpperCase())) {
+          custAlamat += `, ${mapCust.kec}`;
         }
+      } else if (mapCust.kec && mapCust.kec !== '-') {
+        custAlamat = mapCust.kec;
       }
     }
-    // Jika customer Krasak pada Server Sukodono tetapi alamat belum mencantumkan Krasak
-    if (clientRouterId === 'sukodono' && (client.customer_name?.toUpperCase().includes('KRASAK') || client.raw_comment?.toUpperCase().includes('KRASAK') || odpName?.toUpperCase().includes('KRASAK'))) {
-      if (!custAlamat.toUpperCase().includes('KRASAK')) {
-        custAlamat = 'KRASAK, KECAMATAN KEDUNGJAJANG';
-      }
+
+    if (!custAlamat && ticketHist && ticketHist.alamat && ticketHist.alamat !== '-') {
+      custAlamat = ticketHist.alamat;
     }
+
+    if (!custAlamat && client._systemData) {
+      custAlamat = client._systemData.alamat || client._systemData.kec;
+    }
+
+    if (!custAlamat && client.alamat && client.alamat !== '-') {
+      custAlamat = client.alamat;
+    }
+
+    const clientRouterId = normalizeRouterId(client.router_id || client.router || srvRouter);
     if (!custAlamat) {
       custAlamat = getWilayahFromRouter(clientRouterId) || 'KECAMATAN SUKODONO';
     }
 
-    const custNoHp = (ticketHist && ticketHist.no_tlp && ticketHist.no_tlp !== '-') ? ticketHist.no_tlp : null;
-    const custPaket = (ticketHist && ticketHist.paket && ticketHist.paket !== '-') ? ticketHist.paket : null;
+    // Perkaya data fisik modem jika sebelumnya belum lengkap dari probe
+    if (mapCust && mapCust.modemData) {
+      if ((!modemBrand || modemBrand === 'Router / AP' || modemBrand === 'Perangkat Pelanggan') && mapCust.modemData.brand) {
+        modemBrand = mapCust.modemData.brand;
+      }
+      if ((!modemModel || modemModel === 'Perangkat Pelanggan' || modemModel === 'GPON ONT') && mapCust.modemData.model) {
+        modemModel = mapCust.modemData.model;
+      }
+      if ((!opt.serial || opt.serial === '-') && mapCust.modemData.serial) {
+        opt.serial = mapCust.modemData.serial;
+      }
+      if (rxVal === null && mapCust.modemData.optical && mapCust.modemData.optical.rx_val) {
+        rxVal = mapCust.modemData.optical.rx_val;
+        rxPowerStr = `${rxVal.toFixed(2)} dBm`;
+      }
+    }
+
+    const custNoHp = (ticketHist && ticketHist.no_tlp && ticketHist.no_tlp !== '-') ? ticketHist.no_tlp : (mapCust && mapCust.no_hp && mapCust.no_hp !== '-' ? mapCust.no_hp : null);
+    const custPaket = (ticketHist && ticketHist.paket && ticketHist.paket !== '-') ? ticketHist.paket : (mapCust && mapCust.paket && mapCust.paket !== '-' ? mapCust.paket : null);
 
     // Deteksi koordinat lokasi pelanggan di peta
     let targetLat = null;
@@ -1601,39 +1731,9 @@ async function sendCustomerDetail(chatId, client) {
         }
       }
     }
-    if (!targetLat && client._systemData && client._systemData.lat && client._systemData.lng) {
-      targetLat = client._systemData.lat;
-      targetLng = client._systemData.lng;
-    }
-
-    if (!targetLat) {
-      const cleanLockedId = (officialId || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-      const cleanCustName = (cleanCustomerName || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-      let mapMatch = null;
-      if (cleanLockedId && cleanLockedId.length >= 3) {
-        mapMatch = (mapNetworkData.pelanggans || []).find(p => {
-          const pId = (p.id || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-          return pId && pId === cleanLockedId;
-        });
-      }
-      if (!mapMatch && cleanCustName && cleanCustName.length >= 3) {
-        const candidateMatches = (mapNetworkData.pelanggans || []).filter(p => {
-          const pNama = (p.nama || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-          return pNama === cleanCustName;
-        });
-        if (candidateMatches.length === 1) {
-          mapMatch = candidateMatches[0];
-        } else if (candidateMatches.length > 1) {
-          mapMatch = candidateMatches.find(p => {
-            const pSrv = resolveServerFromOdpOrAlamat(p.odp, p.alamat || p.kec);
-            return pSrv && normalizeRouterId(pSrv.id) === clientRouterId;
-          }) || candidateMatches[0];
-        }
-      }
-      if (mapMatch && mapMatch.lat && mapMatch.lng) {
-        targetLat = mapMatch.lat;
-        targetLng = mapMatch.lng;
-      }
+    if (!targetLat && mapCust && mapCust.lat && mapCust.lng) {
+      targetLat = mapCust.lat;
+      targetLng = mapCust.lng;
     }
 
     const hasMapLocation = targetLat !== null && targetLng !== null;
@@ -2252,17 +2352,29 @@ async function handleIncomingMessage(msg) {
         rawMatched.push(clientCopy);
       } else {
         // Pelanggan HANYA ada di data peta FTTH / database (BELUM / TIDAK ada di MikroTik)
+        let resolvedRouterId = sp.modemData?.router_id || sp.modemData?.router;
+        let resolvedRouterName = sp.modemData?.router_name;
+        if (!resolvedRouterId || !resolvedRouterName || resolvedRouterId === 'ftth_map' || String(resolvedRouterName).toUpperCase().includes('PETA JARINGAN')) {
+          const srvRes = resolveServerFromOdpOrAlamat(sp.odp, sp.alamat || sp.kec);
+          resolvedRouterId = (srvRes && srvRes.id !== 'unknown') ? srvRes.id : 'sukodono';
+          resolvedRouterName = (srvRes && srvRes.name !== 'TIDAK DIKETAHUI') ? srvRes.name : 'SERVER SUKODONO';
+        }
+
         matchedMapClients.push({
-          pppoe_user: (sp.id && !sp.id.startsWith('plg_')) ? sp.id : (sp.nama || '-'),
+          pppoe_user: (sp.modemData && sp.modemData.pppoe_user) ? sp.modemData.pppoe_user : ((sp.id && !sp.id.startsWith('plg_')) ? sp.id : (sp.nama || '-')),
           customer_name: sp.nama,
-          router_id: 'ftth_map',
-          router_name: 'PETA JARINGAN FTTH',
-          raw_comment: sp.odp ? `ODP: ${sp.odp}` : '',
-          ip_address: '-',
-          mac_address: '-',
-          is_active: false,
+          router_id: resolvedRouterId,
+          router_name: resolvedRouterName,
+          raw_comment: sp.odp ? `ODP: ${sp.odp}` : (sp.modemData?.raw_comment || ''),
+          ip_address: sp.modemData?.ip_address || '-',
+          mac_address: sp.modemData?.mac_address || '-',
+          is_active: !!sp.modemData?.is_active,
           last_logged_out: '-',
-          uptime: 'Data Peta FTTH',
+          uptime: sp.modemData?.uptime || 'Offline',
+          brand: sp.modemData?.brand,
+          model: sp.modemData?.model,
+          serial: sp.modemData?.serial,
+          optical: sp.modemData?.optical,
           _systemData: sp
         });
       }
@@ -2407,10 +2519,7 @@ async function handleIncomingMessage(msg) {
 
     for (let i = 0; i < displayLimit; i++) {
       const c = matchedSlice[i];
-      let srvName = (c.router_name || c.router_id || 'SERVER').toUpperCase();
-      if (srvName === 'PETA JARINGAN FTTH' || c.router_id === 'ftth_map') {
-        srvName = 'PETA JARINGAN FTTH';
-      }
+      let srvName = resolveServerName(c);
       const online = isClientOnline(c);
       const statusIcon = online ? '🟢' : '🔴';
       const fullId = extractCustomerId(c.raw_comment, c.pppoe_user);
@@ -2428,10 +2537,7 @@ async function handleIncomingMessage(msg) {
     const inlineButtons = [];
     for (let i = 0; i < displayLimit; i++) {
       const c = matchedSlice[i];
-      let srv = (c.router_name || c.router_id || 'SERVER').toUpperCase();
-      if (srv === 'PETA JARINGAN FTTH' || c.router_id === 'ftth_map') {
-        srv = 'PETA JARINGAN FTTH';
-      }
+      let srv = resolveServerName(c);
       inlineButtons.push([{ text: `${i + 1}. ${c.customer_name} [${srv}]`.slice(0, 60), callback_data: `sel:${i}` }]);
     }
     inlineButtons.push([{ text: '🔄 Cari Ulang Bareng Monica', callback_data: 'start_search' }]);
