@@ -1916,6 +1916,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices =
 
       req.on('error', () => cleanup(null));
       req.on('timeout', () => cleanup(null));
+      req.end();
     } catch (_) {
       cleanup(null);
     }
