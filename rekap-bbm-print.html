@@ -1504,10 +1504,13 @@
     // ============================================================
     // CETAK & SIMPAN RIWAYAT PENCAIRAN
     // ============================================================
+    let isPrintingFromButton = false;
     async function cetakDanSimpan() {
+      isPrintingFromButton = true;
       syncNominalPrintViews();
       await simpanPencairanOtomatis(true);
       window.print();
+      setTimeout(() => { isPrintingFromButton = false; }, 1000);
     }
 
     // ============================================================
@@ -2148,6 +2151,126 @@
           });
         }
 
+        // Tambahkan tanggal yang belum punya berkas pencairan dari tabel tickets (agar arsip 100% lengkap)
+        try {
+          const coveredTicketIds = new Set();
+          Object.values(claimsByBatch).forEach(arr => {
+            arr.forEach(c => { if (c.ticketId) coveredTicketIds.add(String(c.ticketId).trim()); });
+          });
+          batches.forEach(b => {
+            (b.rows || []).forEach(r => {
+              const tids = Array.isArray(r.ticketIds) ? r.ticketIds : (typeof r.ticketIds === 'string' ? r.ticketIds.split(/\s*\|\s*|\s*,\s*/) : []);
+              tids.forEach(t => {
+                const ct = String(t || '').trim();
+                if (ct && ct !== '-') coveredTicketIds.add(ct);
+              });
+            });
+          });
+
+          const cutoff = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
+          const [{ data: recentTickets }, { data: vehSettings }] = await Promise.all([
+            window.sb.from('tickets').select('ticketid, createdAt, technicians, jenistiket, jenisgangguan, wilayahpelanggan, alamat').gte('createdAt', cutoff).order('createdAt', { ascending: false }).limit(800),
+            window.sb.from('app_settings').select('setting_key, setting_value').in('setting_key', ['ticket_tech_vehicles', 'ticket_vehicles'])
+          ]);
+
+          let techVehMap = {}, ticketVehMap = {};
+          (vehSettings || []).forEach(v => {
+            try {
+              const parsedV = typeof v.setting_value === 'string' ? JSON.parse(v.setting_value) : v.setting_value;
+              if (v.setting_key === 'ticket_tech_vehicles') techVehMap = parsedV || {};
+              if (v.setting_key === 'ticket_vehicles') ticketVehMap = parsedV || {};
+            } catch (e) {}
+          });
+
+          const getVeh = (tid, tech) => {
+            const k = `${tid}_${tech}`;
+            if (techVehMap[k]) return String(techVehMap[k]).toUpperCase();
+            if (ticketVehMap[tid]) return String(ticketVehMap[tid]).toUpperCase();
+            try {
+              const ls1 = localStorage.getItem('ticket_tech_veh_' + tid + '_' + tech);
+              if (ls1) return ls1.toUpperCase();
+              const ls2 = localStorage.getItem('ticket_vehicle_' + tid);
+              if (ls2) return ls2.toUpperCase();
+            } catch (e) {}
+            return 'R2';
+          };
+
+          const unprintedByDate = {};
+          (recentTickets || []).forEach(t => {
+            const tid = (t.ticketid || '').trim();
+            if (!tid || coveredTicketIds.has(tid)) return;
+            const dKey = (t.createdAt || '').slice(0, 10);
+            if (!dKey) return;
+            if (!unprintedByDate[dKey]) unprintedByDate[dKey] = [];
+            unprintedByDate[dKey].push(t);
+          });
+
+          const daysIndoAuto = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', "JUM'AT", 'SABTU'];
+          Object.keys(unprintedByDate).forEach(dk => {
+            const [yr, mo, da] = dk.split('-');
+            const dObj = new Date(parseInt(yr, 10), parseInt(mo, 10) - 1, parseInt(da, 10));
+            const hari = daysIndoAuto[dObj.getDay()] || '-';
+            const tglIndo = `${da}/${mo}/${yr}`;
+            const timMap = {};
+
+            unprintedByDate[dk].forEach(t => {
+              const tid = (t.ticketid || '-').trim();
+              let rawTechs = t.technicians || [];
+              if (typeof rawTechs === 'string') {
+                try { rawTechs = JSON.parse(rawTechs); } catch (e) { rawTechs = rawTechs.split(',').map(s => s.trim()); }
+              }
+              if (!Array.isArray(rawTechs)) rawTechs = [];
+              rawTechs = rawTechs.filter(n => n && !['PSB', 'GGN', 'GAMAS', 'PROJECT', 'MIGRASI', 'LAINNYA', 'PSB/GGN'].includes(n));
+              const r2Techs = rawTechs.filter(tn => getVeh(tid, tn) === 'R2');
+              if (r2Techs.length === 0) return;
+
+              for (let i = 0; i < r2Techs.length; i += 2) {
+                const timKey = r2Techs.slice(i, i + 2).join(', ');
+                if (!timMap[timKey]) timMap[timKey] = [];
+                if (!timMap[timKey].includes(t)) timMap[timKey].push(t);
+              }
+            });
+
+            const autoRows = [];
+            Object.keys(timMap).forEach(timName => {
+              const gTickets = timMap[timName];
+              const ticketIds = gTickets.map(x => x.ticketid).filter(Boolean);
+              const dests = [], kegs = [];
+              gTickets.forEach(x => {
+                let loc = (x.wilayahpelanggan && x.wilayahpelanggan !== '-') ? x.wilayahpelanggan : (x.alamat ? x.alamat.replace(/ODP[\s\-_]*[A-Z0-9\-_]*/gi, '').trim() : '');
+                const s = abbreviateLocation(loc);
+                if (s && s !== '-' && !dests.includes(s)) dests.push(s);
+                const k = x.jenistiket || x.jenisgangguan || '';
+                if (k && !kegs.includes(k)) kegs.push(k);
+              });
+              autoRows.push({
+                hari, tgl: tglIndo, rawDate: dk, tim: timName, ticketIds,
+                tujuan: dests.join(' | ') || '-',
+                keterangan: kegs.join(' | ') || 'Operasional',
+                nominal: 0, ttd: ''
+              });
+            });
+
+            if (autoRows.length > 0) {
+              const autoBatchId = 'AUTO-' + dk.replace(/-/g, '');
+              batches.push({
+                id: 'bbm_batch_' + autoBatchId,
+                batchId: autoBatchId,
+                periode: `${tglIndo} s/d ${tglIndo}`,
+                totalNominal: 0,
+                totalTim: autoRows.length,
+                paidAt: `${dk}T12:00:00.000Z`,
+                paidBy: '-',
+                printedAt: null,
+                isAutoFromTickets: true,
+                rows: autoRows
+              });
+            }
+          });
+        } catch (autoErr) {
+          console.warn('Gagal memindai tiket belum tercetak:', autoErr);
+        }
+
         batches.sort((a, b) => new Date(b.paidAt || 0) - new Date(a.paidAt || 0));
         cachedArchiveBatches = batches;
 
@@ -2169,14 +2292,13 @@
       const searchVal = (document.getElementById('archiveFilterSearch')?.value || '').toLowerCase().trim();
 
       let filtered = cachedArchiveBatches.filter(item => {
-        // Filter Tanggal
-        if (fromVal && item.paidAt) {
-          const itemDate = item.paidAt.slice(0, 10);
-          if (itemDate < fromVal) return false;
-        }
-        if (toVal && item.paidAt) {
-          const itemDate = item.paidAt.slice(0, 10);
-          if (itemDate > toVal) return false;
+        // Filter Tanggal (cocokkan terhadap tanggal cair atau tanggal tiket di dalam baris)
+        if (fromVal || toVal) {
+          const candidateDates = [];
+          if (item.paidAt) candidateDates.push(item.paidAt.slice(0, 10));
+          (item.rows || []).forEach(r => { if (r.rawDate) candidateDates.push(r.rawDate); });
+          const hasMatchDate = candidateDates.some(d => (!fromVal || d >= fromVal) && (!toVal || d <= toVal));
+          if (!hasMatchDate) return false;
         }
 
         // Filter Status Cetak
@@ -2367,7 +2489,12 @@
     window.loadArchiveBatch = loadArchiveBatch;
     window.toggleArchivePrinted = toggleArchivePrinted;
 
-    window.addEventListener('beforeprint', syncNominalPrintViews);
+    window.addEventListener('beforeprint', () => {
+      syncNominalPrintViews();
+      if (!isPrintingFromButton && bbmData && bbmData.length > 0) {
+        simpanPencairanOtomatis(true);
+      }
+    });
     window.addEventListener('DOMContentLoaded', initData);
   </script>
 </body>
