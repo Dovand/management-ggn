@@ -4725,9 +4725,9 @@ async function runLiveOpticalSweep() {
         const t = activeTargets[idx++];
         try {
           // Hapus cache lama agar sweep selalu probe langsung ke modem fisik
-          opticalCache.delete(`${t.ip}::${t.user}`);
+          opticalCache.delete(t.ip);
           const res = await Promise.race([
-            checkModemOptical(t.ip, t.mac, t.user, t.routerHost),
+            inspectModem(t.ip, t.user, t.mac, t.routerHost),
             new Promise(r => setTimeout(() => r(null), 15000))
           ]);
           if (res && !res.is_history && res.rx_power && res.rx_power !== '-' && res.status === 'OK') {
