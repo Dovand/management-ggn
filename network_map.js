@@ -1455,13 +1455,15 @@
                   cust.lng = coord.lng;
                 }
               } else if (coord) {
+                const autoDesa = getCorrectKecamatan({ lat: coord.lat, lng: coord.lng, odp: sp.odp, alamat: sp.alamat });
                 S.data.pelanggans.push({
                   id: sp.id_pelanggan || ('plg_' + (sp.id || Date.now())),
                   nama: cleanSpName,
                   lat: coord.lat,
                   lng: coord.lng,
                   odp: sp.odp || '-',
-                  kec: sp.alamat || 'KECAMATAN SUKODONO',
+                  desa: autoDesa,
+                  kec: autoDesa,
                   alamat: sp.alamat || '-',
                   hasDropcore: false
                 });
@@ -1471,6 +1473,7 @@
           S.data.pelanggans = deduplicatePelanggans(S.data.pelanggans);
         }
 
+        populateDesaFilter();
         renderAllLayers();
         syncModemStatusWithMap();
         setInterval(syncModemStatusWithMap, 60000);
@@ -1565,13 +1568,22 @@
     }
   }
 
-  // Helper untuk menentukan Kecamatan yang tepat berdasarkan ODP, ID, alamat, atau koordinat
+  // Helper untuk menentukan Desa / Kelurahan yang tepat berdasarkan data desa, ODP, ID, alamat, atau koordinat
   function getCorrectKecamatan(item) {
     if (!item) return '-';
+    const rawDesa = String(item.desa || '').trim().toUpperCase();
+    if (rawDesa && rawDesa !== '-' && !rawDesa.startsWith('KECAMATAN') && rawDesa !== 'KOTA' && rawDesa !== 'IMPORT') {
+      return rawDesa;
+    }
+
+    const rawKec = String(item.kec || '').trim().toUpperCase();
+    if (rawKec && rawKec !== '-' && !rawKec.startsWith('KECAMATAN') && rawKec !== 'KOTA' && rawKec !== 'IMPORT') {
+      return rawKec;
+    }
+
     const odp = String(item.odp || item.name || '').toUpperCase();
     const id = String(item.id || '').toUpperCase();
     const nama = String(item.nama || '').toUpperCase();
-    const rawKec = String(item.kec || '').toUpperCase();
     const rawAlamat = String(item.alamat || '').toUpperCase();
     const combined = `${odp} ${id} ${nama} ${rawKec} ${rawAlamat}`;
     const lat = Number(item.lat);
@@ -1579,48 +1591,103 @@
 
     // 1. Cek kode spesifik ODP / ID / Router
     if (combined.includes('RDG') || combined.includes('RANDUAGUNG')) {
-      return 'KECAMATAN RANDUAGUNG';
+      return 'DESA RANDUAGUNG';
+    }
+    if (combined.includes('KRASAK')) {
+      return 'DESA KRASAK';
     }
     if (combined.includes('WNJ') || combined.includes('KEDUNGJAJANG') || combined.includes('WONOREJO') || combined.includes('KDJ')) {
-      return 'KECAMATAN KEDUNGJAJANG';
+      return 'DESA WONOREJO';
     }
     if (combined.includes('SDO') || combined.includes('SENDURO')) {
-      return 'KECAMATAN SENDURO';
+      return 'DESA SENDURO';
     }
     if (combined.includes('CDP') || combined.includes('CANDIPURO')) {
-      return 'KECAMATAN CANDIPURO';
+      return 'DESA CANDIPURO';
     }
     if (combined.includes('TKNG') || combined.includes('TEKUNG') || combined.includes('TUKUM') || combined.includes('WONOKERTO')) {
-      return 'KECAMATAN TEKUNG';
+      return 'DESA TEKUNG';
     }
     if (combined.includes('BJW') || combined.includes('BANJARWARU')) {
-      return 'KECAMATAN BANJARWARU';
+      return 'DESA BANJARWARU';
     }
     if (combined.includes('KBN') || combined.includes('KLK') || combined.includes('KLAKAH') || combined.includes('KEBONAN')) {
-      return 'KECAMATAN KLAKAH';
+      return 'DESA KEBONAN';
     }
     if (combined.includes('PSR') || combined.includes('PASRUJAMBE')) {
-      return 'KECAMATAN PASRUJAMBE';
+      return 'DESA PASRUJAMBE';
     }
-    if (combined.includes('SKD') || combined.includes('CHSN') || combined.includes('SUKODONO') || combined.includes('KRASAK')) {
-      return 'KECAMATAN SUKODONO';
+    if (combined.includes('KT-') || combined.includes('KT/') || combined.includes('ODP-KT') || combined.includes('LUMAJANG')) {
+      return 'KELURAHAN LUMAJANG';
+    }
+    if (combined.includes('SKD') || combined.includes('CHSN') || combined.includes('SUKODONO')) {
+      return 'DESA SUKODONO';
     }
 
     // 2. Berdasarkan Koordinat jika ODP/ID tidak spesifik
     if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
-      if (lng > 113.27 && lat > -8.08) return 'KECAMATAN RANDUAGUNG';
-      if (lng >= 113.21 && lng <= 113.27 && lat >= -8.09 && lat <= -8.04) return 'KECAMATAN KEDUNGJAJANG';
-      if (lat > -8.03 && lng >= 113.20) return 'KECAMATAN KLAKAH';
-      if (lat < -8.17) return 'KECAMATAN CANDIPURO';
-      if (lng < 113.16) return 'KECAMATAN SENDURO';
-      if (lng >= 113.22 && lat <= -8.15) return 'KECAMATAN BANJARWARU';
-      if (lng >= 113.23 && lat <= -8.13 && lat > -8.17) return 'KECAMATAN TEKUNG';
-      if (lng >= 113.18 && lng <= 113.25 && lat >= -8.14 && lat <= -8.09) return 'KECAMATAN SUKODONO';
+      if (lng > 113.27 && lat > -8.08) return 'DESA RANDUAGUNG';
+      if (lng >= 113.21 && lng <= 113.27 && lat >= -8.09 && lat <= -8.04) return 'DESA WONOREJO';
+      if (lat > -8.03 && lng >= 113.20) return 'DESA KEBONAN';
+      if (lat < -8.17) return 'DESA CANDIPURO';
+      if (lng < 113.16) return 'DESA SENDURO';
+      if (lng >= 113.22 && lat <= -8.15) return 'DESA BANJARWARU';
+      if (lng >= 113.23 && lat <= -8.13 && lat > -8.17) return 'DESA TEKUNG';
+      if (lng >= 113.18 && lng <= 113.25 && lat >= -8.14 && lat <= -8.09) return 'DESA SUKODONO';
     }
 
-    return item.kec || 'KECAMATAN SUKODONO';
+    return 'DESA SUKODONO';
   }
   window.gisGetCorrectKecamatan = getCorrectKecamatan;
+
+  function getUniqueDesaList() {
+    const desaSet = new Set();
+    (S.data.pelanggans || []).forEach(p => {
+      const d = getCorrectKecamatan(p);
+      if (d && d !== '-') desaSet.add(d);
+    });
+    (S.data.odps || []).forEach(o => {
+      const d = getCorrectKecamatan(o);
+      if (d && d !== '-') desaSet.add(d);
+    });
+    [
+      'DESA SUKODONO',
+      'DESA WONOREJO',
+      'DESA KRASAK',
+      'DESA KEBONAN',
+      'DESA BANJARWARU',
+      'DESA RANDUAGUNG',
+      'DESA TEKUNG',
+      'DESA SENDURO',
+      'DESA CANDIPURO',
+      'DESA PASRUJAMBE',
+      'KELURAHAN LUMAJANG'
+    ].forEach(d => desaSet.add(d));
+    return Array.from(desaSet).sort();
+  }
+
+  function populateDesaFilter() {
+    const sel = document.getElementById('gisKecamatanSelect');
+    if (!sel) return;
+    const currentVal = S.filterKecamatan || sel.value || 'ALL';
+    const desaSet = new Set();
+    (S.data.pelanggans || []).forEach(p => {
+      const d = getCorrectKecamatan(p);
+      if (d && d !== '-') desaSet.add(d);
+    });
+    (S.data.odps || []).forEach(o => {
+      const d = getCorrectKecamatan(o);
+      if (d && d !== '-') desaSet.add(d);
+    });
+    const sorted = Array.from(desaSet).sort();
+    sel.innerHTML = '<option value="ALL">🏘️ Semua Desa</option>' +
+      sorted.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+    if (currentVal !== 'ALL' && sorted.includes(currentVal)) {
+      sel.value = currentVal;
+    } else {
+      sel.value = 'ALL';
+    }
+  }
 
   // Helper untuk mengecek apakah item pelanggan/ODP sesuai dengan server router yang dimaksud
   function isItemMatchRouter(item, routerStr) {
@@ -1695,7 +1762,8 @@
             S.data.distLines = parsed.distLines || [];
             S.data.dropLines = parsed.dropLines || [];
 
-            renderAllLayers();
+            populateDesaFilter();
+        renderAllLayers();
             updateStatsBadge();
             try { localStorage.setItem('mahawira_map_network_cache_v2', JSON.stringify({ data: parsed, ts: lastKnownMapUpdateTs })); } catch (_) { }
 
@@ -2042,6 +2110,7 @@
   // ============================================================================
   function renderAllLayers() {
     if (!S.map) return;
+    populateDesaFilter();
 
     Object.values(S.layers).forEach(layer => {
       if (layer && typeof layer.clearLayers === 'function') layer.clearLayers();
@@ -2130,7 +2199,7 @@
 
     // 4. RENDER ODC: Segitiga Kuning (▲)
     S.data.odcs.forEach(odc => {
-      if (!isMatchKec(odc.kec)) return;
+      if (!isMatchKec(getCorrectKecamatan(odc))) return;
       const icon = L.divIcon({
         className: 'custom-odc-icon',
         html: `<div class="marker-triangle-yellow" title="${escapeHtml(odc.name)}"></div>`,
@@ -2161,7 +2230,7 @@
 
     // 5. RENDER ODP: Segitiga Merah (▲)
     S.data.odps.forEach(odp => {
-      if (!isMatchKec(odp.kec)) return;
+      if (!isMatchKec(getCorrectKecamatan(odp))) return;
       const icon = L.divIcon({
         className: 'custom-odp-icon',
         html: `<div class="marker-triangle-red" title="${escapeHtml(odp.name)}"></div>`,
@@ -2311,8 +2380,8 @@
         ((c.id && c.id === S.selectedTargetCoord.id) ||
           Math.hypot(c.lat - S.selectedTargetCoord.lat, c.lng - S.selectedTargetCoord.lng) < 0.00015);
 
-      // Pelanggan yang sedang dicari/ditargetkan WAJIB selalu dirender (meskipun filter kecamatan atau status berbeda)
-      if (!isSelectedTarget && !isMatchKec(c.kec)) return;
+      // Pelanggan yang sedang dicari/ditargetkan WAJIB selalu dirender (meskipun filter desa atau status berbeda)
+      if (!isSelectedTarget && !isMatchKec(getCorrectKecamatan(c))) return;
 
       // Filter Pelanggan Tanpa ID: Jika tombol filter aktif, HANYA tampilkan pelanggan yang belum memiliki ID
       const hasNoFormalId = !c.id || c.id === '-' || String(c.id).toLowerCase().startsWith('plg_');
@@ -2453,7 +2522,7 @@
     if (S.data.lainnya && S.layers.lainnya && S.map.hasLayer(S.layers.lainnya)) {
       S.layers.lainnya.clearLayers();
       S.data.lainnya.forEach(item => {
-        if (!isMatchKec(item.kec)) return;
+        if (!isMatchKec(getCorrectKecamatan(item))) return;
         const icon = L.divIcon({
           className: 'custom-lainnya-icon',
           html: `<div style="width:10px; height:10px; background:#64748b; border:1.5px solid #ffffff; border-radius:2px; box-shadow:0 1px 3px rgba(0,0,0,0.5);" title="${escapeHtml(item.nama)}"></div>`,
@@ -2763,10 +2832,10 @@
             </div>
           </div>
 
-          <!-- Wilayah & Koordinat GPS -->
+          <!-- Desa & Koordinat GPS -->
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px; margin-bottom:8px; font-size:10.5px;">
             <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
-              <span style="color:#64748b; font-weight:600;"><i class="fas fa-landmark" style="color:#3b82f6;"></i> Wilayah:</span>
+              <span style="color:#64748b; font-weight:600;"><i class="fas fa-landmark" style="color:#3b82f6;"></i> Desa:</span>
               <span style="color:#0f172a; font-weight:700;">${escapeHtml(getCorrectKecamatan(c))}</span>
             </div>
             <div style="display:flex; justify-content:space-between;">
@@ -2873,7 +2942,7 @@
           </div>
 
           <div style="color:#64748b; font-size:11px; margin-top:4px;">
-            Wilayah: <b style="color:#0f172a;">${escapeHtml(odp.kec || '-')}</b>
+            Desa: <b style="color:#0f172a;">${escapeHtml(getCorrectKecamatan(odp))}</b>
           </div>
         </div>
 
@@ -3109,7 +3178,7 @@
           </div>
 
           <div style="color:#64748b; font-size:11px; margin-top:4px;">
-            Wilayah: <b style="color:#0f172a;">${escapeHtml(odc.kec || '-')}</b>
+            Desa: <b style="color:#0f172a;">${escapeHtml(getCorrectKecamatan(odc))}</b>
           </div>
         </div>
 
@@ -3480,6 +3549,7 @@
         else S.data.dropLines = S.data.dropLines.filter(l => l.id !== lineId);
 
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
         Swal.fire({ icon: 'success', title: 'Kabel Berhasil Dihapus!', timer: 1600, showConfirmButton: false });
       }
@@ -3498,6 +3568,7 @@
       if (S.data.dropLines.length > 0) {
         const removed = S.data.dropLines.pop();
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
         Swal.fire({ icon: 'success', title: 'Kabel Terakhir Dihapus', text: `Jalur "${removed.name}" telah dihapus.`, timer: 1800, showConfirmButton: false });
         return;
@@ -3765,11 +3836,12 @@
 
     // 3. CARI DI ODP
     S.data.odps.forEach(o => {
-      if (o.name.toUpperCase().includes(qUpper) || (o.kec && o.kec.toUpperCase().includes(qUpper))) {
+      const oDesa = getCorrectKecamatan(o);
+      if (o.name.toUpperCase().includes(qUpper) || oDesa.toUpperCase().includes(qUpper)) {
         results.push({
           type: 'odp',
           title: `📦 ${o.name}`,
-          subtitle: `ODP Fiber | ${o.kec || '-'}`,
+          subtitle: `ODP Fiber | ${oDesa}`,
           lat: o.lat,
           lng: o.lng,
           item: o
@@ -3779,11 +3851,12 @@
 
     // 4. CARI DI ODC
     S.data.odcs.forEach(odc => {
-      if (odc.name.toUpperCase().includes(qUpper)) {
+      const odcDesa = getCorrectKecamatan(odc);
+      if (odc.name.toUpperCase().includes(qUpper) || odcDesa.toUpperCase().includes(qUpper)) {
         results.push({
           type: 'odc',
           title: `🏢 ${odc.name}`,
-          subtitle: `ODC Fiber | ${odc.kec || '-'}`,
+          subtitle: `ODC Fiber | ${odcDesa}`,
           lat: odc.lat,
           lng: odc.lng,
           item: odc
@@ -4211,6 +4284,7 @@
         moveConnectedCables(oldLat, oldLng, lat, lng, item.name || item.nama);
 
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
 
         Swal.fire({
@@ -4256,20 +4330,10 @@
     `).join('');
 
     const defaultKec = getCorrectKecamatan({ lat, lng, odp: closestOdps[0]?.name });
-    const kecList = [
-      'KECAMATAN SUKODONO',
-      'KECAMATAN KEDUNGJAJANG',
-      'KECAMATAN LUMAJANG (KOTA)',
-      'KECAMATAN RANDUAGUNG',
-      'KECAMATAN KLAKAH',
-      'KECAMATAN TEKUNG',
-      'KECAMATAN BANJARWARU',
-      'KECAMATAN CANDIPURO',
-      'KECAMATAN SENDURO',
-      'KECAMATAN PASRUJAMBE'
-    ];
+    const kecList = getUniqueDesaList();
+    if (defaultKec && defaultKec !== '-' && !kecList.includes(defaultKec)) kecList.unshift(defaultKec);
     const kecOptions = kecList.map(k => `
-      <option value="${k}" ${k === defaultKec ? 'selected' : ''}>${k}</option>
+      <option value="${escapeHtml(k)}" ${k === defaultKec ? 'selected' : ''}>${escapeHtml(k)}</option>
     `).join('');
 
     Swal.fire({
@@ -4297,7 +4361,7 @@
             </select>
           </div>
           <div style="margin-bottom:8px;">
-            <label style="font-weight:700;">Wilayah</label>
+            <label style="font-weight:700;">Desa</label>
             <select id="swalCustKec" class="swal2-select" style="width:100%; margin:4px 0; display:block;">
               ${kecOptions}
             </select>
@@ -4329,6 +4393,7 @@
           lat: c.lat,
           lng: c.lng,
           odp: c.odp,
+          desa: c.kec,
           kec: c.kec,
           alamat: c.kec,
           hasDropcore: true
@@ -4352,6 +4417,7 @@
         }
 
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
         Swal.fire({ icon: 'success', title: 'Pelanggan & Dropcore Berhasil Ditambahkan!', timer: 2000, showConfirmButton: false });
       }
@@ -4360,14 +4426,15 @@
 
   // Tambah ODP Baru
   window.gisOpenModalTambahOdp = function (lat, lng) {
+    const defaultOdpDesa = getCorrectKecamatan({ lat, lng }) || 'DESA SUKODONO';
     Swal.fire({
       title: '📦 Tambah ODP Baru',
       html: `
         <div style="text-align:left; font-size:13px;">
           <label style="font-weight:700;">Nama / Label ODP <span style="color:#dc2626;">*</span></label>
           <input type="text" id="swalOdpNama" class="swal2-input" placeholder="Contoh: ODP-KT-001/009" style="width:100%; margin:4px 0 10px;">
-          <label style="font-weight:700;">Wilayah</label>
-          <input type="text" id="swalOdpKec" class="swal2-input" value="KECAMATAN SUKODONO" style="width:100%; margin:4px 0;">
+          <label style="font-weight:700;">Desa</label>
+          <input type="text" id="swalOdpKec" class="swal2-input" value="${escapeHtml(defaultOdpDesa)}" style="width:100%; margin:4px 0;">
         </div>
       `,
       confirmButtonText: 'Simpan ODP',
@@ -4389,9 +4456,11 @@
           name: res.value.name,
           lat: res.value.lat,
           lng: res.value.lng,
+          desa: res.value.kec,
           kec: res.value.kec
         });
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
       }
     });
@@ -4399,14 +4468,15 @@
 
   // Tambah ODC Baru
   window.gisOpenModalTambahOdc = function (lat, lng) {
+    const defaultOdcDesa = getCorrectKecamatan({ lat, lng }) || 'DESA SUKODONO';
     Swal.fire({
       title: '🏢 Tambah ODC Baru',
       html: `
         <div style="text-align:left; font-size:13px;">
           <label style="font-weight:700;">Nama ODC <span style="color:#dc2626;">*</span></label>
           <input type="text" id="swalOdcNama" class="swal2-input" placeholder="Contoh: ODC-SKDN/03" style="width:100%; margin:4px 0 10px;">
-          <label style="font-weight:700;">Wilayah</label>
-          <input type="text" id="swalOdcKec" class="swal2-input" value="KECAMATAN SUKODONO" style="width:100%; margin:4px 0;">
+          <label style="font-weight:700;">Desa</label>
+          <input type="text" id="swalOdcKec" class="swal2-input" value="${escapeHtml(defaultOdcDesa)}" style="width:100%; margin:4px 0;">
         </div>
       `,
       confirmButtonText: 'Simpan ODC',
@@ -4428,9 +4498,11 @@
           name: res.value.name,
           lat: res.value.lat,
           lng: res.value.lng,
+          desa: res.value.kec,
           kec: res.value.kec
         });
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
       }
     });
@@ -4495,7 +4567,8 @@
           S.lastAddedCableType = res.value.type;
 
           saveLocalData();
-          renderAllLayers();
+          populateDesaFilter();
+        renderAllLayers();
           Swal.fire({ icon: 'success', title: 'Kabel Berhasil Disimpan!', timer: 1800, showConfirmButton: false });
         }
       });
@@ -4562,6 +4635,7 @@
       else if (currentType === 'pelanggan') S.data.pelanggans = S.data.pelanggans.filter(x => x !== item);
       else if (currentType === 'lainnya') S.data.lainnya = S.data.lainnya.filter(x => x !== item);
 
+      const resolvedDesa = getCorrectKecamatan({ lat: finalLat, lng: finalLng, odp: item.odp || upper, kec: item.kec, desa: item.desa }) || 'DESA SUKODONO';
       if (targetType === 'odc') {
         const finalName = upper.startsWith('ODC') ? upper : ('ODC-' + upper);
         S.data.odcs.push({
@@ -4569,7 +4643,8 @@
           name: finalName,
           lat: finalLat,
           lng: finalLng,
-          kec: item.kec || 'KECAMATAN SUKODONO'
+          desa: resolvedDesa,
+          kec: resolvedDesa
         });
         Swal.fire({ icon: 'success', title: 'Berubah Menjadi Pin ODC!', text: `Pin "${finalName}" berhasil diubah menjadi ODC.`, timer: 2200, showConfirmButton: false });
       } else if (targetType === 'odp') {
@@ -4579,7 +4654,8 @@
           name: finalName,
           lat: finalLat,
           lng: finalLng,
-          kec: item.kec || 'KECAMATAN SUKODONO'
+          desa: resolvedDesa,
+          kec: resolvedDesa
         });
         Swal.fire({ icon: 'success', title: 'Berubah Menjadi Pin ODP!', text: `Pin "${finalName}" berhasil diubah menjadi ODP.`, timer: 2200, showConfirmButton: false });
       } else if (targetType === 'pelanggan') {
@@ -4590,7 +4666,8 @@
           lat: finalLat,
           lng: finalLng,
           odp: item.odp || '-',
-          kec: item.kec || 'KECAMATAN SUKODONO',
+          desa: resolvedDesa,
+          kec: resolvedDesa,
           alamat: item.alamat || '-',
           hasDropcore: item.hasDropcore || false
         });
@@ -4602,7 +4679,8 @@
           lat: finalLat,
           lng: finalLng,
           type: 'Infrastruktur',
-          kec: item.kec || 'KECAMATAN SUKODONO'
+          desa: resolvedDesa,
+          kec: resolvedDesa
         });
       }
     } else {
@@ -4899,6 +4977,7 @@
           S.data.pelanggans = S.data.pelanggans.filter(p => p.id !== identifier && p.nama !== identifier);
         }
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
       }
     });
@@ -4917,6 +4996,7 @@
       if (res.isConfirmed) {
         S.data.odps = S.data.odps.filter(o => o.name !== odpName);
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
       }
     });
@@ -4935,6 +5015,7 @@
       if (res.isConfirmed) {
         S.data.odcs = S.data.odcs.filter(o => o.name !== odcName);
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
       }
     });
@@ -5746,6 +5827,7 @@
           else S.data.dropLines.push(line);
         }
         saveLocalData();
+        populateDesaFilter();
         renderAllLayers();
       }
     });
@@ -6127,7 +6209,8 @@
           S.data.dropLines = [...(S.data.dropLines || []), ...parsed.dropLines];
 
           saveLocalData();
-          renderAllLayers();
+          populateDesaFilter();
+        renderAllLayers();
 
           Swal.fire({
             icon: 'success',
@@ -6147,7 +6230,8 @@
           S.data.cutPoints = [];
 
           saveLocalData();
-          renderAllLayers();
+          populateDesaFilter();
+        renderAllLayers();
 
           Swal.fire({
             icon: 'success',
@@ -6368,13 +6452,15 @@
   // Pasang Baru (PSB) Registration Hook
   window.gisRegisterPsbCustomer = function (nama, id, odpName, lat, lng, alamat, kec) {
     if (!lat || !lng || isNaN(lat) || isNaN(lng)) return;
+    const resolvedDesa = getCorrectKecamatan({ lat: parseFloat(lat), lng: parseFloat(lng), odp: odpName, alamat, kec }) || 'DESA SUKODONO';
     const newCust = {
       id: id || ('plg_' + Date.now()),
       nama: String(nama || 'PELANGGAN BARU').toUpperCase(),
       lat: parseFloat(lat),
       lng: parseFloat(lng),
       odp: odpName || '-',
-      kec: kec || 'KECAMATAN SUKODONO',
+      desa: resolvedDesa,
+      kec: resolvedDesa,
       alamat: alamat || '-',
       hasDropcore: true
     };

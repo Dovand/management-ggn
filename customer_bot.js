@@ -42,7 +42,7 @@ try {
     const parsed = JSON.parse(fs.readFileSync(gKeyPath, 'utf8'));
     GEMINI_API_KEY = parsed.apiKey || parsed.key || GEMINI_API_KEY;
   }
-} catch (_) {}
+} catch (_) { }
 const SUPABASE_URL = 'https://hmshfssjxudjllfgohal.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhtc2hmc3NqeHVkamxsZmdvaGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0Njc3NjEsImV4cCI6MjEwMDA0Mzc2MX0.4lt3iRVD9ktBUiatDk6DCJlSV1FAwQ1p5qPCwex31PM';
 const MODEM_SERVICE_URL = 'http://127.0.0.1:7878';
@@ -102,6 +102,61 @@ let mapOdpCoordMap = new Map();
 let dbPelangganList = [];
 let lastDbPelangganRefresh = 0;
 
+// Batas Wilayah Desa Kabupaten Lumajang (35.08)
+let lumajangDesaBoundaries = [];
+try {
+  const bPath = path.join(__dirname, 'data', 'lumajang_desa_boundaries.json');
+  if (fs.existsSync(bPath)) {
+    lumajangDesaBoundaries = JSON.parse(fs.readFileSync(bPath, 'utf8'));
+    console.log(`[DESA DATA] Loaded ${lumajangDesaBoundaries.length} desa/kelurahan boundaries in Lumajang.`);
+  }
+} catch (e) {
+  console.warn('[DESA DATA] Error loading lumajang_desa_boundaries.json:', e.message);
+}
+
+function isKecamatanOnly(val) {
+  const s = String(val || '').trim().toUpperCase();
+  return !s || s === '-' || s === 'KOTA' || s.startsWith('KECAMATAN');
+}
+
+function pointInRingDesa(lat, lng, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    const intersect = ((yi > lng) !== (yj > lng)) && (lat < (xj - xi) * (lng - yi) / ((yj - yi) || 1e-12) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function resolveDesaFromCoords(lat, lng) {
+  if (!lumajangDesaBoundaries || lumajangDesaBoundaries.length === 0) return null;
+  const latNum = Number(lat);
+  const lngNum = Number(lng);
+  if (isNaN(latNum) || isNaN(lngNum) || latNum <= -8.4 || latNum >= -7.8 || lngNum <= 112.8 || lngNum >= 113.5) {
+    return null;
+  }
+  for (const d of lumajangDesaBoundaries) {
+    const [minLat, maxLat, minLng, maxLng] = d.bbox || [];
+    if (latNum >= minLat && latNum <= maxLat && lngNum >= minLng && lngNum <= maxLng) {
+      for (const ring of (d.rings || [])) {
+        if (pointInRingDesa(latNum, lngNum, ring)) return d.label;
+      }
+    }
+  }
+  let nearest = null;
+  let bestDist = Infinity;
+  for (const d of lumajangDesaBoundaries) {
+    const dist = Math.hypot(latNum - d.lat, lngNum - d.lng);
+    if (dist < bestDist) {
+      bestDist = dist;
+      nearest = d;
+    }
+  }
+  return nearest ? nearest.label : null;
+}
+
 function reloadMapNetworkData() {
   try {
     if (fs.existsSync('data/map_network.json')) {
@@ -139,17 +194,28 @@ async function syncMapNetworkFromSupabase() {
     if (row && row.setting_value) {
       let parsed = null;
       if (typeof row.setting_value === 'string') {
-        try { parsed = JSON.parse(row.setting_value); } catch (_) {}
+        try { parsed = JSON.parse(row.setting_value); } catch (_) { }
       } else if (typeof row.setting_value === 'object') {
         parsed = row.setting_value;
       }
       if (parsed && Array.isArray(parsed.pelanggans) && Array.isArray(parsed.odps)) {
         parsed.pelanggans.forEach(p => {
-          const odp = String(p.odp || '').toUpperCase();
-          const pId = String(p.id || '').toUpperCase();
-          if (odp.includes('RDG') || pId.includes('RDG')) {
-            p.kec = 'KECAMATAN RANDUAGUNG';
-            p.alamat = 'KECAMATAN RANDUAGUNG';
+          if (isKecamatanOnly(p.desa)) {
+            const dFromCoords = resolveDesaFromCoords(p.lat, p.lng);
+            if (dFromCoords) {
+              p.desa = dFromCoords;
+            } else if (!isKecamatanOnly(p.kec)) {
+              p.desa = p.kec;
+            } else {
+              const srvHint = resolveServerFromOdpOrAlamat(p.odp, p.alamat || '');
+              p.desa = (srvHint && srvHint.id !== 'unknown' ? getWilayahFromRouter(srvHint.id) : null) || 'DESA SUKODONO';
+            }
+          }
+          if (isKecamatanOnly(p.kec)) {
+            p.kec = p.desa;
+          }
+          if (isKecamatanOnly(p.alamat)) {
+            p.alamat = p.desa;
           }
         });
         mapNetworkData = {
@@ -166,7 +232,7 @@ async function syncMapNetworkFromSupabase() {
         });
         try {
           fs.writeFileSync('data/map_network.json', JSON.stringify(parsed, null, 2), 'utf8');
-        } catch (_) {}
+        } catch (_) { }
         console.log(`[MAP SYNC] Supabase map_network_full synced: ${mapNetworkData.pelanggans.length} custs, ${mapNetworkData.odps.length} ODPs.`);
       }
     }
@@ -469,6 +535,8 @@ async function findCustomerHistory(queryOrClient, fallbackName = '', rawComment 
       const isSystemDataValid = isIdMatch || isNameMatch;
 
       if (isSystemDataValid) {
+        const sDesa = !isKecamatanOnly(s.desa) ? s.desa : (resolveDesaFromCoords(s.lat, s.lng) || (!isKecamatanOnly(s.kec) ? s.kec : null));
+        const sAlamat = !isKecamatanOnly(s.alamat) ? s.alamat : (sDesa || getWilayahFromRouter(clientRouterId) || '-');
         return {
           customer: s.nama || s.customer || queryOrClient.customer_name,
           kodePelanggan: s.id || s.id_pelanggan || s.kodePelanggan || queryOrClient.pppoe_user,
@@ -476,7 +544,7 @@ async function findCustomerHistory(queryOrClient, fallbackName = '', rawComment 
           odppelanggan: s.odp || s.odppelanggan || '-',
           taging_lokasi: s.taging_lokasi || ((s.lat && s.lng) ? `${s.lat}, ${s.lng}` : null),
           taging_odp: s.taging_odp || getOdpCoords(s.odp || s.odppelanggan),
-          alamat: s.alamat || s.kec || (getWilayahFromRouter(clientRouterId) || '-'),
+          alamat: sAlamat,
           no_tlp: s.no_hp || s.no_tlp || '-',
           paket: s.paket || null,
           sumber: s.sumber || 'system_cache'
@@ -531,7 +599,7 @@ async function findCustomerHistory(queryOrClient, fallbackName = '', rawComment 
             odppelanggan: p.odp,
             taging_lokasi: p.taging_lokasi,
             taging_odp: p.taging_odp || getOdpCoords(p.odp),
-            alamat: p.alamat || getWilayahFromRouter(clientRouterId) || '-',
+            alamat: !isKecamatanOnly(p.alamat) ? p.alamat : (getWilayahFromRouter(clientRouterId) || '-'),
             no_tlp: p.no_hp,
             paket: p.paket,
             sumber: 'master_pelanggan'
@@ -573,6 +641,8 @@ async function findCustomerHistory(queryOrClient, fallbackName = '', rawComment 
     if (mapCust) {
       const mapOdpLoc = getOdpCoords(mapCust.odp);
       const mapCustLoc = (mapCust.lat && mapCust.lng) ? `${mapCust.lat}, ${mapCust.lng}` : null;
+      const mapDesa = !isKecamatanOnly(mapCust.desa) ? mapCust.desa : (resolveDesaFromCoords(mapCust.lat, mapCust.lng) || (!isKecamatanOnly(mapCust.kec) ? mapCust.kec : null));
+      const mapAlamat = !isKecamatanOnly(mapCust.alamat) ? mapCust.alamat : (mapDesa || getWilayahFromRouter(clientRouterId));
 
       if (!result) {
         result = {
@@ -582,7 +652,7 @@ async function findCustomerHistory(queryOrClient, fallbackName = '', rawComment 
           odppelanggan: mapCust.odp,
           taging_lokasi: mapCustLoc,
           taging_odp: mapOdpLoc,
-          alamat: mapCust.alamat || mapCust.kec,
+          alamat: mapAlamat,
           no_tlp: '-',
           paket: null,
           sumber: 'peta_jaringan_ftth'
@@ -594,7 +664,7 @@ async function findCustomerHistory(queryOrClient, fallbackName = '', rawComment 
         }
         if (!result.taging_lokasi) result.taging_lokasi = mapCustLoc;
         if (!result.taging_odp) result.taging_odp = mapOdpLoc;
-        if (!result.alamat || result.alamat === '-') result.alamat = mapCust.alamat || mapCust.kec;
+        if (isKecamatanOnly(result.alamat)) result.alamat = mapAlamat;
       }
     }
   }
@@ -1146,13 +1216,13 @@ function normalizeRouterId(idOrName = '') {
 
 function getWilayahFromRouter(routerIdOrName = '') {
   const r = String(routerIdOrName || '').toLowerCase();
-  if (r.includes('wonorejo') || r.includes('wnj')) return 'KECAMATAN KEDUNGJAJANG';
-  if (r.includes('sukodono') || r.includes('skd')) return 'KECAMATAN SUKODONO';
-  if (r.includes('kota') || r.includes('lmj')) return 'KOTA LUMAJANG';
-  if (r.includes('tekung') || r.includes('tkng')) return 'KECAMATAN TEKUNG';
-  if (r.includes('banjarwaru') || r.includes('bjw')) return 'KECAMATAN BANJARWARU';
-  if (r.includes('randuagung') || r.includes('rdg')) return 'KECAMATAN RANDUAGUNG';
-  if (r.includes('kebonan') || r.includes('kbn')) return 'KECAMATAN KLAKAH';
+  if (r.includes('wonorejo') || r.includes('wnj')) return 'DESA WONOREJO';
+  if (r.includes('sukodono') || r.includes('skd')) return 'DESA SUKODONO';
+  if (r.includes('kota') || r.includes('lmj')) return 'KELURAHAN LUMAJANG';
+  if (r.includes('tekung') || r.includes('tkng')) return 'DESA TEKUNG';
+  if (r.includes('banjarwaru') || r.includes('bjw')) return 'DESA BANJARWARU';
+  if (r.includes('randuagung') || r.includes('rdg')) return 'DESA RANDUAGUNG';
+  if (r.includes('kebonan') || r.includes('kbn')) return 'DESA KEBONAN';
   return null;
 }
 
@@ -1667,34 +1737,51 @@ async function sendCustomerDetail(chatId, client) {
     const tagPelanggan = (ticketHist && ticketHist.taging_lokasi) || null;
     const tagOdp = (ticketHist && ticketHist.taging_odp) || getOdpCoords(odpName) || null;
 
-    // Resolusi Alamat & Wilayah Asli dari Peta Jaringan / Tiket
-    let custAlamat = null;
+    // Resolusi Alamat & Desa Asli dari Peta Jaringan / Tiket
+    let desaStr = null;
     if (mapCust) {
-      if (mapCust.alamat && mapCust.alamat !== '-') {
-        custAlamat = mapCust.alamat;
-        if (mapCust.kec && mapCust.kec !== '-' && !mapCust.alamat.toUpperCase().includes(mapCust.kec.toUpperCase())) {
-          custAlamat += `, ${mapCust.kec}`;
-        }
-      } else if (mapCust.kec && mapCust.kec !== '-') {
-        custAlamat = mapCust.kec;
+      if (!isKecamatanOnly(mapCust.desa)) {
+        desaStr = mapCust.desa;
+      } else if (mapCust.lat && mapCust.lng) {
+        desaStr = resolveDesaFromCoords(mapCust.lat, mapCust.lng);
+      }
+      if (!desaStr && !isKecamatanOnly(mapCust.kec)) {
+        desaStr = mapCust.kec;
       }
     }
 
+    let custAlamat = null;
+    if (mapCust && !isKecamatanOnly(mapCust.alamat)) {
+      custAlamat = mapCust.alamat.trim();
+      if (desaStr) {
+        const coreDesa = desaStr.replace(/^(DESA|KELURAHAN)\s+/i, '').trim().toUpperCase();
+        if (coreDesa && !custAlamat.toUpperCase().includes(coreDesa)) {
+          custAlamat += `, ${desaStr}`;
+        }
+      }
+    } else if (desaStr) {
+      custAlamat = desaStr;
+    }
+
     if (!custAlamat && ticketHist && ticketHist.alamat && ticketHist.alamat !== '-') {
-      custAlamat = ticketHist.alamat;
+      if (!isKecamatanOnly(ticketHist.alamat)) {
+        custAlamat = ticketHist.alamat;
+      }
     }
 
     if (!custAlamat && client._systemData) {
-      custAlamat = client._systemData.alamat || client._systemData.kec;
+      const sysAl = client._systemData.alamat;
+      const sysDs = !isKecamatanOnly(client._systemData.desa) ? client._systemData.desa : (!isKecamatanOnly(client._systemData.kec) ? client._systemData.kec : null);
+      custAlamat = !isKecamatanOnly(sysAl) ? sysAl : sysDs;
     }
 
-    if (!custAlamat && client.alamat && client.alamat !== '-') {
+    if (!custAlamat && client.alamat && !isKecamatanOnly(client.alamat)) {
       custAlamat = client.alamat;
     }
 
     const clientRouterId = normalizeRouterId(client.router_id || client.router || srvRouter);
     if (!custAlamat) {
-      custAlamat = getWilayahFromRouter(clientRouterId) || 'KECAMATAN SUKODONO';
+      custAlamat = getWilayahFromRouter(clientRouterId) || 'DESA SUKODONO';
     }
 
     // Perkaya data fisik modem jika sebelumnya belum lengkap dari probe
@@ -1895,7 +1982,7 @@ function saveChatHistoriesToDisk() {
       obj[cid] = val;
     }
     fs.writeFileSync(CHAT_HISTORY_FILE, JSON.stringify(obj), 'utf8');
-  } catch (_) {}
+  } catch (_) { }
 }
 
 function getWibTimeContext() {
@@ -2241,8 +2328,8 @@ async function handleIncomingMessage(msg) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: chatId, action: 'typing' })
-      }).catch(() => {});
-    } catch (_) {}
+      }).catch(() => { });
+    } catch (_) { }
 
     const aiReply = await askMonicaAi(chatId, fromName, text);
 
@@ -2344,7 +2431,7 @@ async function handleIncomingMessage(msg) {
         const cNameClean = (clientCopy.customer_name || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 
         const isExactMatch = (spIdClean && cIdClean && (spIdClean === cIdClean || cIdClean.includes(spIdClean))) ||
-                             (spNameClean && cNameClean && spNameClean === cNameClean);
+          (spNameClean && cNameClean && spNameClean === cNameClean);
 
         if (isExactMatch) {
           clientCopy._systemData = sp;
