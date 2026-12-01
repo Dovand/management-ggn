@@ -2197,7 +2197,10 @@
         return true;
       });
 
-      if (countEl) countEl.textContent = `${filtered.length} berkas arsip ditemukan`;
+      if (countEl) {
+        const totalAllNom = filtered.reduce((s, x) => s + (Number(x.totalNominal) || 0), 0);
+        countEl.textContent = `${filtered.length} berkas arsip ditemukan • Total: Rp ${totalAllNom.toLocaleString('id-ID')}`;
+      }
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:#64748b;font-weight:600;">Tidak ada berkas arsip yang cocok dengan filter tanggal/status.</td></tr>';
@@ -2223,8 +2226,21 @@
 
         const timPreview = (b.rows || []).map(r => r.tim).filter(Boolean).slice(0, 3).join(' | ');
         const extraTimCount = Math.max(0, (b.rows || []).length - 3);
+        const allTicketIds = [];
+        (b.rows || []).forEach(r => {
+          const tids = Array.isArray(r.ticketIds) ? r.ticketIds : (typeof r.ticketIds === 'string' ? r.ticketIds.split(/\s*\|\s*|\s*,\s*/) : []);
+          tids.forEach(t => {
+            const ct = String(t || '').trim();
+            if (ct && ct !== '-' && !allTicketIds.includes(ct)) allTicketIds.push(ct);
+          });
+        });
+        const ticketPreview = allTicketIds.slice(0, 4).join(', ');
+        const extraTicketCount = Math.max(0, allTicketIds.length - 4);
         const timSummaryHtml = timPreview
           ? `<div style="font-size:10.5px; color:#475569; margin-top:2px;">👷 ${escapeHtml(timPreview)}${extraTimCount > 0 ? ` (+${extraTimCount} tim)` : ''}</div>`
+          : '';
+        const ticketSummaryHtml = ticketPreview
+          ? `<div style="font-size:10px; color:#64748b; margin-top:2px;">🎫 ${allTicketIds.length} Tiket: ${escapeHtml(ticketPreview)}${extraTicketCount > 0 ? ` (+${extraTicketCount} lainnya)` : ''}</div>`
           : '';
 
         html += `
@@ -2234,6 +2250,7 @@
               <div style="font-weight:800; color:#0f172a;">${escapeHtml(b.periode)}</div>
               <div style="font-size:11px; color:#64748b; margin-top:2px;">Cair: ${paidDateStr} &bull; Batch: <code style="font-size:10.5px; color:#0284c7;">${escapeHtml(b.batchId)}</code></div>
               ${timSummaryHtml}
+              ${ticketSummaryHtml}
             </td>
             <td style="padding:10px 12px; font-weight:700; color:#334155;">${b.totalTim || (b.rows ? b.rows.length : 0)} Tim / Baris</td>
             <td style="padding:10px 12px; text-align:right; font-weight:900; color:#166534; font-size:13px;">Rp ${Number(b.totalNominal || 0).toLocaleString('id-ID')}</td>
