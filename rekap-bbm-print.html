@@ -1360,6 +1360,7 @@
     let bbmData = [];
     let periodeStr = '-';
     let claimedMap = {}; // ticketId -> { batchId, nominal, paidAt, paidBy, tim }
+    let activeBatchId = null;
 
     // ============================================================
     // LOAD STATUS KLAIM TIKET DARI SUPABASE (ANTI DOUBLE-CLAIM)
@@ -1415,7 +1416,10 @@
       } catch(e) {}
 
       try {
-        const batchId = 'BBM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(Date.now()).slice(-4);
+        const batchId = (activeBatchId && !String(activeBatchId).startsWith('AUTO-'))
+          ? activeBatchId
+          : ('BBM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(Date.now()).slice(-4));
+        activeBatchId = batchId;
         const nowIso = new Date().toISOString();
 
         const claimInserts = [];
@@ -1463,7 +1467,10 @@
         });
 
         if (window.sb && claimInserts.length > 0) {
-          await window.sb.from('app_settings').upsert(claimInserts, { onConflict: 'setting_key' });
+          const { error: upsertErr } = await window.sb.from('app_settings').upsert(claimInserts, { onConflict: 'setting_key' });
+          if (upsertErr) {
+            throw new Error(upsertErr.message || 'Gagal menyimpan ke database');
+          }
         }
 
         claimInserts.forEach(item => {
@@ -1502,13 +1509,47 @@
     }
 
     // ============================================================
+    // VALIDASI NOMINAL SEBELUM CETAK / DOWNLOAD PDF
+    // ============================================================
+    function validateNominalsBeforePrint() {
+      if (!bbmData || bbmData.length === 0) return false;
+      const missingRows = [];
+      document.querySelectorAll('.inp-nominal').forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-index'), 10);
+        const cleanVal = inp.value.replace(/[^0-9]/g, '');
+        const num = parseInt(cleanVal, 10) || 0;
+        if (bbmData[idx]) bbmData[idx].nominal = num;
+        if (num <= 0) {
+          missingRows.push(`${idx + 1}. ${bbmData[idx]?.tim || 'Tim'}`);
+        }
+      });
+
+      if (missingRows.length > 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Nominal BBM Belum Lengkap!',
+          html: `Admin wajib mengisi nominal BBM untuk seluruh baris sebelum mencetak:<br><br><div style="text-align:left;max-height:150px;overflow-y:auto;background:#fef2f2;padding:8px 12px;border-radius:8px;font-size:12px;color:#991b1b;">${missingRows.map(m => '• ' + escapeHtml(m)).join('<br>')}</div>`,
+          confirmButtonText: 'Lengkapi Nominal'
+        });
+        return false;
+      }
+      return true;
+    }
+
+    // ============================================================
     // CETAK & SIMPAN RIWAYAT PENCAIRAN
     // ============================================================
     let isPrintingFromButton = false;
     async function cetakDanSimpan() {
+      if (!validateNominalsBeforePrint()) return;
       isPrintingFromButton = true;
       syncNominalPrintViews();
-      await simpanPencairanOtomatis(true);
+      const saved = await simpanPencairanOtomatis(true);
+      if (!saved) {
+        isPrintingFromButton = false;
+        Swal.fire('Gagal Menyimpan', 'Nominal gagal disimpan ke database. Periksa koneksi internet Anda.', 'error');
+        return;
+      }
       window.print();
       setTimeout(() => { isPrintingFromButton = false; }, 1000);
     }
@@ -1596,6 +1637,19 @@
 
       // 2. Cek apakah ada tiket yang sudah pernah dicairkan
       const alreadyClaimedCount = checkClaimedRows();
+
+      // Pulihkan draft nominal dari localStorage jika nominal masih 0
+      try {
+        const draftRaw = localStorage.getItem('rekap_bbm_draft_' + periodeStr);
+        if (draftRaw) {
+          const draftArr = JSON.parse(draftRaw);
+          if (Array.isArray(draftArr) && draftArr.length === bbmData.length) {
+            bbmData.forEach((r, idx) => {
+              if (!r.nominal && draftArr[idx]) r.nominal = Number(draftArr[idx]) || 0;
+            });
+          }
+        }
+      } catch (e) {}
 
       const tglCetakStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
       document.getElementById('docMetaPeriode').textContent = 'Pencairan BBM Periode: ' + periodeStr + ' | Dicetak & Dicairkan : ' + tglCetakStr;
@@ -1796,6 +1850,11 @@
       if (tbody) tbody.innerHTML = html;
       if (tbodyArsip) tbodyArsip.innerHTML = htmlArsip;
       updateTotal();
+      try {
+        if (periodeStr && periodeStr !== '-') {
+          localStorage.setItem('rekap_bbm_draft_' + periodeStr, JSON.stringify(bbmData.map(r => r.nominal || 0)));
+        }
+      } catch (e) {}
     }
 
     function syncNominalPrintViews() {
@@ -1836,6 +1895,11 @@
       }
 
       updateTotal();
+      try {
+        if (periodeStr && periodeStr !== '-') {
+          localStorage.setItem('rekap_bbm_draft_' + periodeStr, JSON.stringify(bbmData.map(r => r.nominal || 0)));
+        }
+      } catch (e) {}
     }
 
     function updateTotal() {
@@ -1904,12 +1968,17 @@
     async function exportBbmToPdf() {
       const area = document.getElementById('printArea');
       if (!area) return;
+      if (!validateNominalsBeforePrint()) return;
 
       // Sinkronkan text nominal-print-view sebelum render
       syncNominalPrintViews();
 
       // Otomatis simpan riwayat pencairan ke Supabase
-      await simpanPencairanOtomatis(true);
+      const saved = await simpanPencairanOtomatis(true);
+      if (!saved) {
+        Swal.fire('Gagal Menyimpan', 'Nominal gagal disimpan ke database. Periksa koneksi internet Anda.', 'error');
+        return;
+      }
 
       // Aktifkan mode export: sembunyikan <input> dan tampilkan .nominal-print-view (div biasa)
       // Ini 100% mencegah teks angka nominal kepotong oleh bug kalkulasi baseline di html2canvas
@@ -2375,7 +2444,10 @@
               ${ticketSummaryHtml}
             </td>
             <td style="padding:10px 12px; font-weight:700; color:#334155;">${b.totalTim || (b.rows ? b.rows.length : 0)} Tim / Baris</td>
-            <td style="padding:10px 12px; text-align:right; font-weight:900; color:#166534; font-size:13px;">Rp ${Number(b.totalNominal || 0).toLocaleString('id-ID')}</td>
+            <td style="padding:10px 12px; text-align:right; font-weight:900; color:${b.totalNominal > 0 ? '#166534' : '#b45309'}; font-size:13px;">
+              Rp ${Number(b.totalNominal || 0).toLocaleString('id-ID')}
+              ${!b.totalNominal ? '<div style="font-size:10px;font-weight:600;color:#d97706;">(Belum diisi nominal)</div>' : ''}
+            </td>
             <td style="padding:10px 12px; text-align:center;">${statusBadge}</td>
             <td style="padding:10px 12px; text-align:center;">
               <div style="display:inline-flex; gap:6px;">
@@ -2418,6 +2490,7 @@
       } else {
         bbmData = [];
       }
+      activeBatchId = (!item.isAutoFromTickets && !String(batchId).startsWith('AUTO-')) ? batchId : null;
       periodeStr = item.periode || 'Arsip ' + batchId;
 
       const descEl = document.getElementById('toolbarSubDesc');

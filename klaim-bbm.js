@@ -458,7 +458,7 @@
     };
 
     sessionStorage.setItem('rekap_bbm_print_data', JSON.stringify(payload));
-    window.open('rekap-bbm-print.html?v=20261201-3', '_blank');
+    window.open('rekap-bbm-print.html?v=20261201-4', '_blank');
   }
 
   window.openPrintRekapBBM = openPrintRekapBBM;
