@@ -3900,7 +3900,15 @@ const server = http.createServer(async (req, res) => {
           return clientList;
         } catch (routerErr) {
           console.error(`Error querying router ${r.name}:`, routerErr.message);
-          return [];
+          // Fallback ke cache router ini agar pelanggan TIDAK PERNAH hilang dari tabel!
+          const prevMem = clientsMemoryCache.get('all')?.data || clientsMemoryCache.get(r.id)?.data || [];
+          const memFallback = prevMem.filter(c => c.router_id === r.id);
+          if (memFallback.length > 0) return memFallback;
+          const diskFallback = [];
+          diskClientsCache.forEach(c => {
+            if (c && c.router_id === r.id) diskFallback.push(c);
+          });
+          return diskFallback;
         }
       }));
 
@@ -3980,10 +3988,15 @@ const server = http.createServer(async (req, res) => {
     const user = (parsedUrl.query.user || '').trim();
     const mac = (parsedUrl.query.mac || '').trim();
     const routerId = (parsedUrl.query.router || '').trim();
+    const force = parsedUrl.query.force === '1';
     if (!ip && !user && !mac) {
       res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: 'Parameter ip, user, atau mac required' }));
       return;
+    }
+
+    if (force && ip) {
+      opticalCache.delete(ip);
     }
 
     let routerHost = null;
@@ -3993,7 +4006,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-      const data = await inspectModem(ip, user, mac, routerHost);
+      const data = await inspectModem(ip, user, mac, routerHost, { skipDevices: parsedUrl.query.fast === '1' });
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, ip, user, mac, data }));
     } catch (err) {

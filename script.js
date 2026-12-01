@@ -20200,31 +20200,6 @@ async function loadModemClients(forceRefresh = false) {
             if (typeof window.gisSyncModemStatus === 'function') {
                 window.gisSyncModemStatus();
             }
-            if (forceRefresh && !window.__modemSweepPolling) {
-                fetch(`${MODEM_API_BASE}/api/modem/sweep`).then(r => r.json()).then(sw => {
-                    if (sw && (sw.started || sw.isSweeping)) {
-                        window.__modemSweepPolling = true;
-                        const pollTimer = setInterval(async () => {
-                            try {
-                                const st = await fetch(`${MODEM_API_BASE}/api/modem/sweep`).then(r => r.json());
-                                if (st && !st.isSweeping) {
-                                    clearInterval(pollTimer);
-                                    window.__modemSweepPolling = false;
-                                    const fresh = await fetch(`${MODEM_API_BASE}/api/modem/clients?router=all&refresh=1&_t=${Date.now()}`).then(r => r.json());
-                                    if (fresh && fresh.success && Array.isArray(fresh.data)) {
-                                        allModemList = fresh.data;
-                                        updateModemStats();
-                                        filterModemTable();
-                                    }
-                                }
-                            } catch (_) {
-                                clearInterval(pollTimer);
-                                window.__modemSweepPolling = false;
-                            }
-                        }, 10000);
-                    }
-                }).catch(() => {});
-            }
         } else {
             throw new Error(json.error || 'Gagal memuat data klien');
         }
@@ -20642,7 +20617,7 @@ async function checkSingleModem(ip, btn, userParam = '') {
     const routerQuery = (client && client.router_id) ? `&router=${encodeURIComponent(client.router_id)}` : '';
 
     try {
-        const res = await fetch(`${MODEM_API_BASE}/api/modem/check?ip=${encodeURIComponent(ip || '')}${userQuery}${macQuery}${routerQuery}`);
+        const res = await fetch(`${MODEM_API_BASE}/api/modem/check?ip=${encodeURIComponent(ip || '')}${userQuery}${macQuery}${routerQuery}&force=1`);
         const json = await res.json();
 
         if (json.success && json.data) {
@@ -20785,21 +20760,26 @@ async function checkAllVisibleModems() {
         while (queue.length > 0 && !modemAbortBatch) {
             const item = queue.shift();
             try {
-                const userParam = item.pppoe_user ? `&user=${encodeURIComponent(item.pppoe_user)}` : '';
-                const macParam = item.mac_address && item.mac_address !== '-' ? `&mac=${encodeURIComponent(item.mac_address)}` : '';
-                const routerParam = item.router_id ? `&router=${encodeURIComponent(item.router_id)}` : '';
-                const res = await fetch(`${MODEM_API_BASE}/api/modem/check?ip=${encodeURIComponent(item.ip_address)}${userParam}${macParam}${routerParam}`);
-                const json = await res.json();
-                if (json.success && json.data) {
-                    item.optical = json.data;
-                    if (json.data.serial && json.data.serial !== '-' && !json.data.serial.includes(':')) {
-                        item.serial = json.data.serial;
-                    }
-                    if (json.data.brand && json.data.brand !== 'Unknown') {
-                        item.brand = json.data.brand;
-                    }
-                    if (json.data.model && json.data.model !== '-') {
-                        item.model = json.data.model;
+                if (item.is_active && item.ip_address && item.ip_address !== '-') {
+                    const userParam = item.pppoe_user ? `&user=${encodeURIComponent(item.pppoe_user)}` : '';
+                    const macParam = item.mac_address && item.mac_address !== '-' ? `&mac=${encodeURIComponent(item.mac_address)}` : '';
+                    const routerParam = item.router_id ? `&router=${encodeURIComponent(item.router_id)}` : '';
+                    const res = await fetch(`${MODEM_API_BASE}/api/modem/check?ip=${encodeURIComponent(item.ip_address)}${userParam}${macParam}${routerParam}&force=1&fast=1`);
+                    const json = await res.json();
+                    if (json.success && json.data) {
+                        // Jangan timpa redaman bagus jika probe sementara gagal
+                        if (json.data.rx_val !== null || !item.optical || item.optical.rx_val === null) {
+                            item.optical = json.data;
+                        }
+                        if (json.data.serial && json.data.serial !== '-' && !json.data.serial.includes(':')) {
+                            item.serial = json.data.serial;
+                        }
+                        if (json.data.brand && json.data.brand !== 'Unknown') {
+                            item.brand = json.data.brand;
+                        }
+                        if (json.data.model && json.data.model !== '-') {
+                            item.model = json.data.model;
+                        }
                     }
                 }
             } catch (_) { }
