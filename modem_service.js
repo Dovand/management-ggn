@@ -1311,7 +1311,7 @@ function decodeTransfer(val) {
 // - ZTE SIGMA ZX-F663NV3a: superadmin / sigma123
 // - ZTE F663NV3a: superadmin / suportadmin
 // - ZTE XP663N: superadmin / suportadmin (SHA-256 hashed password)
-async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
+async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices = false) {
   return new Promise(async (resolve) => {
     let isDone = false;
     let req = null;
@@ -1803,23 +1803,27 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
 
           // 5. Baca tabel perangkat aktif langsung dari sesi terautentikasi ini (ARP Kernel + DHCP Hostname)
           let activeDevices = [];
-          try {
-            const parseTransfer = (html) => {
-              const map = {};
-              if (!html || !html.includes('Transfer_meaning')) return map;
-              const matches = [...html.matchAll(/Transfer_meaning\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/gi)];
-              matches.forEach(m => {
-                const k = m[1];
-                const v = m[2].replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
-                map[k] = v;
-              });
-              return map;
-            };
+          if (!skipDevices) {
+            try {
+              const parseTransfer = (html) => {
+                const map = {};
+                if (!html || !html.includes('Transfer_meaning')) return map;
+                const matches = [...html.matchAll(/Transfer_meaning\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/gi)];
+                matches.forEach(m => {
+                  const k = m[1];
+                  const v = m[2].replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+                  map[k] = v;
+                });
+                return map;
+              };
 
-            const [arpHtml, dhcpHtml] = await Promise.all([
-              fetchPage('diag_netDiag_arpTable_t.gch'),
-              fetchPage('net_dhcp_dynamic_t.gch')
-            ]);
+              const [arpHtml, dhcpHtml] = await Promise.race([
+                Promise.all([
+                  fetchPage('diag_netDiag_arpTable_t.gch'),
+                  fetchPage('net_dhcp_dynamic_t.gch')
+                ]),
+                new Promise(r => setTimeout(() => r(['', '']), 2500))
+              ]);
 
             const arpMap = parseTransfer(arpHtml);
             const dhcpMap = parseTransfer(dhcpHtml);
@@ -1889,6 +1893,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
             }
           } catch (devErr) {
             console.error('Error parsing connected devices:', devErr.message);
+          }
           }
 
           cleanup({
@@ -2557,7 +2562,7 @@ async function rebootModem(ip, user) {
 }
 
 // 4. MAIN INSPECTION DISPATCHER & HISTORY LOGGING
-async function inspectModem(ip, userIdentifier = '', mac = '', routerHost = null) {
+async function inspectModem(ip, userIdentifier = '', mac = '', routerHost = null, options = {}) {
   // Auto-resolve routerHost jika belum ada atau jika routerHost yang diberikan tidak valid
   if ((!routerHost || routerHost === 'null') && ip) {
     if (ip.startsWith('172.16.5.')) routerHost = '103.76.108.10'; // SERVER KOTA
@@ -2618,9 +2623,10 @@ async function inspectModem(ip, userIdentifier = '', mac = '', routerHost = null
   // C. Coba ZTE Web GUI (F677, F663NV3a, SIGMA, F451, F670L, XP663N) jika Telnet belum berhasil
   let webResult = null;
   if (!result && ip && ip !== '-' && ip !== '0.0.0.0') {
-    webResult = await queryZteWeb(ip, 80, routerHost);
+    const skipDev = !!(options && options.skipDevices);
+    webResult = await queryZteWeb(ip, 80, routerHost, skipDev);
     if (!webResult) {
-      webResult = await queryZteWeb(ip, 8080, routerHost);
+      webResult = await queryZteWeb(ip, 8080, routerHost, skipDev);
     }
     if (webResult && webResult.rx_power && webResult.rx_power !== '-') {
       result = webResult;
@@ -4727,8 +4733,8 @@ async function runLiveOpticalSweep() {
           // Hapus cache lama agar sweep selalu probe langsung ke modem fisik
           opticalCache.delete(t.ip);
           const res = await Promise.race([
-            inspectModem(t.ip, t.user, t.mac, t.routerHost),
-            new Promise(r => setTimeout(() => r(null), 15000))
+            inspectModem(t.ip, t.user, t.mac, t.routerHost, { skipDevices: true }),
+            new Promise(r => setTimeout(() => r(null), 25000))
           ]);
           if (res && !res.is_history && res.rx_power && res.rx_power !== '-' && res.status === 'OK') {
             updatedCount++;
