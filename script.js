@@ -20200,6 +20200,31 @@ async function loadModemClients(forceRefresh = false) {
             if (typeof window.gisSyncModemStatus === 'function') {
                 window.gisSyncModemStatus();
             }
+            if (forceRefresh && !window.__modemSweepPolling) {
+                fetch(`${MODEM_API_BASE}/api/modem/sweep`).then(r => r.json()).then(sw => {
+                    if (sw && (sw.started || sw.isSweeping)) {
+                        window.__modemSweepPolling = true;
+                        const pollTimer = setInterval(async () => {
+                            try {
+                                const st = await fetch(`${MODEM_API_BASE}/api/modem/sweep`).then(r => r.json());
+                                if (st && !st.isSweeping) {
+                                    clearInterval(pollTimer);
+                                    window.__modemSweepPolling = false;
+                                    const fresh = await fetch(`${MODEM_API_BASE}/api/modem/clients?router=all&refresh=1&_t=${Date.now()}`).then(r => r.json());
+                                    if (fresh && fresh.success && Array.isArray(fresh.data)) {
+                                        allModemList = fresh.data;
+                                        updateModemStats();
+                                        filterModemTable();
+                                    }
+                                }
+                            } catch (_) {
+                                clearInterval(pollTimer);
+                                window.__modemSweepPolling = false;
+                            }
+                        }, 10000);
+                    }
+                }).catch(() => {});
+            }
         } else {
             throw new Error(json.error || 'Gagal memuat data klien');
         }
@@ -20396,12 +20421,13 @@ function renderModemTable() {
             }
         } else if (opt && typeof opt.rx_val === 'number') {
             const rx = opt.rx_val;
+            const tsLabel = opt.timestamp ? `Diukur: ${new Date(opt.timestamp).toLocaleString('id-ID')}` : 'Redaman Live';
             if (rx > -24) {
-                rxHtml = `<span style="background:#dcfce7;color:#15803d;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;">🟢 ${opt.rx_power}</span>`;
+                rxHtml = `<span style="background:#dcfce7;color:#15803d;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;" title="${tsLabel}">🟢 ${opt.rx_power}</span>`;
             } else if (rx >= -27) {
-                rxHtml = `<span style="background:#fef9c3;color:#a16207;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;">🟡 ${opt.rx_power}</span>`;
+                rxHtml = `<span style="background:#fef9c3;color:#a16207;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;" title="${tsLabel}">🟡 ${opt.rx_power}</span>`;
             } else {
-                rxHtml = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;">🔴 ${opt.rx_power}</span>`;
+                rxHtml = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;" title="${tsLabel}">🔴 ${opt.rx_power}</span>`;
             }
         } else if (opt && opt.status && opt.status !== 'OK') {
             rxHtml = `<span style="color:#dc2626;font-size:11px;font-weight:700;">⚠️ ${opt.status}</span>`;

@@ -1457,82 +1457,86 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           let sessionCookies = [];
 
           for (const [user, pass] of uniqueCreds) {
-            let postObj = {};
-            if (isSha256) {
-              const pwd_random = Math.round(Math.random() * 89999999) + 10000000;
-              const hash = crypto.createHash('sha256').update(pass + pwd_random).digest('hex');
-              postObj = {
-                Frm_Logintoken: token,
-                Right: '',
-                Username: user,
-                UserRandomNum: pwd_random.toString(),
-                Password: hash,
-                action: 'login'
-              };
-            } else {
-              postObj = {
-                action: 'login',
-                Username: user,
-                username: user,
-                user_name: user,
-                Password: pass,
-                password: pass,
-                Frm_Logintoken: token,
-                frashnum: ''
-              };
-            }
-            const postData = querystring.stringify(postObj);
-
-            const loginAttempt = await new Promise(async (lResolve) => {
-              let pSock = null;
-              try {
-                pSock = await connectSocket(ip, targetPort, routerHost, 2000);
-              } catch (_) {
-                return lResolve(false);
+            const loginModes = isSha256 ? ['sha256', 'plain'] : ['plain'];
+            for (const mode of loginModes) {
+              let postObj = {};
+              if (mode === 'sha256') {
+                const pwd_random = Math.round(Math.random() * 89999999) + 10000000;
+                const hash = crypto.createHash('sha256').update(pass + pwd_random).digest('hex');
+                postObj = {
+                  Frm_Logintoken: token,
+                  Right: '',
+                  Username: user,
+                  UserRandomNum: pwd_random.toString(),
+                  Password: hash,
+                  action: 'login'
+                };
+              } else {
+                postObj = {
+                  action: 'login',
+                  Username: user,
+                  username: user,
+                  user_name: user,
+                  Password: pass,
+                  password: pass,
+                  Frm_Logintoken: token,
+                  frashnum: ''
+                };
               }
+              const postData = querystring.stringify(postObj);
 
-              const pReqOptions = {
-                hostname: ip,
-                port: targetPort,
-                path: '/',
-                method: 'POST',
-                headers: {
-                  'Host': ip,
-                  'Content-Type': 'application/x-www-form-urlencoded',
-                  'Content-Length': Buffer.byteLength(postData),
-                  'Cookie': initCookies || '',
-                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                },
-                createConnection: () => pSock,
-                timeout: 2000
-              };
-              const pReq = http.request(pReqOptions, (pRes) => {
-                let pBody = '';
-                pRes.on('data', c => pBody += c);
-                pRes.on('end', () => {
-                  const hasCookie = Boolean(pRes.headers['set-cookie']?.some(c => c.includes('SID=')));
-                  const isRedirect = pRes.statusCode === 302 || Boolean(pRes.headers.location);
-                  const isSuccessBody = pBody && !pBody.includes('Please login to continue') && !pBody.includes('SetDisabled');
-                  if (isRedirect || hasCookie || isSuccessBody) {
-                    sessionCookies = pRes.headers['set-cookie'] || [];
-                    lResolve(true);
-                  } else {
-                    lResolve(false);
-                  }
+              const loginAttempt = await new Promise(async (lResolve) => {
+                let pSock = null;
+                try {
+                  pSock = await connectSocket(ip, targetPort, routerHost, 2000);
+                } catch (_) {
+                  return lResolve(false);
+                }
+
+                const pReqOptions = {
+                  hostname: ip,
+                  port: targetPort,
+                  path: '/',
+                  method: 'POST',
+                  headers: {
+                    'Host': ip,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Content-Length': Buffer.byteLength(postData),
+                    'Cookie': initCookies || '',
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                  },
+                  createConnection: () => pSock,
+                  timeout: 2000
+                };
+                const pReq = http.request(pReqOptions, (pRes) => {
+                  let pBody = '';
+                  pRes.on('data', c => pBody += c);
+                  pRes.on('end', () => {
+                    const hasCookie = Boolean(pRes.headers['set-cookie']?.some(c => c.includes('SID=')));
+                    const isRedirect = pRes.statusCode === 302 || Boolean(pRes.headers.location);
+                    const isSuccessBody = pBody && !pBody.includes('Please login to continue') && !pBody.includes('SetDisabled');
+                    if (isRedirect || hasCookie || isSuccessBody) {
+                      sessionCookies = pRes.headers['set-cookie'] || [];
+                      lResolve(true);
+                    } else {
+                      lResolve(false);
+                    }
+                  });
                 });
+                pReq.on('error', () => lResolve(false));
+                pReq.on('timeout', () => { pReq.destroy(); lResolve(false); });
+                pReq.write(postData);
+                pReq.end();
               });
-              pReq.on('error', () => lResolve(false));
-              pReq.on('timeout', () => { pReq.destroy(); lResolve(false); });
-              pReq.write(postData);
-              pReq.end();
-            });
 
-            if (loginAttempt) {
-              loginSuccess = true;
-              successfulUser = user;
-              successfulPass = pass;
-              break;
+              if (loginAttempt) {
+                loginSuccess = true;
+                successfulUser = user;
+                successfulPass = pass;
+                break;
+              }
             }
+            if (loginSuccess) break;
           }
 
           let htmlSn = null;
@@ -2680,8 +2684,8 @@ async function inspectModem(ip, userIdentifier = '', mac = '', routerHost = null
     }
   }
 
-  // Simpan pembacaan ke history persisten HANYA jika pembacaan valid (jangan menimpa history bagus dengan status kosong/gagal)
-  if (result && result.rx_power && result.rx_power !== '-' && result.status === 'OK') {
+  // Simpan pembacaan ke history persisten HANYA jika pembacaan LIVE & valid (jangan pernah menimpa timestamp history lama dengan waktu sekarang!)
+  if (result && !result.is_history && result.rx_power && result.rx_power !== '-' && result.status === 'OK') {
     const historyRecord = {
       timestamp: new Date().toISOString(),
       ip: ip,
@@ -4631,10 +4635,105 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 15. Trigger / Cek Status Live Optical Sweep
+  if (pathname === '/api/modem/sweep') {
+    const started = triggerLiveOpticalSweep(parsedUrl.query.force === '1');
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      success: true,
+      started,
+      isSweeping: isOpticalSweepRunning,
+      lastSweepAt: lastOpticalSweepAt,
+      lastUpdatedCount: lastOpticalSweepUpdated
+    }));
+    return;
+  }
+
   // 404 Fallback
   res.writeHead(404, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify({ error: 'Endpoint not found' }));
 });
+
+let isOpticalSweepRunning = false;
+let lastOpticalSweepAt = 0;
+let lastOpticalSweepUpdated = 0;
+
+async function runLiveOpticalSweep() {
+  if (isOpticalSweepRunning) return;
+  isOpticalSweepRunning = true;
+  const startMs = Date.now();
+  let updatedCount = 0;
+
+  try {
+    const activeTargets = [];
+    await Promise.all(ROUTERS.map(async (r) => {
+      try {
+        const client = new MikroTikClient(r.host, r.port, 8000);
+        await client.connect();
+        await client.login(r.user, r.pass);
+        const [activeRes, secretRes] = await Promise.all([
+          client.write(['/ppp/active/print']),
+          client.write(['/ppp/secret/print'])
+        ]);
+        client.close();
+
+        const secretMap = new Map();
+        (secretRes.results || []).forEach(s => { if (s.name) secretMap.set(s.name, s); });
+
+        (activeRes.results || []).forEach(a => {
+          const ip = a.address || '';
+          const user = a.name || '';
+          if (!ip || ip === '-' || ip === '0.0.0.0' || !user) return;
+          const s = secretMap.get(user) || {};
+          const rawComment = s.comment || a.comment || '';
+          const mac = a['caller-id'] || s['caller-id'] || '';
+          const upComment = rawComment.toUpperCase();
+          const upUser = user.toUpperCase();
+          if (upComment.includes('HTB') || upComment.includes('CONVERTER') || upUser.includes('HTB')) return;
+          activeTargets.push({ ip, mac, user, routerHost: r.host });
+        });
+      } catch (e) {
+        console.warn(`[OPTICAL SWEEP] Gagal ambil sesi ${r.id}:`, e.message);
+      }
+    }));
+
+    console.log(`[OPTICAL SWEEP] Memulai pembacaan live ${activeTargets.length} modem online...`);
+
+    const CONCURRENCY = 20;
+    let idx = 0;
+    async function worker() {
+      while (idx < activeTargets.length) {
+        const t = activeTargets[idx++];
+        try {
+          // Hapus cache lama agar sweep selalu probe langsung ke modem fisik
+          opticalCache.delete(`${t.ip}::${t.user}`);
+          const res = await checkModemOptical(t.ip, t.mac, t.user, t.routerHost);
+          if (res && !res.is_history && res.rx_power && res.rx_power !== '-' && res.status === 'OK') {
+            updatedCount++;
+          }
+        } catch (_) { }
+      }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, Math.max(1, activeTargets.length)) }, () => worker()));
+
+    lastOpticalSweepAt = Date.now();
+    lastOpticalSweepUpdated = updatedCount;
+    clientsMemoryCache.clear();
+    console.log(`[OPTICAL SWEEP] Selesai dalam ${((Date.now() - startMs) / 1000).toFixed(1)}s: ${updatedCount}/${activeTargets.length} modem diperbarui LIVE.`);
+  } catch (err) {
+    console.error('[OPTICAL SWEEP] Error:', err.message);
+  } finally {
+    isOpticalSweepRunning = false;
+  }
+}
+
+function triggerLiveOpticalSweep(force = false) {
+  if (isOpticalSweepRunning) return false;
+  if (!force && lastOpticalSweepAt && (Date.now() - lastOpticalSweepAt < 5 * 60 * 1000)) return false;
+  runLiveOpticalSweep().catch(() => {});
+  return true;
+}
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
@@ -4643,4 +4742,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`🔑 Superadmin Credentials Active (F451, F677, F663, SIGMA, Huawei)`);
   console.log(`📊 History Redaman & Disconnect Tracking Active`);
   console.log(`=======================================================`);
+
+  setTimeout(() => runLiveOpticalSweep(), 8000);
+  setInterval(() => runLiveOpticalSweep(), 15 * 60 * 1000);
 });
