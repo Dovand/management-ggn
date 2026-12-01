@@ -1340,7 +1340,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices =
         port: targetPort,
         path: '/',
         method: 'GET',
-        headers: { 'Host': ip, 'User-Agent': 'Mozilla/5.0' },
+        headers: { 'Host': ip, 'User-Agent': 'Mozilla/5.0', 'Connection': 'close' },
         createConnection: () => initSock,
         timeout: timeoutMs
       };
@@ -1503,7 +1503,8 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices =
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'Content-Length': Buffer.byteLength(postData),
                     'Cookie': initCookies || '',
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                    'Connection': 'close'
                   },
                   createConnection: () => pSock,
                   timeout: 2000
@@ -1571,7 +1572,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices =
               hostname: ip,
               port: targetPort,
               path: '/start.ghtml',
-              headers: { 'Host': ip, 'Cookie': allCookieHeader, 'User-Agent': 'Mozilla/5.0' },
+              headers: { 'Host': ip, 'Cookie': allCookieHeader, 'User-Agent': 'Mozilla/5.0', 'Connection': 'close' },
               createConnection: () => sSock,
               timeout: timeoutMs
             };
