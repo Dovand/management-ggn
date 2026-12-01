@@ -1669,6 +1669,16 @@
       return 'Rp ' + Number(num).toLocaleString('id-ID');
     }
 
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function renderTable() {
       const tbody = document.getElementById('bbmTableBody');
       const tbodyArsip = document.getElementById('bbmTableBodyArsip');
@@ -1991,36 +2001,160 @@
       }
 
       try {
-        const { data, error } = await window.sb
-          .from('app_settings')
-          .select('*')
-          .like('setting_key', 'bbm_batch_%')
-          .order('updated_at', { ascending: false });
+        const [{ data: batchRows, error: batchErr }, { data: claimRows, error: claimErr }] = await Promise.all([
+          window.sb
+            .from('app_settings')
+            .select('*')
+            .like('setting_key', 'bbm_batch_%')
+            .order('updated_at', { ascending: false }),
+          window.sb
+            .from('app_settings')
+            .select('*')
+            .like('setting_key', 'bbm_claim_%')
+        ]);
 
-        if (error) throw error;
+        if (batchErr) throw batchErr;
 
-        cachedArchiveBatches = (data || []).map(row => {
+        // Kumpulkan semua klaim berdasarkan batchId untuk melengkapi arsip lama yang belum menyimpan rows
+        const claimsByBatch = {};
+        if (!claimErr && Array.isArray(claimRows)) {
+          claimRows.forEach(cRow => {
+            try {
+              const cVal = typeof cRow.setting_value === 'string' ? JSON.parse(cRow.setting_value) : (cRow.setting_value || {});
+              const bid = cVal.batchId || 'LEGACY';
+              if (!claimsByBatch[bid]) claimsByBatch[bid] = [];
+              claimsByBatch[bid].push(cVal);
+            } catch (e) {}
+          });
+        }
+
+        const batches = (batchRows || []).map(row => {
           let parsed = {};
           try {
             parsed = typeof row.setting_value === 'string' ? JSON.parse(row.setting_value) : (row.setting_value || {});
           } catch(e) {}
+          const batchId = parsed.batchId || row.setting_key.replace('bbm_batch_', '');
+          const hasExplicitPrinted = Object.prototype.hasOwnProperty.call(parsed, 'printedAt');
+          const resolvedPrintedAt = hasExplicitPrinted ? parsed.printedAt : (parsed.paidAt || row.updated_at || null);
           return {
             id: row.setting_key,
-            batchId: parsed.batchId || row.setting_key.replace('bbm_batch_', ''),
+            batchId: batchId,
             periode: parsed.periode || '-',
             totalNominal: parsed.totalNominal || 0,
             totalTim: parsed.totalTim || 0,
             paidAt: parsed.paidAt || row.updated_at,
             paidBy: parsed.paidBy || '-',
-            printedAt: parsed.printedAt || null,
-            rows: parsed.rows || []
+            printedAt: resolvedPrintedAt,
+            rows: Array.isArray(parsed.rows) ? parsed.rows : []
           };
         });
+
+        // Tambahkan batch dari bbm_claim_* jika ada yang belum tercatat di bbm_batch_*
+        const existingBatchIds = new Set(batches.map(b => b.batchId));
+        Object.keys(claimsByBatch).forEach(bid => {
+          if (!existingBatchIds.has(bid) && claimsByBatch[bid].length > 0) {
+            const firstC = claimsByBatch[bid][0];
+            const tgls = [...new Set(claimsByBatch[bid].map(c => c.tgl).filter(Boolean))].sort();
+            const periodeLabel = tgls.length > 0 ? `${tgls[0]} s/d ${tgls[tgls.length - 1]}` : '-';
+            batches.push({
+              id: 'bbm_batch_' + bid,
+              batchId: bid,
+              periode: periodeLabel,
+              totalNominal: 0,
+              totalTim: 0,
+              paidAt: firstC.paidAt || new Date().toISOString(),
+              paidBy: firstC.paidBy || '-',
+              printedAt: firstC.paidAt || new Date().toISOString(),
+              rows: []
+            });
+          }
+        });
+
+        // Rekonstruksi rows untuk batch lama yang rows-nya kosong dari data bbm_claim_* + tabel tickets
+        const batchesNeedingRebuild = batches.filter(b => (!b.rows || b.rows.length === 0) && claimsByBatch[b.batchId] && claimsByBatch[b.batchId].length > 0);
+        if (batchesNeedingRebuild.length > 0) {
+          const allMissingTicketIds = [];
+          batchesNeedingRebuild.forEach(b => {
+            claimsByBatch[b.batchId].forEach(c => {
+              if (c.ticketId && !allMissingTicketIds.includes(c.ticketId)) allMissingTicketIds.push(c.ticketId);
+            });
+          });
+
+          const ticketDetailMap = {};
+          if (allMissingTicketIds.length > 0) {
+            try {
+              const { data: tData } = await window.sb
+                .from('tickets')
+                .select('ticketid, jenistiket, jenisgangguan, wilayahpelanggan, alamat')
+                .in('ticketid', allMissingTicketIds);
+              (tData || []).forEach(t => {
+                if (t.ticketid) ticketDetailMap[t.ticketid.trim()] = t;
+              });
+            } catch (e) {}
+          }
+
+          const daysIndo = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', "JUM'AT", 'SABTU'];
+          batchesNeedingRebuild.forEach(b => {
+            const groupMap = {};
+            claimsByBatch[b.batchId].forEach(c => {
+              const key = `${c.tgl || '-'}||${c.tim || '-'}`;
+              if (!groupMap[key]) {
+                groupMap[key] = { tgl: c.tgl || '-', tim: c.tim || '-', ticketIds: [], nominal: Number(c.nominal) || 0 };
+              }
+              if (c.ticketId && !groupMap[key].ticketIds.includes(c.ticketId)) {
+                groupMap[key].ticketIds.push(c.ticketId);
+              }
+              if (!groupMap[key].nominal && c.nominal) groupMap[key].nominal = Number(c.nominal) || 0;
+            });
+
+            b.rows = Object.values(groupMap).map(g => {
+              let hari = '-';
+              let rawDate = '';
+              if (g.tgl && g.tgl.includes('/')) {
+                const [da, mo, yr] = g.tgl.split('/');
+                rawDate = `${yr}-${mo}-${da}`;
+                const dObj = new Date(parseInt(yr, 10), parseInt(mo, 10) - 1, parseInt(da, 10));
+                if (!isNaN(dObj.getTime())) hari = daysIndo[dObj.getDay()] || '-';
+              }
+              const dests = [];
+              const kegs = [];
+              g.ticketIds.forEach(tid => {
+                const td = ticketDetailMap[tid];
+                if (td) {
+                  let loc = (td.wilayahpelanggan && td.wilayahpelanggan !== '-') ? td.wilayahpelanggan : '';
+                  if (!loc && td.alamat && td.alamat !== '-') loc = td.alamat.replace(/ODP[\s\-_]*[A-Z0-9\-_]*/gi, '').trim();
+                  const shortLoc = abbreviateLocation(loc);
+                  if (shortLoc && shortLoc !== '-' && !dests.includes(shortLoc)) dests.push(shortLoc);
+                  const k = td.jenistiket || td.jenisgangguan || '';
+                  if (k && !kegs.includes(k)) kegs.push(k);
+                }
+              });
+              return {
+                hari: hari,
+                tgl: g.tgl,
+                rawDate: rawDate,
+                tim: g.tim,
+                ticketIds: g.ticketIds,
+                tujuan: dests.join(' | ') || '-',
+                keterangan: kegs.join(' | ') || 'Operasional',
+                nominal: g.nominal || 0,
+                ttd: ''
+              };
+            });
+            b.totalTim = b.rows.length;
+            if (!b.totalNominal) {
+              b.totalNominal = b.rows.reduce((sum, r) => sum + (Number(r.nominal) || 0), 0);
+            }
+          });
+        }
+
+        batches.sort((a, b) => new Date(b.paidAt || 0) - new Date(a.paidAt || 0));
+        cachedArchiveBatches = batches;
 
         filterArchiveList();
       } catch (err) {
         console.error('Gagal memuat folder arsip:', err);
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#dc2626;">Gagal memuat arsip: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#dc2626;">Gagal memuat arsip: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
@@ -2050,9 +2184,13 @@
         if (statusVal === 'PRINTED' && !isPrinted) return false;
         if (statusVal === 'UNPRINTED' && isPrinted) return false;
 
-        // Filter Search Text
+        // Filter Search Text (termasuk nama teknisi, tujuan, keterangan & ID tiket di dalam baris)
         if (searchVal) {
-          const hay = (item.periode + ' ' + item.batchId + ' ' + item.paidBy).toLowerCase();
+          const rowsText = (item.rows || []).map(r => {
+            const tids = Array.isArray(r.ticketIds) ? r.ticketIds.join(' ') : (r.ticketIds || '');
+            return `${r.tim || ''} ${tids} ${r.tujuan || ''} ${r.keterangan || ''}`;
+          }).join(' ');
+          const hay = (item.periode + ' ' + item.batchId + ' ' + item.paidBy + ' ' + rowsText).toLowerCase();
           if (!hay.includes(searchVal)) return false;
         }
 
@@ -2083,14 +2221,21 @@
               BELUM DICETAK
             </span>`;
 
+        const timPreview = (b.rows || []).map(r => r.tim).filter(Boolean).slice(0, 3).join(' | ');
+        const extraTimCount = Math.max(0, (b.rows || []).length - 3);
+        const timSummaryHtml = timPreview
+          ? `<div style="font-size:10.5px; color:#475569; margin-top:2px;">👷 ${escapeHtml(timPreview)}${extraTimCount > 0 ? ` (+${extraTimCount} tim)` : ''}</div>`
+          : '';
+
         html += `
           <tr style="border-bottom:1px solid #e2e8f0; transition:background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
             <td style="padding:10px 12px; font-weight:700; color:#64748b;">${no}</td>
             <td style="padding:10px 12px;">
               <div style="font-weight:800; color:#0f172a;">${escapeHtml(b.periode)}</div>
-              <div style="font-size:11px; color:#64748b; margin-top:2px;">Cair: ${paidDateStr} &bull; Batch: <code style="font-size:10.5px; color:#0284c7;">${b.batchId}</code></div>
+              <div style="font-size:11px; color:#64748b; margin-top:2px;">Cair: ${paidDateStr} &bull; Batch: <code style="font-size:10.5px; color:#0284c7;">${escapeHtml(b.batchId)}</code></div>
+              ${timSummaryHtml}
             </td>
-            <td style="padding:10px 12px; font-weight:700; color:#334155;">${b.totalTim} Tim / Baris</td>
+            <td style="padding:10px 12px; font-weight:700; color:#334155;">${b.totalTim || (b.rows ? b.rows.length : 0)} Tim / Baris</td>
             <td style="padding:10px 12px; text-align:right; font-weight:900; color:#166534; font-size:13px;">Rp ${Number(b.totalNominal || 0).toLocaleString('id-ID')}</td>
             <td style="padding:10px 12px; text-align:center;">${statusBadge}</td>
             <td style="padding:10px 12px; text-align:center;">
@@ -2130,17 +2275,29 @@
       }
 
       if (item.rows && item.rows.length > 0) {
-        bbmData = item.rows;
+        bbmData = JSON.parse(JSON.stringify(item.rows));
+      } else {
+        bbmData = [];
       }
       periodeStr = item.periode || 'Arsip ' + batchId;
 
       const descEl = document.getElementById('toolbarSubDesc');
-      if (descEl) descEl.textContent = `Menampilkan arsip batch ${batchId} (${periodeStr}) - ${item.totalTim} tim`;
+      if (descEl) descEl.textContent = `Menampilkan arsip batch ${batchId} (${periodeStr}) - ${bbmData.length} tim`;
 
+      const paidDateFormatted = item.paidAt ? new Date(item.paidAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
       const p1 = document.getElementById('docMetaPeriode');
       const p2 = document.getElementById('docMetaPeriodeArsip');
-      if (p1) p1.textContent = `Pencairan BBM Periode: ${periodeStr} | Dicairkan: ${new Date(item.paidAt).toLocaleDateString('id-ID')}`;
-      if (p2) p2.textContent = `Pencairan BBM Periode: ${periodeStr} | Dicairkan: ${new Date(item.paidAt).toLocaleDateString('id-ID')}`;
+      if (p1) p1.textContent = `Pencairan BBM Periode: ${periodeStr} | Dicetak & Dicairkan : ${paidDateFormatted}`;
+      if (p2) p2.textContent = `Pencairan BBM Periode: ${periodeStr} | Dicetak & Dicairkan : ${paidDateFormatted}`;
+
+      const badgeEl = document.getElementById('docStatusBadge');
+      if (badgeEl) {
+        badgeEl.innerHTML = `<span style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;padding:2px 8px;border-radius:4px;font-weight:800;font-size:8px;">✅ LUNAS DICAIRKAN (Batch #${escapeHtml(batchId)})</span>`;
+      }
+      const adminNameEl = document.getElementById('sigAdminName');
+      if (adminNameEl && item.paidBy && item.paidBy !== '-') {
+        adminNameEl.textContent = `( ${item.paidBy} )`;
+      }
 
       renderTable();
       closeArchiveFolderModal();
