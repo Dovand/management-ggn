@@ -1324,7 +1324,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
       }
     };
 
-    const hardTimer = setTimeout(() => cleanup(null), 15000);
+    const hardTimer = setTimeout(() => cleanup(null), 20000);
     const timeoutMs = 2500;
 
     try {
@@ -1675,11 +1675,13 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
           const losRaw = getTransfer(devHtml, 'LosInfo');
 
           if (rxRaw && !isNaN(parseFloat(rxRaw))) {
-            rxVal = parseFloat((parseFloat(rxRaw) / 10000).toFixed(2));
+            const rawNum = parseFloat(rxRaw);
+            rxVal = parseFloat((Math.abs(rawNum) > 1000 ? rawNum / 10000 : rawNum).toFixed(2));
             rxDbm = `${rxVal.toFixed(2)} dBm`;
           }
           if (txRaw && !isNaN(parseFloat(txRaw))) {
-            txDbm = `${(parseFloat(txRaw) / 10000).toFixed(2)} dBm`;
+            const rawTx = parseFloat(txRaw);
+            txDbm = `${(Math.abs(rawTx) > 1000 ? rawTx / 10000 : rawTx).toFixed(2)} dBm`;
           }
           if (voltRaw && !isNaN(parseFloat(voltRaw))) {
             voltV = `${(parseFloat(voltRaw) / 1000).toFixed(2)} V`;
@@ -1914,150 +1916,167 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null) {
   });
 }
 
-// 3. HUAWEI ONT INSPECTION (Web HTTPS & Telnet)
-async function queryHuaweiWeb(ip, routerHost = null) {
+// 3. HUAWEI ONT INSPECTION (Web HTTPS/HTTP & Telnet)
+async function queryHuaweiWebPort(ip, port, useTls, routerHost = null) {
   if (!ip || ip === '-' || ip === '0.0.0.0') return null;
-  const proxyHost = routerHost || '103.76.108.2';
-  return new Promise((resolve) => {
-    const socket = new net.Socket();
+  return new Promise(async (resolve) => {
+    let rawSock = null;
+    let transport = null;
     let isEnded = false;
 
     const cleanup = (val) => {
       if (!isEnded) {
         isEnded = true;
         clearTimeout(hardTimer);
-        try { socket.destroy(); } catch (_) { }
+        try { if (transport) transport.destroy(); } catch (_) { }
+        try { if (rawSock) rawSock.destroy(); } catch (_) { }
         resolve(val);
       }
     };
 
-    const hardTimer = setTimeout(() => cleanup(null), 3500);
+    const hardTimer = setTimeout(() => cleanup(null), 5000);
 
-    socket.setTimeout(6000);
-    socket.connect(2080, proxyHost, () => {
-      const ipParts = ip.split('.').map(Number);
-      const pkt = Buffer.from([0x04, 0x01, 0x00, 0x50, ...ipParts, 0x00]);
-      socket.write(pkt);
-    });
+    try {
+      rawSock = await connectSocket(ip, port, routerHost, 2000);
+    } catch (_) {
+      return cleanup(null);
+    }
 
-    socket.on('error', () => cleanup(null));
-    socket.on('timeout', () => cleanup(null));
+    const onConnected = async () => {
+      try {
+        function sendHttp(method, reqPath, headers = {}, body = '') {
+          return new Promise((resHttp) => {
+            let req = `${method} ${reqPath} HTTP/1.1\r\nHost: ${ip}\r\nUser-Agent: Mozilla/5.0\r\n`;
+            for (const [k, v] of Object.entries(headers)) req += `${k}: ${v}\r\n`;
+            if (body) req += `Content-Length: ${Buffer.byteLength(body)}\r\n`;
+            req += `Connection: keep-alive\r\n\r\n`;
+            if (body) req += body;
 
-    socket.on('data', (d) => {
-      if (d[1] === 0x5a) {
-        const tlsSocket = tls.connect({
-          socket: socket,
-          rejectUnauthorized: false,
-          secureOptions: crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT
-        }, async () => {
-          try {
-            function sendHttp(method, path, headers = {}, body = '') {
-              return new Promise((resHttp) => {
-                let req = `${method} ${path} HTTP/1.1\r\nHost: ${ip}\r\nUser-Agent: Mozilla/5.0\r\n`;
-                for (const [k, v] of Object.entries(headers)) req += `${k}: ${v}\r\n`;
-                if (body) req += `Content-Length: ${Buffer.byteLength(body)}\r\n`;
-                req += `Connection: keep-alive\r\n\r\n`;
-                if (body) req += body;
+            let respBuf = '';
+            const reqTimer = setTimeout(() => {
+              transport.removeListener('data', onData);
+              resHttp(respBuf);
+            }, 1500);
+            const onData = (chunk) => {
+              respBuf += chunk.toString('latin1');
+              if (respBuf.includes('0\r\n\r\n') || (respBuf.includes('Content-Length') && respBuf.length > 500)) {
+                clearTimeout(reqTimer);
+                transport.removeListener('data', onData);
+                resHttp(respBuf);
+              }
+            };
+            transport.on('data', onData);
+            transport.write(req);
+          });
+        }
 
-                let respBuf = '';
-                const onData = (chunk) => {
-                  respBuf += chunk.toString('latin1');
-                  if (respBuf.includes('0\r\n\r\n') || (respBuf.includes('Content-Length') && respBuf.length > 500)) {
-                    tlsSocket.removeListener('data', onData);
-                    resHttp(respBuf);
-                  }
-                };
-                tlsSocket.on('data', onData);
-                tlsSocket.write(req);
-              });
-            }
+        const randRes = await sendHttp('POST', '/asp/GetRandCount.asp');
+        const token = (randRes.match(/([a-f0-9]{32})/i) || [])[1] || '';
 
-            // Step 1: Token
-            const randRes = await sendHttp('POST', '/asp/GetRandCount.asp');
-            const token = (randRes.match(/([a-f0-9]{32})/i) || [])[1] || '';
+        const b64 = Buffer.from('admintelecom', 'utf8').toString('base64');
+        const payload = `UserName=telecomadmin&PassWord=${encodeURIComponent(b64)}&x.X_HW_Token=${encodeURIComponent(token)}`;
+        const proto = useTls ? 'https' : 'http';
+        const loginRes = await sendHttp('POST', '/login.cgi', {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Cookie': 'Cookie=body:Language:english:id=-1;path=/',
+          'Referer': `${proto}://${ip}/`
+        }, payload);
 
-            // Step 2: Login
-            const b64 = Buffer.from('admintelecom', 'utf8').toString('base64');
-            const payload = `UserName=telecomadmin&PassWord=${encodeURIComponent(b64)}&x.X_HW_Token=${encodeURIComponent(token)}`;
-            const loginRes = await sendHttp('POST', '/login.cgi', {
-              'Content-Type': 'application/x-www-form-urlencoded',
-              'Cookie': 'Cookie=body:Language:english:id=-1;path=/',
-              'Referer': `https://${ip}/`
-            }, payload);
+        const cookieMatch = loginRes.match(/Set-cookie:\s*([^;\r\n]+)/i);
+        const sessionCookie = cookieMatch ? cookieMatch[1] : '';
 
-            const cookieMatch = loginRes.match(/Set-cookie:\s*([^;\r\n]+)/i);
-            const sessionCookie = cookieMatch ? cookieMatch[1] : '';
-
-            // Step 3: Fetch html/amp/opticinfo/opticinfo.asp
-            const optRes = await sendHttp('GET', '/html/amp/opticinfo/opticinfo.asp', {
-              'Cookie': sessionCookie,
-              'Referer': `https://${ip}/index.asp`
-            });
-
-            function unescapeHex(str) {
-              if (!str) return '';
-              return str.replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).trim();
-            }
-
-            const mOpt = optRes.match(/stOpticInfo\s*\([^,]+,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"/);
-            if (mOpt) {
-              const rawTx = unescapeHex(mOpt[1]);
-              const rawRx = unescapeHex(mOpt[2]);
-              const rawVolt = unescapeHex(mOpt[3]);
-              const rawTemp = unescapeHex(mOpt[4]);
-
-              const rxVal = parseFloat(rawRx);
-              const txVal = parseFloat(rawTx);
-              let voltVal = parseFloat(rawVolt);
-              if (voltVal > 100) voltVal = (voltVal / 1000).toFixed(2);
-              const tempVal = parseFloat(rawTemp);
-
-              const snMatch = optRes.match(/VendorSN\s*=\s*"([^"]+)"/) || optRes.match(/stOpticInfo\([^)]*?"([^"]*?)",\s*"[0-9]{6}"/);
-              const vendorSn = snMatch ? unescapeHex(snMatch[1]).trim() : '-';
-
-              try { tlsSocket.destroy(); } catch (_) { }
-              cleanup({
-                brand: 'Huawei',
-                model: 'HG8245H',
-                serial: vendorSn !== '-' ? vendorSn : '-',
-                rx_power: !isNaN(rxVal) ? `${rxVal.toFixed(2)} dBm` : '-',
-                rx_val: !isNaN(rxVal) ? rxVal : null,
-                tx_power: !isNaN(txVal) ? `${txVal.toFixed(2)} dBm` : '-',
-                temperature: !isNaN(tempVal) ? `${tempVal.toFixed(1)} °C` : '-',
-                voltage: voltVal ? `${voltVal} V` : '-',
-                status: 'OK',
-                link_state: 'WORKING',
-                auth: 'Huawei Web (telecomadmin / admintelecom)'
-              });
-              return;
-            }
-
-            try { tlsSocket.destroy(); } catch (_) { }
-            cleanup(null);
-          } catch (_) {
-            try { tlsSocket.destroy(); } catch (_) { }
-            cleanup(null);
-          }
+        const optRes = await sendHttp('GET', '/html/amp/opticinfo/opticinfo.asp', {
+          'Cookie': sessionCookie,
+          'Referer': `${proto}://${ip}/index.asp`
         });
 
-        tlsSocket.on('error', () => cleanup(null));
-        tlsSocket.on('timeout', () => cleanup(null));
+        function unescapeHex(str) {
+          if (!str) return '';
+          return str.replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).trim();
+        }
+
+        const mOpt = optRes.match(/stOpticInfo\s*\([^,]+,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"/);
+        if (mOpt) {
+          const rawTx = unescapeHex(mOpt[1]);
+          const rawRx = unescapeHex(mOpt[2]);
+          const rawVolt = unescapeHex(mOpt[3]);
+          const rawTemp = unescapeHex(mOpt[4]);
+
+          const rxVal = parseFloat(rawRx);
+          const txVal = parseFloat(rawTx);
+          let voltVal = parseFloat(rawVolt);
+          if (voltVal > 100) voltVal = (voltVal / 1000).toFixed(2);
+          const tempVal = parseFloat(rawTemp);
+
+          const snMatch = optRes.match(/VendorSN\s*=\s*"([^"]+)"/) || optRes.match(/stOpticInfo\([^)]*?"([^"]*?)",\s*"[0-9]{6}"/);
+          const vendorSn = snMatch ? unescapeHex(snMatch[1]).trim() : '-';
+
+          return cleanup({
+            brand: 'Huawei',
+            model: 'HG8245H',
+            serial: vendorSn !== '-' ? vendorSn : '-',
+            rx_power: !isNaN(rxVal) ? `${rxVal.toFixed(2)} dBm` : '-',
+            rx_val: !isNaN(rxVal) ? rxVal : null,
+            tx_power: !isNaN(txVal) ? `${txVal.toFixed(2)} dBm` : '-',
+            temperature: !isNaN(tempVal) ? `${tempVal.toFixed(1)} °C` : '-',
+            voltage: voltVal ? `${voltVal} V` : '-',
+            status: 'OK',
+            link_state: 'WORKING',
+            auth: 'Huawei Web (telecomadmin / admintelecom)'
+          });
+        }
+
+        cleanup(null);
+      } catch (_) {
+        cleanup(null);
       }
-    });
+    };
+
+    if (useTls) {
+      transport = tls.connect({
+        socket: rawSock,
+        rejectUnauthorized: false,
+        secureOptions: crypto.constants.SSL_OP_LEGACY_SERVER_CONNECT
+      }, onConnected);
+    } else {
+      transport = rawSock;
+      onConnected();
+    }
+
+    transport.on('error', () => cleanup(null));
+    transport.on('timeout', () => cleanup(null));
   });
 }
 
+async function queryHuaweiWeb(ip, routerHost = null) {
+  const httpsRes = await queryHuaweiWebPort(ip, 443, true, routerHost);
+  if (httpsRes && httpsRes.rx_power && httpsRes.rx_power !== '-') return httpsRes;
+  const httpRes = await queryHuaweiWebPort(ip, 80, false, routerHost);
+  if (httpRes && httpRes.rx_power && httpRes.rx_power !== '-') return httpRes;
+  return null;
+}
+
 async function queryHuawei(ip, routerHost = null) {
-  // 1. Coba Huawei Web HTTPS terlebih dahulu
+  // 1. Coba Huawei Web HTTPS/HTTP terlebih dahulu
   const webRes = await queryHuaweiWeb(ip, routerHost);
   if (webRes && webRes.rx_power && webRes.rx_power !== '-') return webRes;
 
-  // 2. Fallback ke Telnet
+  // 2. Fallback ke Telnet (dengan hard timeout agar tidak pernah hang)
   try {
     const socket = await connectSocket(ip, 23, routerHost, 1500);
     return new Promise((resolve) => {
       let stage = 0;
       let output = '';
+      let isDone = false;
+      const done = (val) => {
+        if (!isDone) {
+          isDone = true;
+          clearTimeout(telnetTimer);
+          try { socket.destroy(); } catch (_) { }
+          resolve(val);
+        }
+      };
+      const telnetTimer = setTimeout(() => done(null), 3500);
 
       socket.on('data', (d) => {
         const s = d.toString('latin1');
@@ -2084,10 +2103,10 @@ async function queryHuawei(ip, routerHost = null) {
         }
       });
 
-      socket.on('timeout', () => { socket.destroy(); resolve(null); });
-      socket.on('error', () => resolve(null));
+      socket.on('timeout', () => done(null));
+      socket.on('error', () => done(null));
       socket.on('close', () => {
-        if (!output.toLowerCase().includes('rx power') && !output.toLowerCase().includes('optical')) return resolve(null);
+        if (!output.toLowerCase().includes('rx power') && !output.toLowerCase().includes('optical')) return done(null);
         const rxMatch = output.match(/rx power\s*[:=]\s*(-?[\d.]+)/i) || output.match(/Rx optical power\s*[:=]\s*(-?[\d.]+)/i);
         const txMatch = output.match(/tx power\s*[:=]\s*(-?[\d.]+)/i) || output.match(/Tx optical power\s*[:=]\s*(-?[\d.]+)/i);
         const tempMatch = output.match(/temperature\s*[:=]\s*([\d.]+)/i);
@@ -2098,13 +2117,13 @@ async function queryHuawei(ip, routerHost = null) {
         const finalHwSn = hwSnMatch ? hwSnMatch[1].toUpperCase() : '-';
         const finalHwModel = hwModelMatch ? hwModelMatch[1] : 'HG8245H';
 
-        resolve({
+        done({
           brand: 'Huawei',
           model: finalHwModel,
           serial: finalHwSn,
-          rx_power: rxMatch ? `${rxMatch[1]} dBm` : '-',
+          rx_power: rxMatch ? `${parseFloat(rxMatch[1]).toFixed(2)} dBm` : '-',
           rx_val: rxMatch ? parseFloat(rxMatch[1]) : null,
-          tx_power: txMatch ? `${txMatch[1]} dBm` : '-',
+          tx_power: txMatch ? `${parseFloat(txMatch[1]).toFixed(2)} dBm` : '-',
           temperature: tempMatch ? `${tempMatch[1]} °C` : '-',
           voltage: voltMatch ? `${voltMatch[1]} V` : '-',
           status: 'OK',
@@ -2651,7 +2670,7 @@ async function inspectModem(ip, userIdentifier = '', mac = '', routerHost = null
         tx_power: '-',
         temperature: '-',
         voltage: '-',
-        status: 'Port Web WAN Tertutup (Aman)',
+        status: 'Belum Terbaca (Coba Cek Ulang)',
         link_state: 'ONLINE_ACTIVE',
         auth: 'Aktif di MikroTik'
       };
@@ -4707,7 +4726,10 @@ async function runLiveOpticalSweep() {
         try {
           // Hapus cache lama agar sweep selalu probe langsung ke modem fisik
           opticalCache.delete(`${t.ip}::${t.user}`);
-          const res = await checkModemOptical(t.ip, t.mac, t.user, t.routerHost);
+          const res = await Promise.race([
+            checkModemOptical(t.ip, t.mac, t.user, t.routerHost),
+            new Promise(r => setTimeout(() => r(null), 15000))
+          ]);
           if (res && !res.is_history && res.rx_power && res.rx_power !== '-' && res.status === 'OK') {
             updatedCount++;
           }
