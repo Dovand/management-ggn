@@ -1474,17 +1474,17 @@
               }
 
               const cust = S.data.pelanggans.find(p => {
-                const sameCoord = coord && Math.hypot(p.lat - coord.lat, p.lng - coord.lng) < 0.0002;
-                const spId = (sp.id_pelanggan || sp.id || '').trim();
-                const sameId = spId && p.id && p.id.trim().toLowerCase() === spId.toLowerCase();
+                const sameCoord = coord && Math.hypot(p.lat - coord.lat, p.lng - coord.lng) < 0.00015;
+                const spId = String(sp.id_pelanggan || '').trim();
+                const sameId = spId && spId !== '-' && p.id && String(p.id).trim().toLowerCase() === spId.toLowerCase();
                 return sameCoord || sameId;
               });
 
               if (cust) {
-                if (sp.id_pelanggan && sp.id_pelanggan !== '-' && (!cust.id || cust.id === '-' || cust.id.startsWith('plg_'))) {
-                  cust.id = sp.id_pelanggan.trim();
+                if (sp.id_pelanggan && sp.id_pelanggan !== '-' && (!cust.id || cust.id === '-' || String(cust.id).startsWith('plg_'))) {
+                  cust.id = String(sp.id_pelanggan).trim();
                 }
-                if (cleanSpName && (!cust.nama || cust.nama.length < cleanSpName.length)) {
+                if (cleanSpName && !cust.nama) {
                   cust.nama = cleanSpName;
                 }
                 if (sp.odp && sp.odp !== '-') cust.odp = sp.odp;
@@ -5001,30 +5001,34 @@
     const cleanTarget = targetStr.replace(/[^a-z0-9]/gi, '').toLowerCase();
 
     if (type === 'pelanggan') {
-      item = S.data.pelanggans.find(p => {
-        if (!p) return false;
-        if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
-        if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
-        const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
-        return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
-      });
-
-      // Fallback mutlak via koordinat jika nama atau ID memiliki karakter khusus/berubah
-      if (!item && lat != null && lng != null) {
+      // PRIORITAS 1: Cocokkan persis berdasarkan koordinat (lat, lng) pin yang diklik agar tidak salah sasaran ke nama kembar!
+      if (lat != null && lng != null) {
         const nLat = parseFloat(lat);
         const nLng = parseFloat(lng);
         if (!isNaN(nLat) && !isNaN(nLng)) {
           let minD = Infinity;
           let best = null;
           S.data.pelanggans.forEach(p => {
+            if (!p) return;
             const d = Math.hypot(p.lat - nLat, p.lng - nLng);
-            if (d < 0.001 && d < minD) {
+            if (d < 0.0002 && d < minD) {
               minD = d;
               best = p;
             }
           });
           if (best) item = best;
         }
+      }
+
+      // Fallback via ID / Nama hanya jika koordinat tidak tersedia
+      if (!item) {
+        item = S.data.pelanggans.find(p => {
+          if (!p) return false;
+          if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
+          if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
+          const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
+          return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
+        });
       }
     } else if (type === 'odp') {
       item = S.data.odps.find(o => o.name === targetStr || o.id === targetStr || (o.name && decodeHtmlEntities(o.name) === targetStr));
@@ -5220,29 +5224,36 @@
     const targetStr = decodeHtmlEntities(String(identifier || '')).trim();
     const cleanTarget = targetStr.replace(/[^a-z0-9]/gi, '').toLowerCase();
 
-    let target = S.data.pelanggans.find(p => {
-      if (!p) return false;
-      if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
-      if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
-      const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
-      return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
-    });
+    let target = null;
 
-    if (!target && lat != null && lng != null) {
+    // PRIORITAS 1: Cocokkan persis berdasarkan koordinat (lat, lng) pin yang benar-benar diklik!
+    if (lat != null && lng != null) {
       const nLat = parseFloat(lat);
       const nLng = parseFloat(lng);
       if (!isNaN(nLat) && !isNaN(nLng)) {
         let minD = Infinity;
         let best = null;
         S.data.pelanggans.forEach(p => {
+          if (!p) return;
           const d = Math.hypot(p.lat - nLat, p.lng - nLng);
-          if (d < 0.001 && d < minD) {
+          if (d < 0.0002 && d < minD) {
             minD = d;
             best = p;
           }
         });
         if (best) target = best;
       }
+    }
+
+    // Fallback via ID / Nama hanya jika koordinat tidak tersedia
+    if (!target) {
+      target = S.data.pelanggans.find(p => {
+        if (!p) return false;
+        if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
+        if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
+        const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
+        return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
+      });
     }
 
     const dispName = target ? (target.nama || target.id) : identifier;
@@ -5260,9 +5271,25 @@
         } else {
           S.data.pelanggans = S.data.pelanggans.filter(p => p.id !== identifier && p.nama !== identifier);
         }
+        // Tutup modal detail, bersihkan penanda target & popup seketika agar pin langsung hilang dari layar!
+        S.selectedTargetCoord = null;
+        S.lastTargetCust = null;
+        window.gisCloseCustomerDetailModal();
+        if (S.layers.searchPin) S.layers.searchPin.clearLayers();
+        if (S.map) S.map.closePopup();
+
         saveLocalData();
         populateDesaFilter();
         renderAllLayers();
+
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `🗑️ ${dispName} dihapus dari peta`,
+          showConfirmButton: false,
+          timer: 1800
+        });
       }
     });
   };
