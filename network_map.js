@@ -41,10 +41,12 @@
       searchPin: null,
       lainnya: null,
       kmlPreview: null,
-      coordProbe: null
+      coordProbe: null,
+      cableHighlight: null
     },
     pelangganMarkerMap: new Map(),
     pendingKmlPreview: null,
+    activeKmlViewId: null,
     baseLayers: {},
     activeBaseLayer: 'hybrid',
     data: {
@@ -103,26 +105,26 @@
     const z = typeof zoom === 'number' ? zoom : (S.map ? S.map.getZoom() : 16);
 
     if (z <= 12) {
-      if (type === 'feeder') return 8.5 * m;
-      if (type === 'distribusi') return 7.0 * m;
-      return 5.5 * m; // dropcore
+      if (type === 'feeder') return 11.5 * m;
+      if (type === 'distribusi') return 9.5 * m;
+      return 6.0 * m; // dropcore
     } else if (z <= 14) {
-      if (type === 'feeder') return 7.0 * m;
-      if (type === 'distribusi') return 5.8 * m;
-      return 4.4 * m;
+      if (type === 'feeder') return 9.5 * m;
+      if (type === 'distribusi') return 7.8 * m;
+      return 4.8 * m;
     } else if (z <= 16) {
-      if (type === 'feeder') return 4.8 * m;
-      if (type === 'distribusi') return 3.8 * m;
-      return 2.8 * m;
+      if (type === 'feeder') return 6.5 * m;
+      if (type === 'distribusi') return 5.2 * m;
+      return 3.4 * m;
     } else if (z <= 17) {
-      if (type === 'feeder') return 3.4 * m;
-      if (type === 'distribusi') return 2.6 * m;
-      return 1.8 * m;
+      if (type === 'feeder') return 5.0 * m;
+      if (type === 'distribusi') return 4.2 * m;
+      return 2.6 * m;
     } else {
-      // Zoom in sangat dekat (>= 18): kabel ramping dan rapi
-      if (type === 'feeder') return 2.6 * m;
-      if (type === 'distribusi') return 2.0 * m;
-      return 1.4 * m;
+      // Zoom in dekat (>= 18): sedikit diperbesar agar mudah diklik
+      if (type === 'feeder') return 4.2 * m;
+      if (type === 'distribusi') return 3.5 * m;
+      return 2.2 * m;
     }
   }
 
@@ -1231,6 +1233,7 @@
     S.layers.cutPoints = L.layerGroup().addTo(S.map);
     S.layers.kmlPreview = L.layerGroup().addTo(S.map);
     S.layers.coordProbe = L.layerGroup().addTo(S.map);
+    S.layers.cableHighlight = L.layerGroup().addTo(S.map);
     S.layers.lainnya = L.layerGroup(); // Hidden by default
 
     // Jika dibuka langsung via Bot Telegram dengan parameter lat & lng, tampilkan beacon dan buka modal seketika!
@@ -2164,7 +2167,7 @@
     populateDesaFilter();
 
     Object.entries(S.layers).forEach(([k, layer]) => {
-      if (k === 'kmlPreview' || k === 'coordProbe') return;
+      if (k === 'kmlPreview' || k === 'coordProbe' || k === 'cableHighlight') return;
       if (layer && typeof layer.clearLayers === 'function') layer.clearLayers();
     });
     if (S.pelangganMarkerMap) S.pelangganMarkerMap.clear();
@@ -2188,6 +2191,69 @@
 
     const currentMapZoom = S.map ? S.map.getZoom() : 16;
 
+    // Helper menyalakan jalur kabel yang diklik agar terlihat sangat terang & jelas
+    window.gisClearCableHighlight = function (forceAll = false) {
+      if (!forceAll && S.activeKmlViewId) return;
+      if (S.layers.cableHighlight) S.layers.cableHighlight.clearLayers();
+    };
+
+    window.gisHighlightCable = function (line, type) {
+      if (!S.map || !S.layers.cableHighlight || !line || !Array.isArray(line.coords) || line.coords.length < 2) return;
+      if (S.activeKmlViewId) {
+        S.activeKmlViewId = null;
+        const oldBar = document.getElementById('gisKmlViewBar');
+        if (oldBar) oldBar.remove();
+      }
+      S.layers.cableHighlight.clearLayers();
+
+      const palette = {
+        feeder: { glow: '#38bdf8', core: '#00e5ff' },
+        distribusi: { glow: '#fb7185', core: '#ff1744' },
+        dropcore: { glow: '#fde047', core: '#ffea00' }
+      };
+      const pal = palette[type] || { glow: '#38bdf8', core: '#00e5ff' };
+
+      // 1. Lapisan cahaya luar (Neon Glow)
+      L.polyline(line.coords, {
+        color: pal.glow,
+        weight: 18,
+        opacity: 0.42,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      }).addTo(S.layers.cableHighlight);
+
+      // 2. Lapisan halo putih terang agar kontras di peta satelit & jalan
+      L.polyline(line.coords, {
+        color: '#ffffff',
+        weight: 9.5,
+        opacity: 0.95,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      }).addTo(S.layers.cableHighlight);
+
+      // 3. Inti jalur kabel menyala terang
+      L.polyline(line.coords, {
+        color: pal.core,
+        weight: 5,
+        opacity: 1,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      }).addTo(S.layers.cableHighlight);
+
+      // 4. Penanda ujung awal (hijau) & ujung akhir (oranye) agar arah jalur jelas
+      const startPt = line.coords[0];
+      const endPt = line.coords[line.coords.length - 1];
+      L.circleMarker(startPt, {
+        radius: 6.5, color: '#ffffff', fillColor: '#10b981', fillOpacity: 1, weight: 2.5, interactive: false
+      }).addTo(S.layers.cableHighlight);
+      L.circleMarker(endPt, {
+        radius: 6.5, color: '#ffffff', fillColor: '#f97316', fillOpacity: 1, weight: 2.5, interactive: false
+      }).addTo(S.layers.cableHighlight);
+    };
+
     // 1. RENDER JALUR FEEDER: WARNA BIRU (#2563eb)
     S.data.feederLines.forEach(l => {
       if (!l.coords || l.coords.length < 2) return;
@@ -2199,14 +2265,17 @@
         lineJoin: 'round'
       }).addTo(S.layers.feeder);
 
-      poly.bindTooltip(`🔵 Feeder: ${escapeHtml(l.name)}`, { sticky: false });
+      poly.bindTooltip(`🔵 Feeder: ${escapeHtml(l.name)}${l.sourceFileName ? ' · 📄 ' + escapeHtml(l.sourceFileName) : ''}`, { sticky: false });
       poly.bindPopup(() => buildCablePopupHtml(l, 'feeder', '#2563eb'), GIS_POPUP_OPTIONS);
       poly.on('click', function (e) {
         if (S.activeTool === 'cut-cable') {
           if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
           window.gisExecuteCutCable(l, 'feeder', e.latlng);
+          return;
         }
+        window.gisHighlightCable(l, 'feeder');
       });
+      poly.on('popupclose', () => window.gisClearCableHighlight(false));
     });
 
     // 2. RENDER JALUR DISTRIBUSI: WARNA MERAH (#dc2626)
@@ -2220,14 +2289,17 @@
         lineJoin: 'round'
       }).addTo(S.layers.distribusi);
 
-      poly.bindTooltip(`🔴 Distribusi: ${escapeHtml(l.name)}`, { sticky: false });
+      poly.bindTooltip(`🔴 Distribusi: ${escapeHtml(l.name)}${l.sourceFileName ? ' · 📄 ' + escapeHtml(l.sourceFileName) : ''}`, { sticky: false });
       poly.bindPopup(() => buildCablePopupHtml(l, 'distribusi', '#dc2626'), GIS_POPUP_OPTIONS);
       poly.on('click', function (e) {
         if (S.activeTool === 'cut-cable') {
           if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
           window.gisExecuteCutCable(l, 'distribusi', e.latlng);
+          return;
         }
+        window.gisHighlightCable(l, 'distribusi');
       });
+      poly.on('popupclose', () => window.gisClearCableHighlight(false));
     });
 
     // 3. RENDER JALUR DROP CORE: KUNING TERANG (#eab308) - SUPER RINGAN CANVAS
@@ -2246,8 +2318,11 @@
         if (S.activeTool === 'cut-cable') {
           if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
           window.gisExecuteCutCable(l, 'dropcore', e.latlng);
+          return;
         }
+        window.gisHighlightCable(l, 'dropcore');
       });
+      poly.on('popupclose', () => window.gisClearCableHighlight(false));
     });
 
     // 4. RENDER ODC: Segitiga Kuning (▲)
@@ -2656,6 +2731,11 @@
     }
 
     const typeNames = { feeder: 'Jalur Feeder (Biru)', distribusi: 'Jalur Distribusi (Merah)', dropcore: 'Jalur Drop Core (Kuning)' };
+    const matchedUpload = !line.sourceFileName && line.sourceFileId
+      ? (S.data.uploadedFiles || []).find(f => f.id === line.sourceFileId)
+      : null;
+    const sourceFileLabel = line.sourceFileName || (matchedUpload && matchedUpload.name) || '';
+    const safeFileQuery = sourceFileLabel.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
     return `
       <div style="font-family:'Segoe UI',Inter,sans-serif; width:100%; max-width:275px; background:#ffffff; color:#1e293b; box-sizing:border-box;">
@@ -2681,9 +2761,24 @@
               <span style="color:#64748b; font-weight:600;"><i class="fas fa-ruler-horizontal"></i> Panjang Kabel:</span>
               <b style="color:#0f172a; font-size:12px;">${Math.round(totalLenM)} meter</b>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:11px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
               <span style="color:#64748b; font-weight:600;"><i class="fas fa-code-branch"></i> Jumlah Titik:</span>
               <b style="color:#0f172a; font-size:12px;">${line.coords.length} titik</b>
+            </div>
+            <div style="border-top:1px dashed #cbd5e1; margin-top:6px; padding-top:6px; font-size:11px;">
+              <div style="color:#64748b; font-weight:600; margin-bottom:2px;"><i class="fas fa-file-code"></i> File KML / KMZ:</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <b style="color:${sourceFileLabel ? '#0369a1' : '#64748b'}; font-size:11.5px; word-break:break-word;">
+                  ${sourceFileLabel ? '📄 ' + escapeHtml(sourceFileLabel) : 'Data Peta Utama / Manual'}
+                </b>
+                ${sourceFileLabel ? `
+                  <button type="button" onclick="window.gisOpenKmlManagerModal('${safeFileQuery}')"
+                    style="flex-shrink:0; background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:6px; padding:3px 7px; font-size:10px; font-weight:800; cursor:pointer;"
+                    title="Cari file ini di daftar File KML/KMZ">
+                    🔍 Cari
+                  </button>
+                ` : ''}
+              </div>
             </div>
           </div>
 
@@ -4337,6 +4432,9 @@
 
     // Hilangkan modal dan penanda pin target saat klik sembarang tempat kosong di peta
     window.gisCloseCustomerDetailModal();
+    if (typeof window.gisClearCableHighlight === 'function') {
+      window.gisClearCableHighlight(false);
+    }
     if (S.layers.searchPin && S.layers.searchPin.getLayers().length > 0) {
       window.gisClearSearchPin();
     }
@@ -6412,50 +6510,190 @@
     container.appendChild(bar);
   }
 
-  window.gisOpenKmlManagerModal = function () {
+  window.gisClearKmlView = function () {
+    S.activeKmlViewId = null;
+    if (S.layers.cableHighlight) S.layers.cableHighlight.clearLayers();
+    const bar = document.getElementById('gisKmlViewBar');
+    if (bar) bar.remove();
+  };
+
+  window.gisViewUploadedKml = function (fileId) {
+    if (!S.map || !S.layers.cableHighlight) return;
+    Swal.close();
+
+    const fileRec = (S.data.uploadedFiles || []).find(f => f.id === fileId);
+    const fileName = fileRec ? fileRec.name : fileId;
+
+    const matchItem = (it) => it && (it.sourceFileId === fileId || (fileRec && it.sourceFileName === fileRec.name));
+    const feeders = (S.data.feederLines || []).filter(matchItem);
+    const dists = (S.data.distLines || []).filter(matchItem);
+    const drops = (S.data.dropLines || []).filter(matchItem);
+    const odcs = (S.data.odcs || []).filter(matchItem);
+    const odps = (S.data.odps || []).filter(matchItem);
+    const pels = (S.data.pelanggans || []).filter(matchItem);
+
+    const totalCables = feeders.length + dists.length + drops.length;
+    const totalPoints = odcs.length + odps.length + pels.length;
+
+    if (totalCables === 0 && totalPoints === 0) {
+      Swal.fire('Data Tidak Ditemukan', `Tidak ada jalur kabel atau titik dari file "${fileName}" di peta.`, 'info');
+      return;
+    }
+
+    S.activeKmlViewId = fileId;
+    S.layers.cableHighlight.clearLayers();
+    const oldBar = document.getElementById('gisKmlViewBar');
+    if (oldBar) oldBar.remove();
+
+    const allLatLngs = [];
+
+    const drawGlowLine = (lines, glowColor, coreColor, labelPrefix) => {
+      lines.forEach(l => {
+        if (!Array.isArray(l.coords) || l.coords.length < 2) return;
+        l.coords.forEach(pt => allLatLngs.push(pt));
+        L.polyline(l.coords, { color: glowColor, weight: 16, opacity: 0.42, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(S.layers.cableHighlight);
+        L.polyline(l.coords, { color: '#ffffff', weight: 9, opacity: 0.92, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(S.layers.cableHighlight);
+        L.polyline(l.coords, { color: coreColor, weight: 4.8, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false })
+          .bindTooltip(`👁️ ${labelPrefix}: ${escapeHtml(l.name || '-')}`, { sticky: true })
+          .addTo(S.layers.cableHighlight);
+      });
+    };
+
+    drawGlowLine(feeders, '#38bdf8', '#00e5ff', 'Feeder');
+    drawGlowLine(dists, '#fb7185', '#ff1744', 'Distribusi');
+    drawGlowLine(drops, '#fde047', '#ffea00', 'Drop Core');
+
+    const drawGlowPoint = (items, fillColor, radius) => {
+      items.forEach(it => {
+        if (isNaN(it.lat) || isNaN(it.lng)) return;
+        allLatLngs.push([it.lat, it.lng]);
+        L.circleMarker([it.lat, it.lng], {
+          radius,
+          color: '#ffffff',
+          fillColor,
+          fillOpacity: 0.95,
+          weight: 2.5,
+          interactive: false
+        }).addTo(S.layers.cableHighlight);
+      });
+    };
+    drawGlowPoint(odcs, '#0284c7', 8);
+    drawGlowPoint(odps, '#ea580c', 7);
+    drawGlowPoint(pels, '#a855f7', 5);
+
+    if (allLatLngs.length > 0) {
+      try {
+        S.map.fitBounds(L.latLngBounds(allLatLngs), { padding: [55, 55], maxZoom: 17 });
+      } catch (_) {}
+    }
+
+    const container = document.getElementById('gisMapContainer') || document.body;
+    const bar = document.createElement('div');
+    bar.id = 'gisKmlViewBar';
+    bar.style.cssText = 'position:absolute; bottom:18px; left:50%; transform:translateX(-50%); z-index:1200; background:rgba(15,23,42,0.96); color:#f8fafc; border:2px solid #38bdf8; border-radius:14px; padding:11px 16px; box-shadow:0 12px 30px rgba(0,0,0,0.42); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; max-width:94%; min-width:290px; font-family:Inter,Segoe UI,sans-serif;';
+    bar.innerHTML = `
+      <div>
+        <div style="font-size:12px; font-weight:800; color:#38bdf8;">
+          👁️ SOROTAN FILE KML/KMZ: <span style="color:#ffffff;">${escapeHtml(fileName)}</span>
+        </div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">
+          Jalur Kabel: <b>${totalCables}</b> (Feeder: ${feeders.length}, Distribusi: ${dists.length}, Drop: ${drops.length}) · Titik: <b>${totalPoints}</b>
+        </div>
+      </div>
+      <button type="button" onclick="window.gisClearKmlView()"
+        style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:11.5px; font-weight:800; cursor:pointer;">
+        ✕ Tutup Sorotan
+      </button>
+    `;
+    container.appendChild(bar);
+  };
+
+  window.gisFilterKmlManagerList = function (query) {
+    const q = String(query || '').trim().toLowerCase();
+    const rows = document.querySelectorAll('#gisKmlManagerList .gis-kml-file-row');
+    let visibleCount = 0;
+    rows.forEach(row => {
+      const nameAttr = (row.getAttribute('data-filename') || '').toLowerCase();
+      const show = !q || nameAttr.includes(q);
+      row.style.display = show ? 'flex' : 'none';
+      if (show) visibleCount++;
+    });
+    const emptyEl = document.getElementById('gisKmlManagerNoMatch');
+    if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+  };
+
+  window.gisOpenKmlManagerModal = function (initialQuery = '') {
     const files = S.data.uploadedFiles || [];
     const admin = isAdmin();
-    let listHtml = '';
+    const safeInitial = escapeHtml(String(initialQuery || ''));
+    let bodyHtml = '';
+
     if (files.length === 0) {
-      listHtml = `
+      bodyHtml = `
         <div style="padding:20px; text-align:center; color:#64748b; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1; font-size:12.5px;">
           Belum ada file KML/KMZ yang diupload.<br>
           Gunakan tombol <b>Import KML/KMZ</b> untuk menambahkan file ke peta.
         </div>
       `;
     } else {
-      listHtml = `<div style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; text-align:left;">` +
-        files.slice().reverse().map(f => {
-          const dt = f.uploadedAt ? new Date(f.uploadedAt).toLocaleString('id-ID') : '-';
-          const c = f.counts || {};
-          const kabelCount = (c.feederLines || 0) + (c.distLines || 0) + (c.dropLines || 0);
-          return `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
-              <div style="min-width:0;">
-                <div style="font-weight:800; font-size:13px; color:#0f172a; word-break:break-word;">📄 ${escapeHtml(f.name || f.id)}</div>
-                <div style="font-size:11px; color:#64748b; margin-top:2px;">Upload: ${escapeHtml(dt)}</div>
-                <div style="font-size:11px; color:#334155; margin-top:3px;">
-                  ODC: <b>${c.odcs || 0}</b> · ODP: <b>${c.odps || 0}</b> · Pelanggan: <b>${c.pelanggans || 0}</b> · Kabel: <b>${kabelCount}</b>
+      bodyHtml = `
+        <div style="margin-bottom:10px; text-align:left;">
+          <input id="gisKmlSearchInput" type="text" value="${safeInitial}"
+            oninput="window.gisFilterKmlManagerList(this.value)"
+            placeholder="🔍 Cari nama file KML / KMZ..."
+            style="width:100%; box-sizing:border-box; padding:9px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:12.5px; outline:none; color:#0f172a; background:#ffffff;">
+        </div>
+        <div id="gisKmlManagerList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; text-align:left;">
+          ${files.slice().reverse().map(f => {
+            const dt = f.uploadedAt ? new Date(f.uploadedAt).toLocaleString('id-ID') : '-';
+            const c = f.counts || {};
+            const kabelCount = (c.feederLines || 0) + (c.distLines || 0) + (c.dropLines || 0);
+            const fname = f.name || f.id;
+            return `
+              <div class="gis-kml-file-row" data-filename="${escapeHtml(fname)}"
+                style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+                <div style="min-width:0;">
+                  <div style="font-weight:800; font-size:13px; color:#0f172a; word-break:break-word;">📄 ${escapeHtml(fname)}</div>
+                  <div style="font-size:11px; color:#64748b; margin-top:2px;">Upload: ${escapeHtml(dt)}</div>
+                  <div style="font-size:11px; color:#334155; margin-top:3px;">
+                    ODC: <b>${c.odcs || 0}</b> · ODP: <b>${c.odps || 0}</b> · Pelanggan: <b>${c.pelanggans || 0}</b> · Kabel: <b>${kabelCount}</b>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                  <button type="button" onclick="window.gisViewUploadedKml('${escapeHtml(f.id)}')"
+                    style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:7px 11px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;"
+                    title="Lihat & sorot jalur kabel file ini di peta">
+                    👁️ View
+                  </button>
+                  ${admin ? `
+                    <button type="button" onclick="window.gisDeleteUploadedKml('${escapeHtml(f.id)}')"
+                      style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:7px 11px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;">
+                      🗑️ Hapus
+                    </button>
+                  ` : ''}
                 </div>
               </div>
-              ${admin ? `
-                <button type="button" onclick="window.gisDeleteUploadedKml('${escapeHtml(f.id)}')"
-                  style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:7px 11px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;">
-                  🗑️ Hapus
-                </button>
-              ` : ''}
-            </div>
-          `;
-        }).join('') + `</div>`;
+            `;
+          }).join('')}
+        </div>
+        <div id="gisKmlManagerNoMatch" style="display:none; padding:16px; text-align:center; color:#64748b; font-size:12px;">
+          Tidak ada file KML/KMZ yang cocok dengan pencarian.
+        </div>
+      `;
     }
 
     Swal.fire({
       title: '📁 Daftar File KML / KMZ Terupload',
-      html: listHtml,
-      width: 560,
+      html: bodyHtml,
+      width: 600,
       showConfirmButton: true,
       confirmButtonText: 'Tutup',
-      confirmButtonColor: '#334155'
+      confirmButtonColor: '#334155',
+      didOpen: () => {
+        if (initialQuery) {
+          window.gisFilterKmlManagerList(initialQuery);
+        }
+      }
     });
   };
 
@@ -6495,6 +6733,7 @@
       S.data.distLines = keepNotFromFile(S.data.distLines);
       S.data.dropLines = keepNotFromFile(S.data.dropLines);
       S.data.uploadedFiles = (S.data.uploadedFiles || []).filter(f => f.id !== fileId);
+      if (S.activeKmlViewId === fileId) window.gisClearKmlView();
 
       const afterCount =
         S.data.odcs.length +
