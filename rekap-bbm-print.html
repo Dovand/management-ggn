@@ -1490,9 +1490,34 @@
       } catch(e) {}
 
       try {
-        const batchId = (activeBatchId && !String(activeBatchId).startsWith('AUTO-'))
-          ? activeBatchId
-          : ('BBM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(Date.now()).slice(-4));
+        let batchId = (activeBatchId && !String(activeBatchId).startsWith('AUTO-')) ? activeBatchId : null;
+
+        // Cegah duplikat berkas di Folder File Arsip untuk periode yang sama:
+        // Jika sudah ada batch dengan periode persis sama di database, perbarui batch tersebut (1 periode = 1 berkas)
+        if (!batchId && window.sb && periodeStr && periodeStr !== '-') {
+          try {
+            const { data: existingBatches } = await window.sb
+              .from('app_settings')
+              .select('setting_key, setting_value')
+              .like('setting_key', 'bbm_batch_%');
+            if (Array.isArray(existingBatches)) {
+              const normPeriode = String(periodeStr).trim().toLowerCase();
+              const found = existingBatches.find(row => {
+                try {
+                  const p = typeof row.setting_value === 'string' ? JSON.parse(row.setting_value) : (row.setting_value || {});
+                  return String(p.periode || '').trim().toLowerCase() === normPeriode;
+                } catch (_) { return false; }
+              });
+              if (found) {
+                batchId = found.setting_key.replace('bbm_batch_', '');
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!batchId) {
+          batchId = 'BBM-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(Date.now()).slice(-4);
+        }
         activeBatchId = batchId;
         const nowIso = new Date().toISOString();
 
@@ -2414,8 +2439,24 @@
           console.warn('Gagal memindai tiket belum tercetak:', autoErr);
         }
 
+        // Deduplikasi agar 1 periode/tanggal cukup tampil 1 berkas saja (prioritas: sudah disimpan & nominal > 0 & terbaru)
         batches.sort((a, b) => new Date(b.paidAt || 0) - new Date(a.paidAt || 0));
-        cachedArchiveBatches = batches;
+        const uniqueByPeriode = new Map();
+        batches.forEach(b => {
+          const pKey = String(b.periode || b.batchId || '').trim().toLowerCase();
+          if (!uniqueByPeriode.has(pKey)) {
+            uniqueByPeriode.set(pKey, b);
+          } else {
+            const cur = uniqueByPeriode.get(pKey);
+            const curScore = (!cur.isAutoFromTickets ? 10 : 0) + (Number(cur.totalNominal) > 0 ? 5 : 0);
+            const newScore = (!b.isAutoFromTickets ? 10 : 0) + (Number(b.totalNominal) > 0 ? 5 : 0);
+            if (newScore > curScore) {
+              uniqueByPeriode.set(pKey, b);
+            }
+          }
+        });
+        cachedArchiveBatches = Array.from(uniqueByPeriode.values())
+          .sort((a, b) => new Date(b.paidAt || 0) - new Date(a.paidAt || 0));
 
         filterArchiveList();
       } catch (err) {
