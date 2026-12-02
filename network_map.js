@@ -1851,14 +1851,22 @@
 
     const clientsByUser = new Map();
     const clientsByName = new Map();
+    const clientsNameCount = new Map();
     const clientsByCommentId = new Map();
+    const clientsByNumPrefix = new Map();
+    const clientsNumPrefixCount = new Map();
+
+    const extractNumPrefix = (idStr) => {
+      const mNum = String(idStr || '').trim().match(/^(\d{2,6})\s*\//);
+      return mNum ? mNum[1] : '';
+    };
 
     clientList.forEach(m => {
       if (!m) return;
 
-      // 1. SUMBER 1: COMMENT PPPOE (Prioritas Utama untuk ID Pelanggan)
-      const commId = m.customer_id || extractIdFromCommentStr(m.raw_comment);
-      if (commId) {
+      // 1. SUMBER 1: COMMENT PPPOE (HANYA ID Pelanggan resmi, JANGAN masukkan bagian nama ke index ID!)
+      const commId = (m.customer_id && m.customer_id !== '-') ? m.customer_id : extractIdFromCommentStr(m.raw_comment);
+      if (commId && commId !== '-') {
         m.customer_id = commId;
         const rawC = commId.toLowerCase().trim();
         const cleanC = rawC.replace(/[^a-z0-9]/g, '');
@@ -1866,19 +1874,12 @@
         if (cleanC) clientsByCommentId.set(cleanC, m);
         const baseC = cleanC.replace(/0+$/, '');
         if (baseC.length >= 4) clientsByCommentId.set(baseC, m);
-      }
 
-      if (m.raw_comment && m.raw_comment !== '-') {
-        const parts = String(m.raw_comment).split(/[\x7c,]/);
-        parts.forEach(p => {
-          const s = p.trim().toLowerCase();
-          const cl = s.replace(/[^a-z0-9]/g, '');
-          if (cl.length >= 4) {
-            clientsByCommentId.set(cl, m);
-            const b = cl.replace(/0+$/, '');
-            if (b.length >= 4) clientsByCommentId.set(b, m);
-          }
-        });
+        const numP = extractNumPrefix(commId);
+        if (numP) {
+          clientsNumPrefixCount.set(numP, (clientsNumPrefixCount.get(numP) || 0) + 1);
+          if (!clientsByNumPrefix.has(numP)) clientsByNumPrefix.set(numP, m);
+        }
       }
 
       // 2. SUMBER 2: NAME / USER PPPOE
@@ -1889,13 +1890,20 @@
         if (cleanU) clientsByUser.set(cleanU, m);
         const baseU = cleanU.replace(/0+$/, '');
         if (baseU.length >= 4) clientsByUser.set(baseU, m);
+
+        const numU = extractNumPrefix(m.pppoe_user);
+        if (numU && !clientsByNumPrefix.has(numU)) {
+          clientsNumPrefixCount.set(numU, (clientsNumPrefixCount.get(numU) || 0) + 1);
+          clientsByNumPrefix.set(numU, m);
+        }
       }
 
-      // 3. Nama Pelanggan
+      // 3. Nama Pelanggan (hitung duplikat — HANYA nama unik yang boleh dicocokkan jika pin benar-benar tanpa ID)
       if (m.customer_name && m.customer_name !== '-') {
         const c = m.customer_name.trim().toLowerCase();
         const cleanC = c.replace(/[^a-z0-9]/g, '');
-        if (cleanC && cleanC.length >= 4 && cleanC !== 'pelanggan' && cleanC !== 'unknown') {
+        if (cleanC && cleanC.length >= 6 && cleanC !== 'pelanggan' && cleanC !== 'unknown') {
+          clientsNameCount.set(cleanC, (clientsNameCount.get(cleanC) || 0) + 1);
           if (!clientsByName.has(cleanC)) clientsByName.set(cleanC, m);
         }
       }
@@ -1914,55 +1922,58 @@
       const kName = (c.nama || '').replace(/&[a-z0-9#]+;/gi, "'").trim().toLowerCase();
       const cleanId = kId.replace(/[^a-z0-9]/g, '');
       const cleanName = kName.replace(/[^a-z0-9]/g, '');
+      const hasFormalId = !!(cleanId && cleanId.length >= 3 && !cleanId.startsWith('plg'));
 
       let m = null;
 
-      // Prioritas 1: Exact ID Pelanggan dari 2 SUMBER (COMMENT PPPOE & USER PPPOE)
-      if (cleanId && cleanId.length >= 3 && !cleanId.startsWith('plg')) {
-        const cand = clientsByCommentId.get(cleanId) ||
-                     clientsByCommentId.get(kId) ||
-                     clientsByUser.get(cleanId) ||
-                     clientsByUser.get(kId);
-        if (cand && !claimedClients.has(cand.pppoe_user)) {
-          m = cand;
+      if (hasFormalId) {
+        // PIN SUDAH PUNYA ID RESMI: WAJIB COCOKKAN HANYA BERDASARKAN ID (TIDAK BOLEH NYASAR KE NAMA ORANG LAIN!)
+        const candExact = clientsByCommentId.get(cleanId) ||
+                          clientsByCommentId.get(kId) ||
+                          clientsByUser.get(cleanId) ||
+                          clientsByUser.get(kId);
+        if (candExact && !claimedClients.has(candExact.pppoe_user)) {
+          m = candExact;
         }
-      }
 
-      // Prioritas 1B: ID Pelanggan dengan suffix /000, /001, /0 dsb di kedua sumber (COMMENT & USER)
-      if (!m && cleanId && cleanId.length >= 4 && !cleanId.startsWith('plg')) {
-        const baseId = cleanId.replace(/0+$/, '');
-        if (baseId && baseId.length >= 4) {
-          const cand = clientsByCommentId.get(baseId) ||
-                       clientsByUser.get(baseId);
+        // Prioritas 1B: ID sama tetapi beda angka 0 di belakang (/000, /001, /0)
+        if (!m && cleanId.length >= 4) {
+          const baseId = cleanId.replace(/0+$/, '');
+          if (baseId && baseId.length >= 4) {
+            const candBase = clientsByCommentId.get(baseId) || clientsByUser.get(baseId);
+            if (candBase && !claimedClients.has(candBase.pppoe_user)) {
+              m = candBase;
+            }
+          }
+        }
+
+        // Prioritas 1C: Nomor ID unik di depan garis miring sama (misal 1315/RTL/SKD-001/001 vs 1315/RTL/SKD-001/002)
+        if (!m) {
+          const numP = extractNumPrefix(c.id);
+          if (numP && clientsNumPrefixCount.get(numP) === 1) {
+            const candNum = clientsByNumPrefix.get(numP);
+            if (candNum && !claimedClients.has(candNum.pppoe_user)) {
+              m = candNum;
+            }
+          }
+        }
+      } else if (cleanName && cleanName.length >= 6 && cleanName !== 'pelanggan' && cleanName !== 'unknown') {
+        // PIN BELUM PUNYA ID RESMI: HANYA cocokkan nama lengkap PERSIS SAMA yang 100% UNIK (bukan nama pasaran / prefix!)
+        if (clientsNameCount.get(cleanName) === 1) {
+          const cand = clientsByName.get(cleanName);
           if (cand && !claimedClients.has(cand.pppoe_user)) {
             m = cand;
           }
         }
       }
 
-      // Prioritas 2: Full Name atau Name Prefix Matching
-      if (!m && cleanName && cleanName.length >= 4 && cleanName !== 'pelanggan' && cleanName !== 'unknown') {
-        let cand = clientsByName.get(cleanName) || clientsByUser.get(cleanName);
-        if (!cand) {
-          for (const [k, cl] of clientsByName) {
-            if (k.startsWith(cleanName) || cleanName.startsWith(k)) {
-              cand = cl;
-              break;
-            }
-          }
-        }
-        if (cand && !claimedClients.has(cand.pppoe_user)) {
-          m = cand;
-        }
-      }
-
       if (m) {
         claimedClients.add(m.pppoe_user);
 
-        // Update ID pelanggan di pin jika sebelumnya masih plg_... atau kosong
-        const officialId = m.customer_id || extractIdFromCommentStr(m.raw_comment);
-        if (officialId && (!c.id || c.id.startsWith('plg_') || c.id === '-')) {
-          c.id = officialId;
+        // JANGAN pernah menimpa c.id pin dari hasil pencocokan nama agar ID pin tidak nyasar!
+        // Hanya isi c.id jika pin memang cocok lewat ID resmi.
+        if (hasFormalId) {
+          // Pertahankan ID resmi dari pin/file master apa adanya
         }
 
         // Cek serial number: Cegah 2 pelanggan berbeda menampilkan serial yang sama
@@ -6832,12 +6843,34 @@
               } else if (folderName.includes('odp') || style.includes('odp') || u.includes('ODP') || /^[A-Z]{2,4}[-/_][0-9]+/i.test(u)) {
                 parsed.odps.push({ id: 'odp_' + Date.now() + '_' + i, name, lat, lng, kec: detectedDesa, desa: detectedDesa, sourceFileId: fileId, sourceFileName: file.name });
               } else {
+                // Ekstrak ID Pelanggan resmi dari <description> atau <name> file KML/KMZ agar tidak hilang saat import!
+                const descEl = pm.getElementsByTagName('description')[0];
+                const rawDesc = descEl ? descEl.textContent : '';
+                const plainDesc = rawDesc.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                let extractedId = '';
+                const idPatterns = [
+                  /ID\s*Pelanggan\s*[:\-]?\s*([0-9a-zA-Z\-_]+\/[0-9a-zA-Z\-_\/]+)/i,
+                  /\bID\s*[:\-]\s*([0-9a-zA-Z\-_]+\/[0-9a-zA-Z\-_\/]+)/i,
+                  /\b([0-9]{1,6}\/RTL\/[0-9a-zA-Z\-_\/]+)\b/i,
+                  /\b([0-9]{1,6}\/[A-Z]{2,6}[-_][0-9a-zA-Z\-_\/]+)\b/i,
+                  /\b(cl\d{3,6})\b/i
+                ];
+                for (const rx of idPatterns) {
+                  const m1 = plainDesc.match(rx) || name.match(rx);
+                  if (m1 && m1[1] && !/^plg_/i.test(m1[1])) {
+                    extractedId = m1[1].trim();
+                    break;
+                  }
+                }
+                const odpMatch = plainDesc.match(/ODP\s*(?:TERHUBUNG)?\s*[:\-]?\s*([A-Z0-9\-\/_]+)/i);
+                const extractedOdp = (odpMatch && odpMatch[1] && odpMatch[1] !== '-') ? odpMatch[1].trim() : '-';
+
                 parsed.pelanggans.push({
-                  id: 'plg_' + Date.now() + '_' + i,
+                  id: extractedId || ('plg_' + Date.now() + '_' + i),
                   nama: name || ('Pelanggan ' + (i + 1)),
                   lat,
                   lng,
-                  odp: '-',
+                  odp: extractedOdp,
                   kec: detectedDesa,
                   desa: detectedDesa,
                   alamat: '-',
