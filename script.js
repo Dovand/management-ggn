@@ -3348,9 +3348,9 @@ async function renderPsb() {
             <td>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
                     ${techDisplay}
-                    ${!isClosed ? `
-                        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" style="padding:2px 6px;font-size:12px;"><i class="fas fa-exchange-alt" style="color:#2563eb;"></i></button>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); addTicketTech('${t.id}'); return false;" style="padding:2px 6px;font-size:12px;"><i class="fas fa-plus-circle" style="color:#16a34a;"></i></button>
+                    ${(!isClosed || (currentUser && (currentUser.role === 'admin' || currentUser.username === 'admin'))) ? `
+                        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" title="Ganti / Tambah Teknisi" style="padding:2px 6px;font-size:12px;"><i class="fas fa-exchange-alt" style="color:#2563eb;"></i></button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); addTicketTech('${t.id}'); return false;" title="Tambah Teknisi" style="padding:2px 6px;font-size:12px;"><i class="fas fa-plus-circle" style="color:#16a34a;"></i></button>
                     ` : ''}
                 </div>
             </td>
@@ -11342,7 +11342,7 @@ function renderTickets(data = null, page = 1) {
         <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
             ${techDisplay}
         </div>
-        ${!isClosed ? `
+        ${(!isClosed || (currentUser && (currentUser.role === 'admin' || currentUser.username === 'admin'))) ? `
             <div style="display:flex;gap:4px;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" title="Ganti Teknisi" style="padding:2px 6px;font-size:12px;">
                     <i class="fas fa-exchange-alt" style="color:#2563eb;"></i>
