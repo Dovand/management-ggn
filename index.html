@@ -56,7 +56,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="network_map.js?v=20261128-histfix-01" defer></script>
+    <script src="network_map.js?v=20261202-1" defer></script>
     <script src="script.js?v=20261201-6" defer></script>
     <script src="klaim-bbm.js?v=20261201-4" defer></script>
     <script src="server_management.js?v=20261122-01" defer></script>
@@ -4475,25 +4475,31 @@
                             <i class="fas fa-bolt" style="color:#2563eb;"></i> Tarik Kabel PSB
                         </button>
 
-                        <!-- Import / Export KML & KMZ -->
+                        <!-- Import / Kelola / Simpan KML & KMZ -->
                         <button class="gis-tool-btn gis-admin-only" onclick="window.gisTriggerImport()"
-                            style="background:#f0fdf4; border-color:#86efac; color:#166534;"
-                            title="Import data jaringan dari file Google Earth (.kml atau .kmz)">
-                            <i class="fas fa-file-import" style="color:#16a34a;"></i> Import KML
+                            style="background:#f0fdf4; border-color:#86efac; color:#166534; font-weight:700;"
+                            title="Upload & Preview file Google Earth (.kml atau .kmz) di peta sebelum simpan">
+                            <i class="fas fa-file-import" style="color:#16a34a;"></i> Import KML/KMZ
                         </button>
                         <input type="file" id="gisKmlFileInput" accept=".kml,.kmz" style="display:none;"
                             onchange="window.gisHandleFileImport(event)">
 
+                        <button class="gis-tool-btn gis-admin-only" onclick="window.gisOpenKmlManagerModal()"
+                            style="background:#fffbeb; border-color:#fcd34d; color:#92400e; font-weight:700;"
+                            title="Kelola daftar file KML/KMZ yang sudah diupload (hapus file akan menghapus pin & kabelnya di peta)">
+                            <i class="fas fa-folder-open" style="color:#d97706;"></i> File KML/KMZ
+                        </button>
+
                         <button class="gis-tool-btn" onclick="window.gisExportKml()"
-                            style="background:#f0f9ff; border-color:#bae6fd; color:#0369a1;"
-                            title="Download seluruh jaringan fiber optik ke format KML Google Earth">
-                            <i class="fas fa-file-export" style="color:#0284c7;"></i> Export KML
+                            style="background:#f0f9ff; border-color:#bae6fd; color:#0369a1; font-weight:700;"
+                            title="Simpan / Download seluruh jaringan fiber optik ke format KML Google Earth">
+                            <i class="fas fa-save" style="color:#0284c7;"></i> Simpan KML
                         </button>
 
                         <button class="gis-tool-btn" onclick="window.gisExportKmz()"
-                            style="background:#fefce8; border-color:#fde047; color:#854d0e;"
-                            title="Download seluruh jaringan fiber optik ke format KMZ Google Earth">
-                            <i class="fas fa-file-archive" style="color:#ca8a04;"></i> Export KMZ
+                            style="background:#fefce8; border-color:#fde047; color:#854d0e; font-weight:700;"
+                            title="Simpan / Download seluruh jaringan fiber optik ke format KMZ Google Earth">
+                            <i class="fas fa-file-archive" style="color:#ca8a04;"></i> Simpan KMZ
                         </button>
 
                         <!-- Live GPS Teknisi -->

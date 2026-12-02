@@ -39,8 +39,12 @@
       pelangganUnconnected: null,
       userGps: null,
       searchPin: null,
-      lainnya: null
+      lainnya: null,
+      kmlPreview: null,
+      coordProbe: null
     },
+    pelangganMarkerMap: new Map(),
+    pendingKmlPreview: null,
     baseLayers: {},
     activeBaseLayer: 'hybrid',
     data: {
@@ -51,7 +55,8 @@
       feederLines: [],
       distLines: [],
       dropLines: [],
-      cutPoints: []
+      cutPoints: [],
+      uploadedFiles: []
     },
     filterKecamatan: 'ALL',
     filterTanpaId: false,
@@ -1190,6 +1195,8 @@
     S.layers.userGps = L.layerGroup().addTo(S.map);
     S.layers.searchPin = L.layerGroup().addTo(S.map);
     S.layers.cutPoints = L.layerGroup().addTo(S.map);
+    S.layers.kmlPreview = L.layerGroup().addTo(S.map);
+    S.layers.coordProbe = L.layerGroup().addTo(S.map);
     S.layers.lainnya = L.layerGroup(); // Hidden by default
 
     // Jika dibuka langsung via Bot Telegram dengan parameter lat & lng, tampilkan beacon dan buka modal seketika!
@@ -1238,24 +1245,19 @@
       setTimeout(() => { if (S.map) S.map.invalidateSize({ pan: false }); }, 200);
     });
 
-    // Debounced listener untuk Mobilitas Super Ringan di HP (60 FPS tanpa stutter)
-    let lastRenderedZoomMode = null;
+    // Debounced listener untuk Mobilitas Super Ringan di HP (60 FPS tanpa stutter & tanpa kedip/hilang)
     let renderTimer = null;
     function schedulePelangganRender(force = false) {
       if (renderTimer) clearTimeout(renderTimer);
       renderTimer = setTimeout(() => {
-        const curZoom = S.map ? S.map.getZoom() : 0;
-        const curMode = curZoom < 15 ? 'low' : (curZoom < 17 ? 'mid' : 'high');
-        // Saat panning / geser peta biasa: JANGAN hapus & buat ulang marker! Peta 100% instan 60 FPS
-        if (!force && lastRenderedZoomMode === curMode) {
-          return;
-        }
-        lastRenderedZoomMode = curMode;
-        window.gisRenderPelangganMarkers();
-      }, 80);
+        window.gisRenderPelangganMarkers(force);
+      }, 60);
     }
 
-    // Hanya render ulang saat zoom berubah mode (misal dari jauh ke dekat)
+    // Update inkremental saat geser (pan) maupun zoom - pin yang sudah tampil TIDAK dihapus/hilang!
+    S.map.on('moveend', () => {
+      schedulePelangganRender(false);
+    });
     S.map.on('zoomend', () => {
       schedulePelangganRender(false);
       updateDynamicCableWeights();
@@ -1422,7 +1424,8 @@
           feederLines: json.feederLines || [],
           distLines: json.distLines || [],
           dropLines: json.dropLines || [],
-          cutPoints: Array.isArray(json.cutPoints) ? json.cutPoints : []
+          cutPoints: Array.isArray(json.cutPoints) ? json.cutPoints : [],
+          uploadedFiles: Array.isArray(json.uploadedFiles) ? json.uploadedFiles : []
         };
 
         // Cross-reference dengan window.allPelangganData jika sudah dimuat dari Supabase di script.js
@@ -1761,6 +1764,7 @@
             S.data.feederLines = parsed.feederLines || [];
             S.data.distLines = parsed.distLines || [];
             S.data.dropLines = parsed.dropLines || [];
+            S.data.uploadedFiles = Array.isArray(parsed.uploadedFiles) ? parsed.uploadedFiles : (S.data.uploadedFiles || []);
 
             populateDesaFilter();
         renderAllLayers();
@@ -1862,10 +1866,13 @@
 
     let deadCount = 0;
     let liveCount = 0;
+    let statusChanged = false;
     const claimedClients = new Set();
     const claimedSerials = new Set();
 
     (S.data.pelanggans || []).forEach(c => {
+      const prevDead = !!c.isModemDead;
+      const prevOnline = !!(c.modemData && c.modemData.is_active);
       const kId = (c.id || '').trim().toLowerCase();
       const kName = (c.nama || '').replace(/&[a-z0-9#]+;/gi, "'").trim().toLowerCase();
       const cleanId = kId.replace(/[^a-z0-9]/g, '');
@@ -1960,11 +1967,20 @@
           c.isModemDead = false;
         }
       }
+
+      const nextDead = !!c.isModemDead;
+      const nextOnline = !!(c.modemData && c.modemData.is_active);
+      if (prevDead !== nextDead || prevOnline !== nextOnline) {
+        statusChanged = true;
+      }
     });
 
-    console.log(`[MAP GIS] Status Modem Sinkron: ${liveCount} Online, ${deadCount} Mati/Offline. (${claimedClients.size} modem terikat 1-ke-1)`);
-    // HANYA perbarui layer penanda pelanggan & badge statistik, JANGAN gambar ulang seluruh kabel/ODP agar instan
-    window.gisRenderPelangganMarkers();
+    console.log(`[MAP GIS] Status Modem Sinkron: ${liveCount} Online, ${deadCount} Mati/Offline. (${claimedClients.size} modem terikat 1-ke-1, changed=${statusChanged})`);
+    // HANYA perbarui marker pelanggan yang benar-benar berubah agar pin tidak pernah berkedip / hilang sesaat
+    if (statusChanged || !window.__gisModemRenderedOnce) {
+      window.__gisModemRenderedOnce = true;
+      window.gisRenderPelangganMarkers(false);
+    }
     updateStatsBadge(null, null, deadCount);
   }
 
@@ -2039,7 +2055,8 @@
           feederLines: S.data.feederLines || [],
           distLines: S.data.distLines || [],
           dropLines: S.data.dropLines || [],
-          cutPoints: S.data.cutPoints || []
+          cutPoints: S.data.cutPoints || [],
+          uploadedFiles: S.data.uploadedFiles || []
         };
         const jsonStr = JSON.stringify(payload);
         const nowIso = new Date().toISOString();
@@ -2112,9 +2129,11 @@
     if (!S.map) return;
     populateDesaFilter();
 
-    Object.values(S.layers).forEach(layer => {
+    Object.entries(S.layers).forEach(([k, layer]) => {
+      if (k === 'kmlPreview' || k === 'coordProbe') return;
       if (layer && typeof layer.clearLayers === 'function') layer.clearLayers();
     });
+    if (S.pelangganMarkerMap) S.pelangganMarkerMap.clear();
 
     const isMatchKec = (kec) => {
       if (!S.filterKecamatan || S.filterKecamatan === 'ALL') return true;
@@ -2330,27 +2349,20 @@
       });
     }
 
-    // 6. RENDER PELANGGAN (HYBRID 60 FPS: CANVAS DI ZOOM RENDAH, PUSHPIN DI ZOOM TINGGI)
-    window.gisRenderPelangganMarkers();
+    // 6. RENDER PELANGGAN (INCREMENTAL ANTI-KEDIP: TANPA HAPUS-BUAT ULANG PIN YANG SUDAH ADA)
+    window.gisRenderPelangganMarkers(true);
   }
 
-  window.gisRenderPelangganMarkers = function () {
+  window.gisRenderPelangganMarkers = function (forceRebuild = false) {
     if (!S.map || !S.layers.pelangganConnected || !S.layers.pelangganUnconnected) return;
+    if (!S.pelangganMarkerMap) S.pelangganMarkerMap = new Map();
 
-    // Simpan popup aktif agar tidak hilang saat map di-scroll / digeser
-    const curPopup = S.map._popup;
-    let savedPopupData = null;
-    if (curPopup && curPopup.isOpen && curPopup.isOpen()) {
-      savedPopupData = {
-        latlng: curPopup.getLatLng(),
-        content: curPopup.getContent(),
-        options: curPopup.options
-      };
+    if (forceRebuild) {
+      S.layers.pelangganConnected.clearLayers();
+      S.layers.pelangganUnconnected.clearLayers();
+      if (S.layers.pelangganMati) S.layers.pelangganMati.clearLayers();
+      S.pelangganMarkerMap.clear();
     }
-
-    S.layers.pelangganConnected.clearLayers();
-    S.layers.pelangganUnconnected.clearLayers();
-    if (S.layers.pelangganMati) S.layers.pelangganMati.clearLayers();
 
     const currentZoom = S.map.getZoom();
     // Di zoom >= 15: tampilkan Pushpin SVG. Di zoom < 15: CircleMarker ringan (60 FPS anti macet)
@@ -2368,17 +2380,37 @@
       maxWidth: isMobile ? Math.min(275, window.innerWidth - 24) : 310
     };
 
-    // Buffer ringan 25% di luar layar (Super cepat & 60 FPS)
-    const bounds = S.map.getBounds().pad(0.25);
+    // Buffer 45% di luar layar agar saat menggeser peta pin langsung siap tanpa jeda/hilang
+    const bounds = S.map.getBounds().pad(0.45);
 
     let countConn = 0;
     let countUnconn = 0;
     let countDead = 0;
 
-    S.data.pelanggans.forEach(c => {
-      const isSelectedTarget = S.selectedTargetCoord &&
+    const visibleKeys = new Set();
+    const bindPelangganClick = (marker, c) => {
+      marker.on('click', function (e) {
+        window.__justClickedPin = true;
+        setTimeout(() => { window.__justClickedPin = false; }, 350);
+        if (e && e.originalEvent) {
+          L.DomEvent.stopPropagation(e.originalEvent);
+        }
+        if (S.pendingDropcoreOdp) {
+          window.gisCompleteDropcoreConnection(c, S.pendingDropcoreOdp);
+          return;
+        }
+        if (S.activeTool === 'draw-cable' && !S.pendingDropcoreCust && !S.pendingDropcoreOdp) {
+          window.gisStartConnectDropcore(c.id || c.nama);
+          return;
+        }
+        window.gisOpenCustomerDetailModal(c);
+      });
+    };
+
+    (S.data.pelanggans || []).forEach((c, idx) => {
+      const isSelectedTarget = !!(S.selectedTargetCoord &&
         ((c.id && c.id === S.selectedTargetCoord.id) ||
-          Math.hypot(c.lat - S.selectedTargetCoord.lat, c.lng - S.selectedTargetCoord.lng) < 0.00015);
+          Math.hypot(c.lat - S.selectedTargetCoord.lat, c.lng - S.selectedTargetCoord.lng) < 0.00015));
 
       // Pelanggan yang sedang dicari/ditargetkan WAJIB selalu dirender (meskipun filter desa atau status berbeda)
       if (!isSelectedTarget && !isMatchKec(getCorrectKecamatan(c))) return;
@@ -2395,9 +2427,29 @@
       // Hanya render titik pelanggan di dalam batas buffer viewport (kecuali target pencarian aktif)
       if (!isSelectedTarget && !bounds.contains([c.lat, c.lng])) return;
 
-      // Sembunyikan label default jika pin sedang diberi label khusus (radar beacon) agar tidak menutupi label khusus!
-      // Gunakan permanent: false agar 1.000 label pelanggan TIDAK bertumpuk dan TIDAK membebani browser hingga "Page Unresponsive"!
-      // Nama pelanggan akan muncul seketika saat di-hover atau di-tap!
+      const key = `${c.id || ''}|${c.nama || ''}|${Number(c.lat).toFixed(6)}|${Number(c.lng).toFixed(6)}|${idx}`;
+      const targetLayerName = (isDead && S.layers.pelangganMati)
+        ? 'pelangganMati'
+        : (hasLine ? 'pelangganConnected' : 'pelangganUnconnected');
+      const modeFlag = (isDetailed || isSelectedTarget) ? 'pin' : 'dot';
+      const sig = `${modeFlag}|${targetLayerName}|${isDead ? 1 : 0}|${isOnline ? 1 : 0}|${hasLine ? 1 : 0}|${isSelectedTarget ? 1 : 0}|${c.nama || ''}|${Number(c.lat).toFixed(6)}|${Number(c.lng).toFixed(6)}`;
+
+      visibleKeys.add(key);
+
+      // Jika marker sudah ada & status/posisi/tampilan tidak berubah, BIARKAN TETAP DI PETA (0ms, anti-kedip!)
+      const existing = S.pelangganMarkerMap.get(key);
+      if (existing && existing.sig === sig) {
+        return;
+      }
+
+      // Hapus versi lama hanya untuk marker yang memang berubah status/zoom-nya
+      if (existing) {
+        const oldLayer = S.layers[existing.layerName];
+        if (oldLayer && existing.marker) oldLayer.removeLayer(existing.marker);
+        S.pelangganMarkerMap.delete(key);
+      }
+
+      let marker;
       if (isDetailed || isSelectedTarget) {
         let iconClass = 'marker-yellow-pin';
         if (isDead) {
@@ -2426,7 +2478,7 @@
           labelClass += ' earth-label-target';
         }
 
-        const marker = L.marker([c.lat, c.lng], { icon });
+        marker = L.marker([c.lat, c.lng], { icon });
         if (!isSelectedTarget) {
           marker.bindTooltip(labelText, {
             permanent: false,
@@ -2435,32 +2487,7 @@
             offset: [0, -32]
           });
         }
-
-        marker.on('click', function (e) {
-          window.__justClickedPin = true;
-          setTimeout(() => { window.__justClickedPin = false; }, 350);
-          if (e && e.originalEvent) {
-            L.DomEvent.stopPropagation(e.originalEvent);
-          }
-          if (S.pendingDropcoreOdp) {
-            window.gisCompleteDropcoreConnection(c, S.pendingDropcoreOdp);
-            return;
-          }
-          if (S.activeTool === 'draw-cable' && !S.pendingDropcoreCust && !S.pendingDropcoreOdp) {
-            window.gisStartConnectDropcore(c.id || c.nama);
-            return;
-          }
-          // Buka Modal Detail Pelanggan seketika!
-          window.gisOpenCustomerDetailModal(c);
-        });
-
-        if (isDead && S.layers.pelangganMati) {
-          marker.addTo(S.layers.pelangganMati);
-        } else if (hasLine) {
-          marker.addTo(S.layers.pelangganConnected);
-        } else {
-          marker.addTo(S.layers.pelangganUnconnected);
-        }
+        bindPelangganClick(marker, c);
       } else {
         // Low Zoom (<15): Circle Marker super ringan (Render 1.000 titik dalam 2ms tanpa lag)
         const radius = isDead ? 5.5 : (isOnline ? (hasLine ? 4 : 4.5) : (hasLine ? 3.5 : 4.5));
@@ -2475,7 +2502,7 @@
           ? 'earth-label earth-label-dead'
           : (isOnline ? 'earth-label earth-label-online' : 'earth-label');
 
-        const marker = L.circleMarker([c.lat, c.lng], {
+        marker = L.circleMarker([c.lat, c.lng], {
           radius: radius,
           color: color,
           fillColor: fillColor,
@@ -2489,87 +2516,71 @@
             className: tooltipClass
           });
         }
+        bindPelangganClick(marker, c);
+      }
 
-        marker.on('click', function (e) {
-          window.__justClickedPin = true;
-          setTimeout(() => { window.__justClickedPin = false; }, 350);
-          if (e && e.originalEvent) {
-            L.DomEvent.stopPropagation(e.originalEvent);
-          }
-          if (S.pendingDropcoreOdp) {
-            window.gisCompleteDropcoreConnection(c, S.pendingDropcoreOdp);
-            return;
-          }
-          if (S.activeTool === 'draw-cable' && !S.pendingDropcoreCust && !S.pendingDropcoreOdp) {
-            window.gisStartConnectDropcore(c.id || c.nama);
-            return;
-          }
-          // Buka Modal Detail Pelanggan seketika!
-          window.gisOpenCustomerDetailModal(c);
-        });
-
-        if (isDead && S.layers.pelangganMati) {
-          marker.addTo(S.layers.pelangganMati);
-        } else if (hasLine) {
-          marker.addTo(S.layers.pelangganConnected);
-        } else {
-          marker.addTo(S.layers.pelangganUnconnected);
-        }
+      const targetLayer = S.layers[targetLayerName];
+      if (targetLayer) {
+        marker.addTo(targetLayer);
+        S.pelangganMarkerMap.set(key, { marker, layerName: targetLayerName, sig });
       }
     });
 
-    // 7. RENDER INFRASTRUKTUR LAINNYA HANYA JIKA LAYER DIAKTIFKAN OLEH USER (Super Ringan di HP)
-    if (S.data.lainnya && S.layers.lainnya && S.map.hasLayer(S.layers.lainnya)) {
-      S.layers.lainnya.clearLayers();
-      S.data.lainnya.forEach(item => {
-        if (!isMatchKec(getCorrectKecamatan(item))) return;
-        const icon = L.divIcon({
-          className: 'custom-lainnya-icon',
-          html: `<div style="width:10px; height:10px; background:#64748b; border:1.5px solid #ffffff; border-radius:2px; box-shadow:0 1px 3px rgba(0,0,0,0.5);" title="${escapeHtml(item.nama)}"></div>`,
-          iconSize: [10, 10],
-          iconAnchor: [5, 5]
-        });
-
-        L.marker([item.lat, item.lng], { icon })
-          .bindTooltip(`${escapeHtml(item.nama)} (${escapeHtml(item.type || 'Lainnya')})`, {
-            permanent: false,
-            direction: 'top',
-            className: 'earth-label'
-          })
-          .bindPopup(`
-            <div style="font-family:'Segoe UI',Inter,sans-serif; width:100%; max-width:260px; background:#ffffff; color:#1e293b; box-sizing:border-box;">
-              <div style="background:#f8fafc; border-bottom:1.5px solid #e2e8f0; padding:12px 14px 10px;">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-                  <span style="background:#f1f5f9; color:#475569; font-size:9.5px; font-weight:800; padding:2px 8px; border-radius:12px; border:1px solid #cbd5e1;">
-                    📍 INFRASTRUKTUR
-                  </span>
-                  <span style="color:#64748b; font-size:9.5px; font-weight:700;">MAHAWIRA</span>
-                </div>
-                <div style="font-weight:900; font-size:14px; color:#0f172a; line-height:1.25; word-break:break-word;">
-                  ${escapeHtml(item.nama)}
-                </div>
-              </div>
-              <div style="padding:10px 14px 12px;">
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:11px;">
-                  <span style="color:#64748b;">Tipe:</span> <b style="color:#1e293b;">${escapeHtml(item.type || 'Infrastruktur')}</b>
-                </div>
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; font-size:11px; display:flex; justify-content:space-between;">
-                  <span style="color:#64748b;"><i class="fas fa-globe"></i> GPS:</span>
-                  <span style="font-family:'Consolas',monospace; color:#0284c7; font-weight:700;">${item.lat.toFixed(6)}, ${item.lng.toFixed(6)}</span>
-                </div>
-              </div>
-            </div>
-          `, GIS_POPUP_OPTIONS)
-          .addTo(S.layers.lainnya);
-      });
+    // Bersihkan hanya marker yang sudah keluar dari viewport / terfilter / terhapus
+    for (const [key, entry] of S.pelangganMarkerMap.entries()) {
+      if (!visibleKeys.has(key)) {
+        const layer = S.layers[entry.layerName];
+        if (layer && entry.marker) layer.removeLayer(entry.marker);
+        S.pelangganMarkerMap.delete(key);
+      }
     }
 
-    // Pulihkan popup jika sebelumnya terbuka saat user menggeser map
-    if (savedPopupData && (!S.map._popup || !S.map._popup.isOpen())) {
-      L.popup(savedPopupData.options)
-        .setLatLng(savedPopupData.latlng)
-        .setContent(savedPopupData.content)
-        .openOn(S.map);
+    // 7. RENDER INFRASTRUKTUR LAINNYA HANYA JIKA LAYER DIAKTIFKAN OLEH USER (Super Ringan di HP)
+    if (S.data.lainnya && S.layers.lainnya && S.map.hasLayer(S.layers.lainnya)) {
+      if (forceRebuild || S.layers.lainnya.getLayers().length === 0) {
+        S.layers.lainnya.clearLayers();
+        S.data.lainnya.forEach(item => {
+          if (!isMatchKec(getCorrectKecamatan(item))) return;
+          const icon = L.divIcon({
+            className: 'custom-lainnya-icon',
+            html: `<div style="width:10px; height:10px; background:#64748b; border:1.5px solid #ffffff; border-radius:2px; box-shadow:0 1px 3px rgba(0,0,0,0.5);" title="${escapeHtml(item.nama)}"></div>`,
+            iconSize: [10, 10],
+            iconAnchor: [5, 5]
+          });
+
+          L.marker([item.lat, item.lng], { icon })
+            .bindTooltip(`${escapeHtml(item.nama)} (${escapeHtml(item.type || 'Lainnya')})`, {
+              permanent: false,
+              direction: 'top',
+              className: 'earth-label'
+            })
+            .bindPopup(`
+              <div style="font-family:'Segoe UI',Inter,sans-serif; width:100%; max-width:260px; background:#ffffff; color:#1e293b; box-sizing:border-box;">
+                <div style="background:#f8fafc; border-bottom:1.5px solid #e2e8f0; padding:12px 14px 10px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                    <span style="background:#f1f5f9; color:#475569; font-size:9.5px; font-weight:800; padding:2px 8px; border-radius:12px; border:1px solid #cbd5e1;">
+                      📍 INFRASTRUKTUR
+                    </span>
+                    <span style="color:#64748b; font-size:9.5px; font-weight:700;">MAHAWIRA</span>
+                  </div>
+                  <div style="font-weight:900; font-size:14px; color:#0f172a; line-height:1.25; word-break:break-word;">
+                    ${escapeHtml(item.nama)}
+                  </div>
+                </div>
+                <div style="padding:10px 14px 12px;">
+                  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:11px;">
+                    <span style="color:#64748b;">Tipe:</span> <b style="color:#1e293b;">${escapeHtml(item.type || 'Infrastruktur')}</b>
+                  </div>
+                  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 10px; font-size:11px; display:flex; justify-content:space-between;">
+                    <span style="color:#64748b;"><i class="fas fa-globe"></i> GPS:</span>
+                    <span style="font-family:'Consolas',monospace; color:#0284c7; font-weight:700;">${item.lat.toFixed(6)}, ${item.lng.toFixed(6)}</span>
+                  </div>
+                </div>
+              </div>
+            `, GIS_POPUP_OPTIONS)
+            .addTo(S.layers.lainnya);
+        });
+      }
     }
 
     updateStatsBadge(countConn, countUnconn, countDead);
@@ -4248,6 +4259,44 @@
     }
   };
 
+  window.gisCopyCoord = function (coordStr) {
+    const val = String(coordStr || '').trim();
+    if (!val) return;
+    const onDone = () => {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: `📋 Koordinat disalin: ${val}`,
+        showConfirmButton: false,
+        timer: 2000
+      });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(onDone).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        onDone();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      onDone();
+    }
+  };
+
   function handleMapClick(e) {
     // Jika baru saja mengklik pin marker, JANGAN tutup modal!
     if (window.__justClickedPin) return;
@@ -4258,10 +4307,63 @@
       window.gisClearSearchPin();
     }
 
-    if (!isAdmin()) return;
-
     const lat = e.latlng.lat;
     const lng = e.latlng.lng;
+
+    // Jika sedang tidak memakai alat tambah/pindah/gambar kabel: tampilkan info koordinat untuk lihat/copy TANPA pasang pin
+    if (!S.activeTool && !S.pendingMovePin && !S.pendingDropcoreCust && !S.pendingDropcoreOdp) {
+      const coordText = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      const desaName = getCorrectKecamatan({ lat, lng }) || '-';
+      if (S.layers.coordProbe) {
+        S.layers.coordProbe.clearLayers();
+        L.circleMarker([lat, lng], {
+          radius: 6,
+          color: '#0284c7',
+          fillColor: '#38bdf8',
+          fillOpacity: 0.9,
+          weight: 2.5
+        }).addTo(S.layers.coordProbe);
+      }
+
+      const popup = L.popup({
+        autoPan: false,
+        closeButton: true,
+        offset: L.point(0, -6),
+        maxWidth: 270
+      })
+        .setLatLng([lat, lng])
+        .setContent(`
+          <div style="font-family:'Segoe UI',Inter,sans-serif; min-width:210px; color:#0f172a;">
+            <div style="font-size:10px; font-weight:800; color:#0284c7; letter-spacing:0.4px; margin-bottom:4px;">
+              🎯 TITIK KOORDINAT (TANPA PIN)
+            </div>
+            <div style="font-family:'Consolas',monospace; font-size:12.5px; font-weight:800; color:#0f172a; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; margin-bottom:6px; user-select:all;">
+              ${coordText}
+            </div>
+            <div style="font-size:11px; color:#475569; margin-bottom:8px;">
+              Desa: <b style="color:#0f172a;">${escapeHtml(desaName)}</b>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" onclick="window.gisCopyCoord('${coordText}')"
+                style="flex:1; background:#0284c7; color:#fff; border:none; border-radius:6px; padding:6px 8px; font-size:11px; font-weight:700; cursor:pointer;">
+                📋 Copy Koordinat
+              </button>
+              <a href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener"
+                style="background:#10b981; color:#fff; text-decoration:none; border-radius:6px; padding:6px 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center;">
+                🗺️ Maps
+              </a>
+            </div>
+          </div>
+        `)
+        .openOn(S.map);
+
+      popup.on('remove', () => {
+        if (S.layers.coordProbe) S.layers.coordProbe.clearLayers();
+      });
+      return;
+    }
+
+    if (!isAdmin()) return;
 
     if (S.pendingMovePin) {
       const { type, idOrName } = S.pendingMovePin;
@@ -6055,13 +6157,285 @@
     if (input) input.click();
   };
 
+  function removeKmlPreviewBar() {
+    const oldBar = document.getElementById('gisKmlPreviewBar');
+    if (oldBar) oldBar.remove();
+  }
+
+  window.gisCancelKmlPreview = function (silent = false) {
+    S.pendingKmlPreview = null;
+    if (S.layers.kmlPreview) S.layers.kmlPreview.clearLayers();
+    removeKmlPreviewBar();
+    if (!silent) {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'info',
+        title: 'Preview import KML/KMZ dibatalkan',
+        showConfirmButton: false,
+        timer: 2000
+      });
+    }
+  };
+
+  window.gisCommitKmlPreview = function (mode) {
+    if (!isAdmin()) {
+      Swal.fire('Akses Dibatasi', 'Hanya Admin yang dapat menyimpan hasil import KML/KMZ!', 'warning');
+      return;
+    }
+    const pending = S.pendingKmlPreview;
+    if (!pending) return;
+
+    const { fileId, fileName, parsed, totalItems } = pending;
+    const fileRecord = {
+      id: fileId,
+      name: fileName,
+      uploadedAt: new Date().toISOString(),
+      total: totalItems,
+      counts: {
+        odcs: parsed.odcs.length,
+        odps: parsed.odps.length,
+        pelanggans: parsed.pelanggans.length,
+        feederLines: parsed.feederLines.length,
+        distLines: parsed.distLines.length,
+        dropLines: parsed.dropLines.length
+      }
+    };
+
+    if (mode === 'replace') {
+      S.data.odcs = parsed.odcs;
+      S.data.odps = parsed.odps;
+      S.data.pelanggans = parsed.pelanggans;
+      S.data.feederLines = parsed.feederLines;
+      S.data.distLines = parsed.distLines;
+      S.data.dropLines = parsed.dropLines;
+      S.data.cutPoints = [];
+      S.data.uploadedFiles = [fileRecord];
+    } else {
+      S.data.odcs = [...(S.data.odcs || []), ...parsed.odcs];
+      S.data.odps = [...(S.data.odps || []), ...parsed.odps];
+      S.data.pelanggans = window.deduplicatePelanggans
+        ? window.deduplicatePelanggans([...(S.data.pelanggans || []), ...parsed.pelanggans])
+        : [...(S.data.pelanggans || []), ...parsed.pelanggans];
+      S.data.feederLines = [...(S.data.feederLines || []), ...parsed.feederLines];
+      S.data.distLines = [...(S.data.distLines || []), ...parsed.distLines];
+      S.data.dropLines = [...(S.data.dropLines || []), ...parsed.dropLines];
+      S.data.uploadedFiles = [...(S.data.uploadedFiles || []), fileRecord];
+    }
+
+    window.gisCancelKmlPreview(true);
+    saveLocalData();
+    populateDesaFilter();
+    renderAllLayers();
+
+    Swal.fire({
+      icon: 'success',
+      title: mode === 'replace' ? '🔄 Data Peta Berhasil Diganti!' : '✅ Data KML/KMZ Berhasil Disimpan!',
+      text: `${totalItems} data dari "${fileName}" telah disimpan ke peta.`,
+      timer: 2600,
+      showConfirmButton: false
+    });
+  };
+
+  function showKmlPreviewOnMap(pending) {
+    if (!S.map || !S.layers.kmlPreview) return;
+    S.layers.kmlPreview.clearLayers();
+    removeKmlPreviewBar();
+
+    const { fileName, parsed, totalItems } = pending;
+    const allLatLngs = [];
+
+    // Gambar preview garis kabel (putus-putus menyala agar jelas bedanya dengan data lama)
+    const addPreviewLines = (lines, color, labelPrefix) => {
+      lines.forEach(l => {
+        if (!l.coords || l.coords.length < 2) return;
+        l.coords.forEach(pt => allLatLngs.push(pt));
+        L.polyline(l.coords, {
+          color,
+          weight: 4,
+          opacity: 0.9,
+          dashArray: '8, 6'
+        })
+          .bindTooltip(`👁️ PREVIEW ${labelPrefix}: ${escapeHtml(l.name)}`, { sticky: true })
+          .addTo(S.layers.kmlPreview);
+      });
+    };
+    addPreviewLines(parsed.feederLines, '#38bdf8', 'Feeder');
+    addPreviewLines(parsed.distLines, '#fb7185', 'Distribusi');
+    addPreviewLines(parsed.dropLines, '#fde047', 'Drop Core');
+
+    // Gambar preview titik ODC, ODP, Pelanggan
+    const addPreviewPoints = (items, fillColor, radius, labelPrefix, nameKey) => {
+      items.forEach(it => {
+        if (isNaN(it.lat) || isNaN(it.lng)) return;
+        allLatLngs.push([it.lat, it.lng]);
+        L.circleMarker([it.lat, it.lng], {
+          radius,
+          color: '#ffffff',
+          fillColor,
+          fillOpacity: 0.95,
+          weight: 2.5
+        })
+          .bindTooltip(`👁️ PREVIEW ${labelPrefix}: ${escapeHtml(it[nameKey] || '-')}`, { direction: 'top' })
+          .addTo(S.layers.kmlPreview);
+      });
+    };
+    addPreviewPoints(parsed.odcs, '#0284c7', 8, 'ODC', 'name');
+    addPreviewPoints(parsed.odps, '#ea580c', 7, 'ODP', 'name');
+    addPreviewPoints(parsed.pelanggans, '#a855f7', 5.5, 'Pelanggan', 'nama');
+
+    if (allLatLngs.length > 0) {
+      try {
+        S.map.fitBounds(L.latLngBounds(allLatLngs), { padding: [50, 50], maxZoom: 17 });
+      } catch (_) {}
+    }
+
+    // Tampilkan floating bar Preview di atas peta
+    const container = document.getElementById('gisMapContainer') || document.body;
+    const bar = document.createElement('div');
+    bar.id = 'gisKmlPreviewBar';
+    bar.style.cssText = 'position:absolute; bottom:18px; left:50%; transform:translateX(-50%); z-index:1200; background:rgba(15,23,42,0.96); color:#f8fafc; border:2px solid #38bdf8; border-radius:14px; padding:12px 16px; box-shadow:0 12px 32px rgba(0,0,0,0.45); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; max-width:94%; min-width:300px; font-family:Inter,Segoe UI,sans-serif;';
+    bar.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:3px;">
+        <div style="font-size:12.5px; font-weight:800; color:#38bdf8;">
+          👁️ PREVIEW SEBELUM SIMPAN: <span style="color:#ffffff;">${escapeHtml(fileName)}</span>
+        </div>
+        <div style="font-size:11px; color:#cbd5e1;">
+          Total <b>${totalItems}</b> item — ODC: <b>${parsed.odcs.length}</b> | ODP: <b>${parsed.odps.length}</b> | Pelanggan: <b>${parsed.pelanggans.length}</b> | Kabel: <b>${parsed.feederLines.length + parsed.distLines.length + parsed.dropLines.length}</b>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button type="button" onclick="window.gisCommitKmlPreview('merge')"
+          style="background:#10b981; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+          ✅ Simpan & Gabungkan
+        </button>
+        <button type="button" onclick="window.gisCommitKmlPreview('replace')"
+          style="background:#ea580c; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+          🔄 Simpan & Ganti Semua
+        </button>
+        <button type="button" onclick="window.gisCancelKmlPreview()"
+          style="background:#475569; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+          ❌ Batal
+        </button>
+      </div>
+    `;
+    container.appendChild(bar);
+  }
+
+  window.gisOpenKmlManagerModal = function () {
+    const files = S.data.uploadedFiles || [];
+    const admin = isAdmin();
+    let listHtml = '';
+    if (files.length === 0) {
+      listHtml = `
+        <div style="padding:20px; text-align:center; color:#64748b; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1; font-size:12.5px;">
+          Belum ada file KML/KMZ yang diupload.<br>
+          Gunakan tombol <b>Import KML/KMZ</b> untuk menambahkan file ke peta.
+        </div>
+      `;
+    } else {
+      listHtml = `<div style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; text-align:left;">` +
+        files.slice().reverse().map(f => {
+          const dt = f.uploadedAt ? new Date(f.uploadedAt).toLocaleString('id-ID') : '-';
+          const c = f.counts || {};
+          const kabelCount = (c.feederLines || 0) + (c.distLines || 0) + (c.dropLines || 0);
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+              <div style="min-width:0;">
+                <div style="font-weight:800; font-size:13px; color:#0f172a; word-break:break-word;">📄 ${escapeHtml(f.name || f.id)}</div>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">Upload: ${escapeHtml(dt)}</div>
+                <div style="font-size:11px; color:#334155; margin-top:3px;">
+                  ODC: <b>${c.odcs || 0}</b> · ODP: <b>${c.odps || 0}</b> · Pelanggan: <b>${c.pelanggans || 0}</b> · Kabel: <b>${kabelCount}</b>
+                </div>
+              </div>
+              ${admin ? `
+                <button type="button" onclick="window.gisDeleteUploadedKml('${escapeHtml(f.id)}')"
+                  style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:7px 11px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;">
+                  🗑️ Hapus
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('') + `</div>`;
+    }
+
+    Swal.fire({
+      title: '📁 Daftar File KML / KMZ Terupload',
+      html: listHtml,
+      width: 560,
+      showConfirmButton: true,
+      confirmButtonText: 'Tutup',
+      confirmButtonColor: '#334155'
+    });
+  };
+
+  window.gisDeleteUploadedKml = function (fileId) {
+    if (!isAdmin()) {
+      Swal.fire('Akses Dibatasi', 'Hanya Admin yang dapat menghapus file KML/KMZ!', 'warning');
+      return;
+    }
+    const targetFile = (S.data.uploadedFiles || []).find(f => f.id === fileId);
+    const fileLabel = targetFile ? targetFile.name : fileId;
+
+    Swal.fire({
+      title: 'Hapus File & Data di Peta?',
+      html: `File <b>${escapeHtml(fileLabel)}</b> beserta seluruh pin & jalur kabel dari file ini akan <b>dihapus permanen dari peta</b>.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: '🗑️ Ya, Hapus Semua',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#64748b'
+    }).then((res) => {
+      if (!res.isConfirmed) return;
+
+      const keepNotFromFile = (arr) => (arr || []).filter(item => item.sourceFileId !== fileId);
+      const beforeCount =
+        (S.data.odcs || []).length +
+        (S.data.odps || []).length +
+        (S.data.pelanggans || []).length +
+        (S.data.feederLines || []).length +
+        (S.data.distLines || []).length +
+        (S.data.dropLines || []).length;
+
+      S.data.odcs = keepNotFromFile(S.data.odcs);
+      S.data.odps = keepNotFromFile(S.data.odps);
+      S.data.pelanggans = keepNotFromFile(S.data.pelanggans);
+      S.data.feederLines = keepNotFromFile(S.data.feederLines);
+      S.data.distLines = keepNotFromFile(S.data.distLines);
+      S.data.dropLines = keepNotFromFile(S.data.dropLines);
+      S.data.uploadedFiles = (S.data.uploadedFiles || []).filter(f => f.id !== fileId);
+
+      const afterCount =
+        S.data.odcs.length +
+        S.data.odps.length +
+        S.data.pelanggans.length +
+        S.data.feederLines.length +
+        S.data.distLines.length +
+        S.data.dropLines.length;
+      const removedCount = Math.max(0, beforeCount - afterCount);
+
+      saveLocalData();
+      populateDesaFilter();
+      renderAllLayers();
+
+      Swal.fire({
+        icon: 'success',
+        title: '🗑️ File & Data Peta Dihapus',
+        text: `File "${fileLabel}" dan ${removedCount} objeknya berhasil dihapus dari peta.`,
+        timer: 2500,
+        showConfirmButton: false
+      });
+    });
+  };
+
   window.gisHandleFileImport = async function (event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
 
     Swal.fire({
       title: 'Membaca ' + escapeHtml(file.name) + '...',
-      text: 'Sedang mengekstrak struktur KML & parsing data...',
+      text: 'Sedang mengekstrak struktur KML untuk preview di peta...',
       allowOutsideClick: false,
       didOpen: () => Swal.showLoading()
     });
@@ -6082,6 +6456,7 @@
       const xmlDoc = parser.parseFromString(kmlText, 'text/xml');
       const placemarks = Array.from(xmlDoc.getElementsByTagName('Placemark'));
 
+      const fileId = 'kml_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       const parsed = {
         odcs: [],
         odps: [],
@@ -6121,11 +6496,12 @@
             const lng = parts[0];
             const lat = parts[1];
             if (!isNaN(lat) && !isNaN(lng)) {
+              const detectedDesa = getCorrectKecamatan({ lat, lng }) || 'IMPORT';
               const u = name.toUpperCase();
               if (folderName.includes('odc') || style.includes('odc') || (u.includes('ODC') && !u.includes('ODP'))) {
-                parsed.odcs.push({ id: 'odc_' + Date.now() + '_' + i, name, lat, lng, kec: 'IMPORT' });
+                parsed.odcs.push({ id: 'odc_' + Date.now() + '_' + i, name, lat, lng, kec: detectedDesa, desa: detectedDesa, sourceFileId: fileId, sourceFileName: file.name });
               } else if (folderName.includes('odp') || style.includes('odp') || u.includes('ODP') || /^[A-Z]{2,4}[-/_][0-9]+/i.test(u)) {
-                parsed.odps.push({ id: 'odp_' + Date.now() + '_' + i, name, lat, lng, kec: 'IMPORT' });
+                parsed.odps.push({ id: 'odp_' + Date.now() + '_' + i, name, lat, lng, kec: detectedDesa, desa: detectedDesa, sourceFileId: fileId, sourceFileName: file.name });
               } else {
                 parsed.pelanggans.push({
                   id: 'plg_' + Date.now() + '_' + i,
@@ -6133,9 +6509,12 @@
                   lat,
                   lng,
                   odp: '-',
-                  kec: 'IMPORT',
+                  kec: detectedDesa,
+                  desa: detectedDesa,
                   alamat: '-',
-                  hasDropcore: false
+                  hasDropcore: false,
+                  sourceFileId: fileId,
+                  sourceFileName: file.name
                 });
               }
             }
@@ -6149,7 +6528,7 @@
             }).filter(p => !isNaN(p[0]) && !isNaN(p[1]));
 
             if (pts.length >= 2) {
-              const lineObj = { id: 'line_' + Date.now() + '_' + i, name: name || 'Jalur Kabel', coords: pts };
+              const lineObj = { id: 'line_' + Date.now() + '_' + i, name: name || 'Jalur Kabel', coords: pts, sourceFileId: fileId, sourceFileName: file.name };
               if (folderName.includes('feeder') || style.includes('feeder') || name.toUpperCase().includes('FEEDER')) {
                 parsed.feederLines.push(lineObj);
               } else if (folderName.includes('distribusi') || style.includes('distribusi') || name.toUpperCase().includes('DISTRIBUSI')) {
@@ -6170,78 +6549,9 @@
         return;
       }
 
-      Swal.fire({
-        title: '📁 Konfirmasi Import KML / KMZ',
-        html: `
-          <div style="text-align:left; font-size:13px; color:#1e293b; background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;">
-            <div style="font-weight:800; color:#0f172a; margin-bottom:4px;">File: ${escapeHtml(file.name)}</div>
-            <div style="color:#64748b; font-size:11.5px; margin-bottom:8px;">Ditemukan total <b>${totalItems}</b> entitas:</div>
-            <ul style="margin:0 0 0 16px; padding:0; line-height:1.6; font-size:12px;">
-              <li>🏢 ODC: <b>${parsed.odcs.length}</b></li>
-              <li>📦 ODP: <b>${parsed.odps.length}</b></li>
-              <li>👤 Pelanggan: <b>${parsed.pelanggans.length}</b></li>
-              <li>🔵 Jalur Feeder: <b>${parsed.feederLines.length}</b></li>
-              <li>🔴 Jalur Distribusi: <b>${parsed.distLines.length}</b></li>
-              <li>🟡 Jalur Drop Core: <b>${parsed.dropLines.length}</b></li>
-            </ul>
-          </div>
-          <div style="font-size:12.5px; color:#334155;">Pilih metode memasukkan data ke peta:</div>
-        `,
-        icon: 'question',
-        showDenyButton: true,
-        showCancelButton: true,
-        confirmButtonText: '⚡ Gabungkan (Merge)',
-        denyButtonText: '🔄 Ganti Semua (Replace)',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#10b981',
-        denyButtonColor: '#ea580c',
-        cancelButtonColor: '#64748b'
-      }).then((choice) => {
-        if (choice.isConfirmed) {
-          // GABUNGKAN (MERGE)
-          S.data.odcs = [...(S.data.odcs || []), ...parsed.odcs];
-          S.data.odps = [...(S.data.odps || []), ...parsed.odps];
-          S.data.pelanggans = window.deduplicatePelanggans
-            ? window.deduplicatePelanggans([...(S.data.pelanggans || []), ...parsed.pelanggans])
-            : [...(S.data.pelanggans || []), ...parsed.pelanggans];
-          S.data.feederLines = [...(S.data.feederLines || []), ...parsed.feederLines];
-          S.data.distLines = [...(S.data.distLines || []), ...parsed.distLines];
-          S.data.dropLines = [...(S.data.dropLines || []), ...parsed.dropLines];
-
-          saveLocalData();
-          populateDesaFilter();
-        renderAllLayers();
-
-          Swal.fire({
-            icon: 'success',
-            title: '⚡ Data Berhasil Digabungkan!',
-            text: `Berhasil menambahkan ${totalItems} data dari file KML ke peta jaringan.`,
-            timer: 2500,
-            showConfirmButton: false
-          });
-        } else if (choice.isDenied) {
-          // GANTIKAN SEMUA (REPLACE)
-          S.data.odcs = parsed.odcs;
-          S.data.odps = parsed.odps;
-          S.data.pelanggans = parsed.pelanggans;
-          S.data.feederLines = parsed.feederLines;
-          S.data.distLines = parsed.distLines;
-          S.data.dropLines = parsed.dropLines;
-          S.data.cutPoints = [];
-
-          saveLocalData();
-          populateDesaFilter();
-        renderAllLayers();
-
-          Swal.fire({
-            icon: 'success',
-            title: '🔄 Data Peta Telah Diganti!',
-            text: `Seluruh data jaringan kini telah diperbarui dari file KML.`,
-            timer: 2500,
-            showConfirmButton: false
-          });
-        }
-      });
+      Swal.close();
+      S.pendingKmlPreview = { fileId, fileName: file.name, parsed, totalItems };
+      showKmlPreviewOnMap(S.pendingKmlPreview);
     } catch (err) {
       Swal.fire('Gagal Import', err.message, 'error');
     } finally {
