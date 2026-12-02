@@ -1070,6 +1070,40 @@
         z-index: 999999 !important;
       }
 
+      /* Modern One-Click Coordinate Popup */
+      .gis-coord-popup .leaflet-popup-content-wrapper {
+        padding: 0 !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(148, 163, 184, 0.25) !important;
+      }
+      .gis-coord-popup .leaflet-popup-content {
+        margin: 0 !important;
+        width: 288px !important;
+      }
+      .gis-coord-popup .leaflet-popup-tip {
+        background: #ffffff !important;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16) !important;
+      }
+      .gis-coord-popup a.leaflet-popup-close-button {
+        color: rgba(255, 255, 255, 0.85) !important;
+        top: 9px !important;
+        right: 9px !important;
+        width: 24px !important;
+        height: 24px !important;
+        line-height: 22px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        transition: background 0.15s ease !important;
+      }
+      .gis-coord-popup a.leaflet-popup-close-button:hover {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.28) !important;
+      }
+
       @media (max-width: 768px) {
         .gis-search-box {
           min-width: 130px !important;
@@ -4312,15 +4346,24 @@
 
     // Jika sedang tidak memakai alat tambah/pindah/gambar kabel: tampilkan info koordinat untuk lihat/copy TANPA pasang pin
     if (!S.activeTool && !S.pendingMovePin && !S.pendingDropcoreCust && !S.pendingDropcoreOdp) {
-      const coordText = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      const latStr = lat.toFixed(6);
+      const lngStr = lng.toFixed(6);
+      const coordText = `${latStr}, ${lngStr}`;
       const desaName = getCorrectKecamatan({ lat, lng }) || '-';
       if (S.layers.coordProbe) {
         S.layers.coordProbe.clearLayers();
         L.circleMarker([lat, lng], {
-          radius: 6,
-          color: '#0284c7',
+          radius: 13,
+          color: '#0ea5e9',
           fillColor: '#38bdf8',
-          fillOpacity: 0.9,
+          fillOpacity: 0.22,
+          weight: 1.5
+        }).addTo(S.layers.coordProbe);
+        L.circleMarker([lat, lng], {
+          radius: 5.5,
+          color: '#ffffff',
+          fillColor: '#0284c7',
+          fillOpacity: 1,
           weight: 2.5
         }).addTo(S.layers.coordProbe);
       }
@@ -4328,30 +4371,61 @@
       const popup = L.popup({
         autoPan: false,
         closeButton: true,
-        offset: L.point(0, -6),
-        maxWidth: 270
+        className: 'gis-coord-popup',
+        offset: L.point(0, -10),
+        maxWidth: 300
       })
         .setLatLng([lat, lng])
         .setContent(`
-          <div style="font-family:'Segoe UI',Inter,sans-serif; min-width:210px; color:#0f172a;">
-            <div style="font-size:10px; font-weight:800; color:#0284c7; letter-spacing:0.4px; margin-bottom:4px;">
-              🎯 TITIK KOORDINAT (TANPA PIN)
+          <div style="font-family:'Inter','Segoe UI',sans-serif; color:#0f172a; background:#ffffff;">
+            <div style="background:linear-gradient(135deg,#0f172a 0%,#0369a1 100%); padding:12px 14px 11px; color:#ffffff;">
+              <div style="display:flex; align-items:center; gap:7px; padding-right:24px;">
+                <span style="width:24px; height:24px; border-radius:8px; background:rgba(56,189,248,0.22); border:1px solid rgba(125,211,252,0.45); display:inline-flex; align-items:center; justify-content:center; font-size:13px;">📍</span>
+                <div>
+                  <div style="font-size:12px; font-weight:800; letter-spacing:0.2px; line-height:1.15;">Koordinat Lokasi</div>
+                  <div style="font-size:10px; color:#bae6fd; margin-top:2px;">Mode Cek Cepat · Tanpa Pasang Pin</div>
+                </div>
+              </div>
             </div>
-            <div style="font-family:'Consolas',monospace; font-size:12.5px; font-weight:800; color:#0f172a; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:6px 8px; margin-bottom:6px; user-select:all;">
-              ${coordText}
-            </div>
-            <div style="font-size:11px; color:#475569; margin-bottom:8px;">
-              Desa: <b style="color:#0f172a;">${escapeHtml(desaName)}</b>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" onclick="window.gisCopyCoord('${coordText}')"
-                style="flex:1; background:#0284c7; color:#fff; border:none; border-radius:6px; padding:6px 8px; font-size:11px; font-weight:700; cursor:pointer;">
-                📋 Copy Koordinat
-              </button>
-              <a href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener"
-                style="background:#10b981; color:#fff; text-decoration:none; border-radius:6px; padding:6px 8px; font-size:11px; font-weight:700; display:inline-flex; align-items:center;">
-                🗺️ Maps
-              </a>
+
+            <div style="padding:12px 14px 13px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:9px;">
+                <span style="font-size:10.5px; font-weight:700; color:#64748b;">🏘️ Desa / Area</span>
+                <span style="font-size:11.5px; font-weight:800; color:#0f172a; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px;">${escapeHtml(desaName)}</span>
+              </div>
+
+              <div style="background:#0f172a; border-radius:10px; padding:9px 11px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-size:9.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:2px;">GPS (Lat, Lng)</div>
+                  <div style="font-family:'Consolas','JetBrains Mono',monospace; font-size:12.5px; font-weight:700; color:#38bdf8; user-select:all; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${coordText}</div>
+                </div>
+                <button type="button" onclick="window.gisCopyCoord('${coordText}')" title="Salin Koordinat"
+                  style="flex-shrink:0; background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); border-radius:8px; padding:6px 9px; font-size:11px; font-weight:700; cursor:pointer;">
+                  📋 Copy
+                </button>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px;">
+                  <div style="font-size:9.5px; color:#64748b; font-weight:700;">LATITUDE</div>
+                  <div style="font-family:'Consolas',monospace; font-size:11.5px; font-weight:700; color:#1e293b; user-select:all;">${latStr}</div>
+                </div>
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px;">
+                  <div style="font-size:9.5px; color:#64748b; font-weight:700;">LONGITUDE</div>
+                  <div style="font-family:'Consolas',monospace; font-size:11.5px; font-weight:700; color:#1e293b; user-select:all;">${lngStr}</div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:7px;">
+                <button type="button" onclick="window.gisCopyCoord('${coordText}')"
+                  style="flex:1.25; background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%); color:#ffffff; border:none; border-radius:9px; padding:8px 10px; font-size:11.5px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(2,132,199,0.28);">
+                  📋 Salin Koordinat
+                </button>
+                <a href="https://www.google.com/maps?q=${latStr},${lngStr}" target="_blank" rel="noopener"
+                  style="flex:0.9; background:#10b981; color:#ffffff; text-decoration:none; border-radius:9px; padding:8px 9px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; box-shadow:0 3px 10px rgba(16,185,129,0.24);">
+                  🗺️ Maps
+                </a>
+              </div>
             </div>
           </div>
         `)
@@ -5349,10 +5423,46 @@
 
   window.gisSaveCableEdit = function () {
     if (!S.cableEditSession) return;
-    const { line, editPolyline, handleMarkers, currentCoords } = S.cableEditSession;
+    const { line, cableType, editPolyline, handleMarkers, currentCoords } = S.cableEditSession;
 
     // Simpan koordinat baru
     line.coords = currentCoords.map(pt => [pt[0], pt[1]]);
+
+    // Jika kabel dropcore dipindahkan ke ODP lain, perbarui otomatis nama ODP pada data pelanggan terkait
+    if (cableType === 'dropcore' && line.coords.length >= 2) {
+      const startPt = line.coords[0];
+      const endPt = line.coords[line.coords.length - 1];
+      const findNearestOdp = (pt) => {
+        let best = null;
+        let bestD = 25;
+        (S.data.odps || []).forEach(o => {
+          const d = calcDistM(pt[0], pt[1], o.lat, o.lng);
+          if (d <= bestD) { bestD = d; best = o; }
+        });
+        return best;
+      };
+      const findNearestPel = (pt) => {
+        let best = null;
+        let bestD = 25;
+        (S.data.pelanggans || []).forEach(p => {
+          const d = calcDistM(pt[0], pt[1], p.lat, p.lng);
+          if (d <= bestD) { bestD = d; best = p; }
+        });
+        return best;
+      };
+
+      const odpAtStart = findNearestOdp(startPt);
+      const odpAtEnd = findNearestOdp(endPt);
+      const pelAtStart = findNearestPel(startPt);
+      const pelAtEnd = findNearestPel(endPt);
+      const matchedOdp = odpAtEnd || odpAtStart;
+      const matchedPel = (odpAtEnd ? pelAtStart : null) || (odpAtStart ? pelAtEnd : null) || pelAtStart || pelAtEnd;
+
+      if (matchedOdp && matchedPel) {
+        matchedPel.odp = matchedOdp.name;
+        matchedPel.hasDropcore = true;
+      }
+    }
 
     // Bersihkan sesi edit
     if (editPolyline) S.map.removeLayer(editPolyline);
@@ -5609,53 +5719,65 @@
     });
   };
 
-  // SNAP & SAMBUNG KABEL SAAT UJUNG DIGESER KE UJUNG LAIN
+  // SNAP UJUNG KABEL KE PIN ODP / ODC / PELANGGAN SAAT DIGESER (TANPA POPUP SAMBUNG KABEL)
   let activeSnapBeacon = null;
 
+  function findNearestPinSnapTarget(pos, thresholdM) {
+    let best = null;
+    let bestDist = thresholdM;
+
+    (S.data.odps || []).forEach(o => {
+      if (isNaN(o.lat) || isNaN(o.lng)) return;
+      const d = calcDistM(pos.lat, pos.lng, o.lat, o.lng);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = { kind: 'ODP', label: o.name || 'ODP', coord: [o.lat, o.lng], color: '#ef4444' };
+      }
+    });
+
+    (S.data.odcs || []).forEach(o => {
+      if (isNaN(o.lat) || isNaN(o.lng)) return;
+      const d = calcDistM(pos.lat, pos.lng, o.lat, o.lng);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = { kind: 'ODC', label: o.name || 'ODC', coord: [o.lat, o.lng], color: '#f59e0b' };
+      }
+    });
+
+    (S.data.pelanggans || []).forEach(p => {
+      if (isNaN(p.lat) || isNaN(p.lng)) return;
+      const d = calcDistM(pos.lat, pos.lng, p.lat, p.lng);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = { kind: 'Pelanggan', label: p.nama || 'Pelanggan', coord: [p.lat, p.lng], color: '#0ea5e9' };
+      }
+    });
+
+    return best;
+  }
+
   window.gisCheckEndpointSnap = function (pos, currentLineId, cableType) {
-    const thresholdM = 18; // 18 meter
-    let target = null;
-
-    const allCables = [
-      ...(S.data.dropLines || []).map(l => ({ ...l, type: 'dropcore' })),
-      ...(S.data.distLines || []).map(l => ({ ...l, type: 'distribusi' })),
-      ...(S.data.feederLines || []).map(l => ({ ...l, type: 'feeder' }))
-    ];
-
-    for (const c of allCables) {
-      if (c.id === currentLineId || !Array.isArray(c.coords) || c.coords.length < 2) continue;
-      const startPt = c.coords[0];
-      const endPt = c.coords[c.coords.length - 1];
-
-      const dStart = calcDistM(pos.lat, pos.lng, startPt[0], startPt[1]);
-      if (dStart <= thresholdM) {
-        target = { line: c, end: 'start', coord: startPt, dist: dStart };
-        break;
-      }
-      const dEnd = calcDistM(pos.lat, pos.lng, endPt[0], endPt[1]);
-      if (dEnd <= thresholdM) {
-        target = { line: c, end: 'end', coord: endPt, dist: dEnd };
-        break;
-      }
-    }
+    const target = findNearestPinSnapTarget(pos, 18);
 
     if (target) {
+      const tipText = `📍 Tempel ke ${target.kind}: ${escapeHtml(target.label)}`;
       if (!activeSnapBeacon) {
         const icon = L.divIcon({
           className: 'gis-snap-icon',
           html: `
             <div style="position:relative; width:34px; height:34px; display:flex; align-items:center; justify-content:center;">
-              <div style="position:absolute; width:100%; height:100%; border-radius:50%; background:rgba(16,185,129,0.35); border:2.5px solid #10b981; animation:gisSnapPulse 0.6s infinite alternate;"></div>
-              <div style="position:relative; z-index:10; font-size:16px;">⚡</div>
+              <div style="position:absolute; width:100%; height:100%; border-radius:50%; background:rgba(14,165,233,0.28); border:2.5px solid #0284c7; animation:gisSnapPulse 0.6s infinite alternate;"></div>
+              <div style="position:relative; z-index:10; font-size:15px;">📍</div>
             </div>
           `,
           iconSize: [34, 34],
           iconAnchor: [17, 17]
         });
         activeSnapBeacon = L.marker([target.coord[0], target.coord[1]], { icon, zIndexOffset: 3000 }).addTo(S.map);
-        activeSnapBeacon.bindTooltip('⚡ Lepaskan untuk Sambung Kabel', { permanent: true, direction: 'top', offset: [0, -18] }).openTooltip();
+        activeSnapBeacon.bindTooltip(tipText, { permanent: true, direction: 'top', offset: [0, -18] }).openTooltip();
       } else {
         activeSnapBeacon.setLatLng([target.coord[0], target.coord[1]]);
+        activeSnapBeacon.setTooltipContent(tipText);
       }
     } else {
       if (activeSnapBeacon) {
@@ -5671,73 +5793,14 @@
       activeSnapBeacon = null;
     }
 
-    const thresholdM = 22; // 22 meter toleransi drop
-    let target = null;
-
-    const allCables = [
-      ...(S.data.dropLines || []).map(l => ({ ...l, type: 'dropcore', listRef: S.data.dropLines })),
-      ...(S.data.distLines || []).map(l => ({ ...l, type: 'distribusi', listRef: S.data.distLines })),
-      ...(S.data.feederLines || []).map(l => ({ ...l, type: 'feeder', listRef: S.data.feederLines }))
-    ];
-
-    for (const c of allCables) {
-      if (c.id === line.id || !Array.isArray(c.coords) || c.coords.length < 2) continue;
-      const startPt = c.coords[0];
-      const endPt = c.coords[c.coords.length - 1];
-
-      const dStart = calcDistM(dropPos.lat, dropPos.lng, startPt[0], startPt[1]);
-      if (dStart <= thresholdM) {
-        target = { line: c, end: 'start', coord: startPt, dist: dStart, listRef: c.listRef };
-        break;
-      }
-      const dEnd = calcDistM(dropPos.lat, dropPos.lng, endPt[0], endPt[1]);
-      if (dEnd <= thresholdM) {
-        target = { line: c, end: 'end', coord: endPt, dist: dEnd, listRef: c.listRef };
-        break;
-      }
-    }
-
+    // Tempel rapi ke titik ODP / ODC / Pelanggan terdekat tanpa memunculkan popup sambung kabel
+    const target = findNearestPinSnapTarget(dropPos, 20);
     if (!target) return;
 
-    // Snap koordinat persis ke ujung kabel tujuan
     const targetIdx = whichEnd === 'start' ? 0 : currentCoords.length - 1;
     currentCoords[targetIdx] = [target.coord[0], target.coord[1]];
     if (editPolyline) editPolyline.setLatLngs(currentCoords);
     if (updateHandles) updateHandles();
-
-    // POP UP SAMBUNG KABEL
-    Swal.fire({
-      title: '🔗 Sambung Kabel?',
-      html: `
-        <div style="font-family:'Segoe UI',Inter,sans-serif; font-size:13px; color:#1e293b; text-align:center;">
-          <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:12px; margin-bottom:12px;">
-            <div style="font-size:11px; font-weight:800; color:#16a34a; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">⚡ Deteksi Ujung Kabel Berdekatan</div>
-            <div style="font-weight:700; color:#0f172a; font-size:14px; margin-bottom:2px;">
-              ${escapeHtml(line.name || 'Kabel Saat Ini')}
-            </div>
-            <div style="color:#16a34a; font-size:16px; margin:2px 0;">⬇️ 🔗 ⬇️</div>
-            <div style="font-weight:700; color:#0f172a; font-size:14px;">
-              ${escapeHtml(target.line.name || 'Kabel Tujuan')}
-            </div>
-          </div>
-          Apakah Anda ingin <b>menyambungkan</b> kedua kabel ini menjadi satu kesatuan jalur?
-        </div>
-      `,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: '⚡ Ya, Sambung Kabel!',
-      cancelButtonText: 'Batal',
-      confirmButtonColor: '#10b981',
-      cancelButtonColor: '#64748b',
-      reverseButtons: true
-    }).then((res) => {
-      if (res.isConfirmed) {
-        // JALANKAN ANIMASI PENYAMBUNGAN KABEL (ELECTRIC WELDING FLASH & SPARK)
-        window.gisPlayCableMergeAnimation(target.coord, () => {
-          window.gisExecuteMergeTwoCables(line, whichEnd, target.line, target.end, currentCoords, cableType);
-        });
-      }
-    });
   };
 
   // ANIMASI PENYAMBUNGAN KABEL
@@ -6203,25 +6266,51 @@
     };
 
     if (mode === 'replace') {
-      S.data.odcs = parsed.odcs;
-      S.data.odps = parsed.odps;
-      S.data.pelanggans = parsed.pelanggans;
-      S.data.feederLines = parsed.feederLines;
-      S.data.distLines = parsed.distLines;
-      S.data.dropLines = parsed.dropLines;
-      S.data.cutPoints = [];
-      S.data.uploadedFiles = [fileRecord];
-    } else {
-      S.data.odcs = [...(S.data.odcs || []), ...parsed.odcs];
-      S.data.odps = [...(S.data.odps || []), ...parsed.odps];
-      S.data.pelanggans = window.deduplicatePelanggans
-        ? window.deduplicatePelanggans([...(S.data.pelanggans || []), ...parsed.pelanggans])
-        : [...(S.data.pelanggans || []), ...parsed.pelanggans];
-      S.data.feederLines = [...(S.data.feederLines || []), ...parsed.feederLines];
-      S.data.distLines = [...(S.data.distLines || []), ...parsed.distLines];
-      S.data.dropLines = [...(S.data.dropLines || []), ...parsed.dropLines];
-      S.data.uploadedFiles = [...(S.data.uploadedFiles || []), fileRecord];
+      Swal.fire({
+        title: '⚠️ Ganti Seluruh Isi Peta?',
+        html: `Pilihan ini akan <b>menghapus seluruh pin & jalur kabel yang ada di peta saat ini</b> lalu menggantinya hanya dengan isi file <b>${escapeHtml(fileName)}</b>.<br><br>Jika hanya ingin menambah tanpa menghapus data lama, pilih <b>Simpan & Gabungkan</b>.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Ganti Seluruh Peta',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b'
+      }).then((confirmRes) => {
+        if (!confirmRes.isConfirmed) return;
+        S.data.odcs = parsed.odcs;
+        S.data.odps = parsed.odps;
+        S.data.pelanggans = parsed.pelanggans;
+        S.data.feederLines = parsed.feederLines;
+        S.data.distLines = parsed.distLines;
+        S.data.dropLines = parsed.dropLines;
+        S.data.cutPoints = [];
+        S.data.uploadedFiles = [fileRecord];
+
+        window.gisCancelKmlPreview(true);
+        saveLocalData();
+        populateDesaFilter();
+        renderAllLayers();
+
+        Swal.fire({
+          icon: 'success',
+          title: '🔄 Seluruh Data Peta Diganti!',
+          text: `${totalItems} data dari "${fileName}" kini menjadi isi peta.`,
+          timer: 2600,
+          showConfirmButton: false
+        });
+      });
+      return;
     }
+
+    S.data.odcs = [...(S.data.odcs || []), ...parsed.odcs];
+    S.data.odps = [...(S.data.odps || []), ...parsed.odps];
+    S.data.pelanggans = window.deduplicatePelanggans
+      ? window.deduplicatePelanggans([...(S.data.pelanggans || []), ...parsed.pelanggans])
+      : [...(S.data.pelanggans || []), ...parsed.pelanggans];
+    S.data.feederLines = [...(S.data.feederLines || []), ...parsed.feederLines];
+    S.data.distLines = [...(S.data.distLines || []), ...parsed.distLines];
+    S.data.dropLines = [...(S.data.dropLines || []), ...parsed.dropLines];
+    S.data.uploadedFiles = [...(S.data.uploadedFiles || []), fileRecord];
 
     window.gisCancelKmlPreview(true);
     saveLocalData();
@@ -6230,8 +6319,8 @@
 
     Swal.fire({
       icon: 'success',
-      title: mode === 'replace' ? '🔄 Data Peta Berhasil Diganti!' : '✅ Data KML/KMZ Berhasil Disimpan!',
-      text: `${totalItems} data dari "${fileName}" telah disimpan ke peta.`,
+      title: '✅ Data KML/KMZ Berhasil Disimpan!',
+      text: `${totalItems} data dari "${fileName}" telah digabungkan ke peta.`,
       timer: 2600,
       showConfirmButton: false
     });
@@ -6310,8 +6399,9 @@
           ✅ Simpan & Gabungkan
         </button>
         <button type="button" onclick="window.gisCommitKmlPreview('replace')"
-          style="background:#ea580c; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;">
-          🔄 Simpan & Ganti Semua
+          style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;"
+          title="Hapus semua data peta lama dan ganti hanya dengan file ini">
+          🔄 Ganti Seluruh Peta
         </button>
         <button type="button" onclick="window.gisCancelKmlPreview()"
           style="background:#475569; color:#fff; border:none; border-radius:8px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer;">
