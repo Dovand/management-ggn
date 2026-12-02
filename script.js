@@ -3348,7 +3348,7 @@ async function renderPsb() {
             <td>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
                     ${techDisplay}
-                    ${(!isClosed || (currentUser && (currentUser.role === 'admin' || currentUser.username === 'admin'))) ? `
+                    ${(!isClosed || (function(){ try { const u = JSON.parse(localStorage.getItem('user_session') || '{}'); return u.role === 'admin' || u.username === 'admin'; } catch(e) { return false; } })()) ? `
                         <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" title="Ganti / Tambah Teknisi" style="padding:2px 6px;font-size:12px;"><i class="fas fa-exchange-alt" style="color:#2563eb;"></i></button>
                         <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); addTicketTech('${t.id}'); return false;" title="Tambah Teknisi" style="padding:2px 6px;font-size:12px;"><i class="fas fa-plus-circle" style="color:#16a34a;"></i></button>
                     ` : ''}
@@ -11342,7 +11342,7 @@ function renderTickets(data = null, page = 1) {
         <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
             ${techDisplay}
         </div>
-        ${(!isClosed || (currentUser && (currentUser.role === 'admin' || currentUser.username === 'admin'))) ? `
+        ${(!isClosed || (function(){ try { const u = JSON.parse(localStorage.getItem('user_session') || '{}'); return u.role === 'admin' || u.username === 'admin'; } catch(e) { return false; } })()) ? `
             <div style="display:flex;gap:4px;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" title="Ganti Teknisi" style="padding:2px 6px;font-size:12px;">
                     <i class="fas fa-exchange-alt" style="color:#2563eb;"></i>
