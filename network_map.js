@@ -1417,9 +1417,11 @@
           const dupIdx = seen.findIndex(s => {
             const sameName = cleanName && s.name && cleanName === s.name;
             const d = Math.hypot(p.lat - s.lat, p.lng - s.lng);
-            const sameCoord = d < 0.00025; // ~25 meter
+            const sameCoord = d < 0.00015; // ~15 meter (lokasi rumah yang sama persis)
             const sameId = hasRealId && s.id && p.id === s.id;
-            return sameId || (sameName && sameCoord);
+            // HANYA anggap duplikat jika berada di koordinat yang SAMA (<= 15m)!
+            // JANGAN pernah hapus pin pelanggan yang berada di rumah/lokasi berbeda meskipun namanya sama!
+            return sameCoord && (sameName || sameId);
           });
 
           if (dupIdx === -1) {
@@ -1476,9 +1478,10 @@
               }
 
               const cust = S.data.pelanggans.find(p => {
-                const sameName = p.nama && p.nama.trim().toUpperCase() === cleanSpName;
-                const sameCoord = coord && Math.hypot(p.lat - coord.lat, p.lng - coord.lng) < 0.00025;
-                return sameName || sameCoord;
+                const sameCoord = coord && Math.hypot(p.lat - coord.lat, p.lng - coord.lng) < 0.0002;
+                const spId = (sp.id_pelanggan || sp.id || '').trim();
+                const sameId = spId && p.id && p.id.trim().toLowerCase() === spId.toLowerCase();
+                return sameCoord || sameId;
               });
 
               if (cust) {
@@ -1804,7 +1807,7 @@
             S.data.uploadedFiles = Array.isArray(parsed.uploadedFiles) ? parsed.uploadedFiles : (S.data.uploadedFiles || []);
 
             populateDesaFilter();
-        renderAllLayers();
+            renderAllLayers();
             updateStatsBadge();
             try { localStorage.setItem('mahawira_map_network_cache_v2', JSON.stringify({ data: parsed, ts: lastKnownMapUpdateTs })); } catch (_) { }
 
@@ -1845,7 +1848,7 @@
         }
       }
       const m = String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/RTL\/[0-9a-zA-Z\-_\/]+)\b/i) ||
-                String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/[0-9a-zA-Z\-_\/]{3,})\b/i);
+        String(comm).match(/\b([0-9a-zA-Z\-_]{1,10}\/[0-9a-zA-Z\-_\/]{3,})\b/i);
       return m ? m[1].trim() : '';
     }
 
@@ -1929,9 +1932,9 @@
       if (hasFormalId) {
         // PIN SUDAH PUNYA ID RESMI: WAJIB COCOKKAN HANYA BERDASARKAN ID (TIDAK BOLEH NYASAR KE NAMA ORANG LAIN!)
         const candExact = clientsByCommentId.get(cleanId) ||
-                          clientsByCommentId.get(kId) ||
-                          clientsByUser.get(cleanId) ||
-                          clientsByUser.get(kId);
+          clientsByCommentId.get(kId) ||
+          clientsByUser.get(cleanId) ||
+          clientsByUser.get(kId);
         if (candExact && !claimedClients.has(candExact.pppoe_user)) {
           m = candExact;
         }
@@ -2832,9 +2835,9 @@
   function buildCustomerPopupHtml(c) {
     const admin = isAdmin();
     const isConn = c.hasDropcore !== false;
-    
+
     // AMBIL ID RESMI DARI COMMENT PPPOE MIKROTIK atau User PPPoE atau Pin
-    const commId = c.modemData?.customer_id || (c.modemData?.raw_comment ? (function(r){
+    const commId = c.modemData?.customer_id || (c.modemData?.raw_comment ? (function (r) {
       const parts = String(r).split(/[\x7c,]/);
       for (const p of parts) {
         const s = p.trim();
@@ -4420,7 +4423,7 @@
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); } catch (_) {}
+        try { document.execCommand('copy'); } catch (_) { }
         document.body.removeChild(ta);
         onDone();
       });
@@ -4431,7 +4434,7 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
+      try { document.execCommand('copy'); } catch (_) { }
       document.body.removeChild(ta);
       onDone();
     }
@@ -4853,7 +4856,7 @@
 
           saveLocalData();
           populateDesaFilter();
-        renderAllLayers();
+          renderAllLayers();
           Swal.fire({ icon: 'success', title: 'Kabel Berhasil Disimpan!', timer: 1800, showConfirmButton: false });
         }
       });
@@ -6485,7 +6488,7 @@
     if (allLatLngs.length > 0) {
       try {
         S.map.fitBounds(L.latLngBounds(allLatLngs), { padding: [50, 50], maxZoom: 17 });
-      } catch (_) {}
+      } catch (_) { }
     }
 
     // Tampilkan floating bar Preview di atas peta
@@ -6595,7 +6598,7 @@
     if (allLatLngs.length > 0) {
       try {
         S.map.fitBounds(L.latLngBounds(allLatLngs), { padding: [55, 55], maxZoom: 17 });
-      } catch (_) {}
+      } catch (_) { }
     }
 
     const container = document.getElementById('gisMapContainer') || document.body;
@@ -6656,11 +6659,11 @@
         </div>
         <div id="gisKmlManagerList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; text-align:left;">
           ${files.slice().reverse().map(f => {
-            const dt = f.uploadedAt ? new Date(f.uploadedAt).toLocaleString('id-ID') : '-';
-            const c = f.counts || {};
-            const kabelCount = (c.feederLines || 0) + (c.distLines || 0) + (c.dropLines || 0);
-            const fname = f.name || f.id;
-            return `
+        const dt = f.uploadedAt ? new Date(f.uploadedAt).toLocaleString('id-ID') : '-';
+        const c = f.counts || {};
+        const kabelCount = (c.feederLines || 0) + (c.distLines || 0) + (c.dropLines || 0);
+        const fname = f.name || f.id;
+        return `
               <div class="gis-kml-file-row" data-filename="${escapeHtml(fname)}"
                 style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
                 <div style="min-width:0;">
@@ -6685,7 +6688,7 @@
                 </div>
               </div>
             `;
-          }).join('')}
+      }).join('')}
         </div>
         <div id="gisKmlManagerNoMatch" style="display:none; padding:16px; text-align:center; color:#64748b; font-size:12px;">
           Tidak ada file KML/KMZ yang cocok dengan pencarian.
