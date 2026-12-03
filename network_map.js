@@ -2032,6 +2032,11 @@
   }
 
   async function syncModemStatusWithMap() {
+    // 0. Jika daftar modem sudah ada di memori, langsung terapkan seketika (0ms) agar pin yang baru diedit langsung berubah warna (Hijau/Merah)
+    if (Array.isArray(window.allModemList) && window.allModemList.length > 0) {
+      applyModemClientsToMap(window.allModemList);
+    }
+
     // 1. Prioritas Utama: Muat instant static cache (~30ms di HP / Vercel)
     if (!window.__gisCacheLoaded) {
       try {
@@ -4989,6 +4994,9 @@
 
     saveLocalData();
     if (currentType === 'pelanggan' || targetType === 'pelanggan') {
+      if (Array.isArray(window.allModemList) && window.allModemList.length > 0) {
+        applyModemClientsToMap(window.allModemList);
+      }
       if (typeof syncModemStatusWithMap === 'function') {
         syncModemStatusWithMap();
       }
