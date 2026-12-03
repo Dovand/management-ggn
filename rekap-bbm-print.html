@@ -1521,7 +1521,7 @@
         activeBatchId = batchId;
         const nowIso = new Date().toISOString();
 
-        const claimInserts = [];
+        const claimInsertsMap = new Map();
         bbmData.forEach((row) => {
           const rowNominal = row.nominal || 0;
           let rawTids = [];
@@ -1531,25 +1531,40 @@
           rawTids.forEach(tid => {
             const cleanT = String(tid).trim();
             if (cleanT && cleanT !== '-') {
-              claimInserts.push({
-                setting_key: 'bbm_claim_' + cleanT,
-                setting_value: JSON.stringify({
-                  ticketId: cleanT,
-                  batchId: batchId,
-                  tim: row.tim,
-                  nominal: rowNominal,
-                  tgl: row.tgl,
-                  paidAt: nowIso,
-                  paidBy: defaultAdmin
-                }),
-                setting_type: 'json',
-                updated_at: nowIso
-              });
+              const sKey = 'bbm_claim_' + cleanT;
+              const prev = claimInsertsMap.get(sKey);
+              if (prev) {
+                // Jika 1 tiket dikerjakan lebih dari 1 tim, gabungkan agar tidak ada duplicate setting_key di upsert PostgreSQL!
+                try {
+                  const prevVal = JSON.parse(prev.setting_value);
+                  const mergedTim = prevVal.tim && !String(prevVal.tim).includes(row.tim)
+                    ? `${prevVal.tim} | ${row.tim}`
+                    : (prevVal.tim || row.tim);
+                  prevVal.tim = mergedTim;
+                  prevVal.nominal = (Number(prevVal.nominal) || 0) + (Number(rowNominal) || 0);
+                  prev.setting_value = JSON.stringify(prevVal);
+                } catch (_) {}
+              } else {
+                claimInsertsMap.set(sKey, {
+                  setting_key: sKey,
+                  setting_value: JSON.stringify({
+                    ticketId: cleanT,
+                    batchId: batchId,
+                    tim: row.tim,
+                    nominal: rowNominal,
+                    tgl: row.tgl,
+                    paidAt: nowIso,
+                    paidBy: defaultAdmin
+                  }),
+                  setting_type: 'json',
+                  updated_at: nowIso
+                });
+              }
             }
           });
         });
 
-        claimInserts.push({
+        claimInsertsMap.set('bbm_batch_' + batchId, {
           setting_key: 'bbm_batch_' + batchId,
           setting_value: JSON.stringify({
             batchId: batchId,
@@ -1564,6 +1579,8 @@
           setting_type: 'json',
           updated_at: nowIso
         });
+
+        const claimInserts = Array.from(claimInsertsMap.values());
 
         if (window.sb && claimInserts.length > 0) {
           const { error: upsertErr } = await window.sb.from('app_settings').upsert(claimInserts, { onConflict: 'setting_key' });
