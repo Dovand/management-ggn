@@ -5264,30 +5264,48 @@
     const cleanTarget = targetStr.replace(/[^a-z0-9]/gi, '').toLowerCase();
 
     if (type === 'pelanggan') {
-      item = S.data.pelanggans.find(p => {
-        if (!p) return false;
-        if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
-        if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
-        const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
-        return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
-      });
-
-      // Fallback mutlak via koordinat jika nama atau ID memiliki karakter khusus/berubah
-      if (!item && lat != null && lng != null) {
-        const nLat = parseFloat(lat);
-        const nLng = parseFloat(lng);
-        if (!isNaN(nLat) && !isNaN(nLng)) {
-          let minD = Infinity;
-          let best = null;
-          S.data.pelanggans.forEach(p => {
-            const d = Math.hypot(p.lat - nLat, p.lng - nLng);
-            if (d < 0.001 && d < minD) {
-              minD = d;
-              best = p;
-            }
-          });
-          if (best) item = best;
+      // PRIORITAS 0: Gunakan referensi objek pin PERSIS yang sedang dibuka popup-nya (anti salah sasaran pada pin dobel!)
+      const nLat = lat != null ? parseFloat(lat) : NaN;
+      const nLng = lng != null ? parseFloat(lng) : NaN;
+      if (S.lastTargetCust && S.data.pelanggans.includes(S.lastTargetCust)) {
+        const ref = S.lastTargetCust;
+        const coordOk = isNaN(nLat) || isNaN(nLng) || Math.hypot(ref.lat - nLat, ref.lng - nLng) < 0.00005;
+        const idOrNameOk = !targetStr || String(ref.id || '') === targetStr || String(ref.nama || '') === targetStr || decodeHtmlEntities(ref.nama || '') === targetStr;
+        if (coordOk && idOrNameOk) {
+          item = ref;
         }
+      }
+
+      // PRIORITAS 1: Cocokkan koordinat (lat, lng) + ID/Nama yang paling persis
+      if (!item && !isNaN(nLat) && !isNaN(nLng)) {
+        let bestScore = -1;
+        let bestDist = Infinity;
+        let best = null;
+        S.data.pelanggans.forEach(p => {
+          if (!p) return;
+          const d = Math.hypot(p.lat - nLat, p.lng - nLng);
+          if (d >= 0.0002) return;
+          let score = 0;
+          if (targetStr && String(p.id || '') === targetStr) score += 10;
+          if (targetStr && (String(p.nama || '') === targetStr || decodeHtmlEntities(p.nama || '') === targetStr)) score += 5;
+          if (score > bestScore || (score === bestScore && d < bestDist)) {
+            bestScore = score;
+            bestDist = d;
+            best = p;
+          }
+        });
+        if (best) item = best;
+      }
+
+      // Fallback via ID / Nama hanya jika koordinat tidak tersedia
+      if (!item) {
+        item = S.data.pelanggans.find(p => {
+          if (!p) return false;
+          if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
+          if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
+          const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
+          return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
+        });
       }
     } else if (type === 'odp') {
       item = S.data.odps.find(o => o.name === targetStr || o.id === targetStr || (o.name && decodeHtmlEntities(o.name) === targetStr));
@@ -5483,39 +5501,62 @@
     const targetStr = decodeHtmlEntities(String(identifier || '')).trim();
     const cleanTarget = targetStr.replace(/[^a-z0-9]/gi, '').toLowerCase();
 
-    let target = S.data.pelanggans.find(p => {
-      if (!p) return false;
-      if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
-      if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
-      const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
-      return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
-    });
+    let target = null;
+    const nLat = lat != null ? parseFloat(lat) : NaN;
+    const nLng = lng != null ? parseFloat(lng) : NaN;
 
-    if (!target && lat != null && lng != null) {
-      const nLat = parseFloat(lat);
-      const nLng = parseFloat(lng);
-      if (!isNaN(nLat) && !isNaN(nLng)) {
-        let minD = Infinity;
-        let best = null;
-        S.data.pelanggans.forEach(p => {
-          const d = Math.hypot(p.lat - nLat, p.lng - nLng);
-          if (d < 0.001 && d < minD) {
-            minD = d;
-            best = p;
-          }
-        });
-        if (best) target = best;
+    // PRIORITAS 0: Hapus PERSIS objek pin yang sedang dibuka popup-nya (anti salah hapus pada pin dobel!)
+    if (S.lastTargetCust && S.data.pelanggans.includes(S.lastTargetCust)) {
+      const ref = S.lastTargetCust;
+      const coordOk = isNaN(nLat) || isNaN(nLng) || Math.hypot(ref.lat - nLat, ref.lng - nLng) < 0.00005;
+      const idOrNameOk = !targetStr || String(ref.id || '') === targetStr || String(ref.nama || '') === targetStr || decodeHtmlEntities(ref.nama || '') === targetStr;
+      if (coordOk && idOrNameOk) {
+        target = ref;
       }
     }
 
+    // PRIORITAS 1: Cocokkan koordinat (lat, lng) + ID/Nama yang paling persis
+    if (!target && !isNaN(nLat) && !isNaN(nLng)) {
+      let bestScore = -1;
+      let bestDist = Infinity;
+      let best = null;
+      S.data.pelanggans.forEach(p => {
+        if (!p) return;
+        const d = Math.hypot(p.lat - nLat, p.lng - nLng);
+        if (d >= 0.0002) return;
+        let score = 0;
+        if (targetStr && String(p.id || '') === targetStr) score += 10;
+        if (targetStr && (String(p.nama || '') === targetStr || decodeHtmlEntities(p.nama || '') === targetStr)) score += 5;
+        if (score > bestScore || (score === bestScore && d < bestDist)) {
+          bestScore = score;
+          bestDist = d;
+          best = p;
+        }
+      });
+      if (best) target = best;
+    }
+
+    // Fallback via ID / Nama hanya jika koordinat tidak tersedia
+    if (!target) {
+      target = S.data.pelanggans.find(p => {
+        if (!p) return false;
+        if (p.id && (p.id === targetStr || p.id.toLowerCase() === cleanTarget || p.id.replace(/[^a-z0-9]/gi, '').toLowerCase() === cleanTarget)) return true;
+        if (p.nama && (p.nama === targetStr || decodeHtmlEntities(p.nama) === targetStr)) return true;
+        const pCleanNama = decodeHtmlEntities(p.nama || '').trim().toLowerCase();
+        return pCleanNama && (pCleanNama === cleanTarget || pCleanNama.replace(/[^a-z0-9]/gi, '') === cleanTarget);
+      });
+    }
+
     const dispName = target ? (target.nama || target.id) : identifier;
+    const dispId = target && target.id && !String(target.id).startsWith('plg_') && target.id !== '-' ? target.id : '(Tanpa ID)';
+    const dispOdp = target && target.odp ? target.odp : '-';
     Swal.fire({
       title: 'Hapus Pelanggan?',
-      text: `Hapus ${dispName}? Kabel yang terhubung akan tetap aman di posisinya.`,
+      html: `Hapus <b>${escapeHtml(dispName)}</b><br><span style="font-size:12px;color:#475569;">ID: <b>${escapeHtml(dispId)}</b> &bull; ODP: <b>${escapeHtml(dispOdp)}</b></span><br><br><span style="font-size:11.5px;color:#64748b;">Kabel yang terhubung tetap aman di posisinya (bisa dibatalkan lewat tombol Undo).</span>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#dc2626',
-      confirmButtonText: 'Ya, Hapus!'
+      confirmButtonText: 'Ya, Hapus Pin Ini!'
     }).then(res => {
       if (res.isConfirmed) {
         if (target) {
@@ -5523,9 +5564,24 @@
         } else {
           S.data.pelanggans = S.data.pelanggans.filter(p => p.id !== identifier && p.nama !== identifier);
         }
+        S.selectedTargetCoord = null;
+        S.lastTargetCust = null;
+        if (typeof window.gisCloseCustomerDetailModal === 'function') window.gisCloseCustomerDetailModal();
+        if (S.layers.searchPin) S.layers.searchPin.clearLayers();
+        if (S.map) S.map.closePopup();
+
         saveLocalData();
         populateDesaFilter();
         renderAllLayers();
+
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `🗑️ ${dispName} (${dispId}) dihapus`,
+          showConfirmButton: false,
+          timer: 1800
+        });
       }
     });
   };
