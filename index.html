@@ -56,7 +56,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="network_map.js?v=20261204-6" defer></script>
+    <script src="network_map.js?v=20261204-7" defer></script>
     <script src="script.js?v=20261202-2" defer></script>
     <script src="klaim-bbm.js?v=20261203-1" defer></script>
     <script src="server_management.js?v=20261122-01" defer></script>
@@ -4463,9 +4463,10 @@
                             title="Potong jalur kabel di titik tertentu tanpa menghilangkannya">
                             <i class="fas fa-cut" style="color:#ef4444;"></i> Cut Kabel
                         </button>
-                        <button class="gis-tool-btn gis-admin-only" onclick="window.gisUndoLastCable()"
-                            title="Batalkan atau hapus jalur kabel terakhir">
-                            <i class="fas fa-undo" style="color:#ea580c;"></i> Undo Kabel
+                        <button id="gisUndoAllBtn" class="gis-tool-btn gis-admin-only" onclick="window.gisUndoLastAction()"
+                            style="background:#fff7ed; border-color:#fdba74; color:#c2410c; font-weight:700;"
+                            title="Undo / Batalkan perubahan terakhir (Hapus Pin, Edit Pin, Tambah Pin, Kabel, KML — atau tekan Ctrl+Z)">
+                            <i class="fas fa-undo" style="color:#ea580c;"></i> Undo
                         </button>
 
                         <!-- Otomasi PSB Sync (ADMIN ONLY) -->

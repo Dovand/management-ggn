@@ -47,6 +47,8 @@
     pelangganMarkerMap: new Map(),
     pendingKmlPreview: null,
     activeKmlViewId: null,
+    undoStack: [],
+    lastCommittedSnapshot: null,
     baseLayers: {},
     activeBaseLayer: 'hybrid',
     data: {
@@ -1519,6 +1521,11 @@
 
         populateDesaFilter();
         renderAllLayers();
+        if (typeof captureCurrentMapSnapshot === 'function') {
+          S.lastCommittedSnapshot = captureCurrentMapSnapshot();
+          S.undoStack = [];
+          if (typeof updateUndoBtnUi === 'function') updateUndoBtnUi();
+        }
         syncModemStatusWithMap();
         setInterval(syncModemStatusWithMap, 60000);
 
@@ -2161,8 +2168,124 @@
     saveLocalData();
   };
 
+  function captureCurrentMapSnapshot() {
+    if (!S.data) return null;
+    const cleanPelanggans = (S.data.pelanggans || []).map(p => {
+      if (!p) return p;
+      const { modemData, isModemDead, ...rest } = p;
+      return rest;
+    });
+    return JSON.stringify({
+      odcs: S.data.odcs || [],
+      odps: S.data.odps || [],
+      pelanggans: cleanPelanggans,
+      closures: S.data.closures || [],
+      lainnya: S.data.lainnya || [],
+      feederLines: S.data.feederLines || [],
+      distLines: S.data.distLines || [],
+      dropLines: S.data.dropLines || [],
+      cutPoints: S.data.cutPoints || [],
+      uploadedFiles: S.data.uploadedFiles || []
+    });
+  }
+
+  function updateUndoBtnUi() {
+    const btn = document.getElementById('gisUndoAllBtn');
+    if (!btn) return;
+    const n = (S.undoStack || []).length;
+    btn.innerHTML = n > 0
+      ? `<i class="fas fa-undo" style="color:#ea580c;"></i> Undo (${n})`
+      : `<i class="fas fa-undo" style="color:#94a3b8;"></i> Undo`;
+    btn.style.opacity = n > 0 ? '1' : '0.65';
+  }
+
+  window.gisUndoLastAction = function () {
+    if (!isAdmin()) {
+      Swal.fire('Akses Dibatasi', 'Hanya Admin yang dapat melakukan Undo!', 'warning');
+      return;
+    }
+    if (!S.undoStack || S.undoStack.length === 0) {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'info',
+        title: 'Belum ada perubahan yang bisa di-Undo',
+        showConfirmButton: false,
+        timer: 1800
+      });
+      return;
+    }
+
+    const prevSnapStr = S.undoStack.pop();
+    try {
+      const prev = JSON.parse(prevSnapStr);
+      S.data.odcs = prev.odcs || [];
+      S.data.odps = prev.odps || [];
+      S.data.pelanggans = prev.pelanggans || [];
+      S.data.closures = prev.closures || [];
+      S.data.lainnya = prev.lainnya || [];
+      S.data.feederLines = prev.feederLines || [];
+      S.data.distLines = prev.distLines || [];
+      S.data.dropLines = prev.dropLines || [];
+      S.data.cutPoints = prev.cutPoints || [];
+      S.data.uploadedFiles = prev.uploadedFiles || [];
+
+      S.lastCommittedSnapshot = prevSnapStr;
+      updateUndoBtnUi();
+
+      if (S.map) S.map.closePopup();
+      if (typeof window.gisCloseCustomerDetailModal === 'function') window.gisCloseCustomerDetailModal();
+      if (Array.isArray(window.allModemList) && window.allModemList.length > 0) {
+        applyModemClientsToMap(window.allModemList);
+      }
+
+      S.__isUndoing = true;
+      saveLocalData();
+      populateDesaFilter();
+      renderAllLayers();
+
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: `↩️ Perubahan terakhir dibatalkan! (sisa Undo: ${S.undoStack.length})`,
+        showConfirmButton: false,
+        timer: 2000
+      });
+    } catch (e) {
+      Swal.fire('Gagal Undo', e.message, 'error');
+    }
+  };
+
+  // Shortcut Ctrl+Z untuk Undo cepat di peta
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const mapEl = document.getElementById('gisMapContainer');
+      if (mapEl && mapEl.offsetParent !== null && isAdmin() && S.undoStack && S.undoStack.length > 0) {
+        e.preventDefault();
+        window.gisUndoLastAction();
+      }
+    }
+  });
+
   async function saveLocalData() {
     if (!S.data) return;
+
+    // Catat snapshot sebelum perubahan ke Undo Stack (maks 25 langkah) untuk SEMUA aksi peta!
+    const isUndoCall = !!S.__isUndoing;
+    S.__isUndoing = false;
+    const nextSnap = captureCurrentMapSnapshot();
+    if (!isUndoCall && S.lastCommittedSnapshot && nextSnap && S.lastCommittedSnapshot !== nextSnap) {
+      if (!S.undoStack) S.undoStack = [];
+      S.undoStack.push(S.lastCommittedSnapshot);
+      if (S.undoStack.length > 25) S.undoStack.shift();
+      S.lastCommittedSnapshot = nextSnap;
+      updateUndoBtnUi();
+    } else if (nextSnap && !S.lastCommittedSnapshot) {
+      S.lastCommittedSnapshot = nextSnap;
+    }
 
     // Kunci sinkronisasi dari perangkat lain SEGERA agar edit/hapus lokal tidak pernah ditimpa balik!
     isMapSaving = true;
