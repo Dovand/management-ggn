@@ -5039,6 +5039,8 @@
       else if (currentType === 'lainnya') item.nama = upper;
       item.lat = finalLat;
       item.lng = finalLng;
+      item.desa = resolvedDesa;
+      item.kec = resolvedDesa;
       Swal.fire({ icon: 'success', title: 'Perubahan Disimpan!', timer: 1600, showConfirmButton: false });
     }
 
@@ -5173,8 +5175,8 @@
               <input type="text" id="swalEditPinOdp" class="swal2-input" value="${escapeHtml(item.odp || '-')}" style="width:100%; margin:4px 0;">
             </div>
             <div style="margin-bottom:8px;">
-              <label style="font-weight:700;">Alamat:</label>
-              <input type="text" id="swalEditPinAlamat" class="swal2-input" value="${escapeHtml(item.alamat || '-')}" style="width:100%; margin:4px 0;">
+              <label style="font-weight:700;">Alamat / Desa:</label>
+              <input type="text" id="swalEditPinAlamat" class="swal2-input" value="${escapeHtml((item.alamat && item.alamat !== '-') ? item.alamat : (getCorrectKecamatan(item) || '-'))}" style="width:100%; margin:4px 0;">
             </div>
           ` : ''}
 
