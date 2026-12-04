@@ -5032,6 +5032,9 @@
       moveConnectedCables(oldLat, oldLng, finalLat, finalLng, item.name || item.nama);
     }
 
+    const resolvedDesa = getCorrectKecamatan({ lat: finalLat, lng: finalLng, odp: item.odp || upper, kec: item.kec, desa: item.desa }) || 'DESA SUKODONO';
+    let activePin = item;
+
     // Jika jenis pin berubah (contoh: dari ODP jadi ODC atau dari Pelanggan jadi ODP/ODC)
     if (targetType !== currentType) {
       if (currentType === 'odc') S.data.odcs = S.data.odcs.filter(x => x !== item);
@@ -5039,32 +5042,33 @@
       else if (currentType === 'pelanggan') S.data.pelanggans = S.data.pelanggans.filter(x => x !== item);
       else if (currentType === 'lainnya') S.data.lainnya = S.data.lainnya.filter(x => x !== item);
 
-      const resolvedDesa = getCorrectKecamatan({ lat: finalLat, lng: finalLng, odp: item.odp || upper, kec: item.kec, desa: item.desa }) || 'DESA SUKODONO';
       if (targetType === 'odc') {
         const finalName = upper.startsWith('ODC') ? upper : ('ODC-' + upper);
-        S.data.odcs.push({
+        activePin = {
           id: item.id || ('odc_' + Date.now()),
           name: finalName,
           lat: finalLat,
           lng: finalLng,
           desa: resolvedDesa,
           kec: resolvedDesa
-        });
+        };
+        S.data.odcs.push(activePin);
         Swal.fire({ icon: 'success', title: 'Berubah Menjadi Pin ODC!', text: `Pin "${finalName}" berhasil diubah menjadi ODC.`, timer: 2200, showConfirmButton: false });
       } else if (targetType === 'odp') {
         const finalName = (upper.startsWith('ODP') || upper.startsWith('LMJ/')) ? upper : ('ODP-' + upper);
-        S.data.odps.push({
+        activePin = {
           id: item.id || ('odp_' + Date.now()),
           name: finalName,
           lat: finalLat,
           lng: finalLng,
           desa: resolvedDesa,
           kec: resolvedDesa
-        });
+        };
+        S.data.odps.push(activePin);
         Swal.fire({ icon: 'success', title: 'Berubah Menjadi Pin ODP!', text: `Pin "${finalName}" berhasil diubah menjadi ODP.`, timer: 2200, showConfirmButton: false });
       } else if (targetType === 'pelanggan') {
-        const finalCustId = (newId !== null && String(newId).trim()) ? String(newId).trim() : (item.id || ('plg_' + Date.now()));
-        S.data.pelanggans.push({
+        const finalCustId = (newId !== null && String(newId).trim()) ? String(newId).trim().toUpperCase() : (item.id || ('plg_' + Date.now()));
+        activePin = {
           id: finalCustId,
           nama: upper,
           lat: finalLat,
@@ -5074,10 +5078,11 @@
           kec: resolvedDesa,
           alamat: item.alamat || '-',
           hasDropcore: item.hasDropcore || false
-        });
+        };
+        S.data.pelanggans.push(activePin);
         Swal.fire({ icon: 'success', title: 'Berubah Menjadi Pin Pelanggan!', text: `Pin "${upper}" berhasil diubah menjadi Pelanggan.`, timer: 2200, showConfirmButton: false });
       } else if (targetType === 'lainnya') {
-        S.data.lainnya.push({
+        activePin = {
           id: item.id || ('lainnya_' + Date.now()),
           nama: upper,
           lat: finalLat,
@@ -5085,7 +5090,8 @@
           type: 'Infrastruktur',
           desa: resolvedDesa,
           kec: resolvedDesa
-        });
+        };
+        S.data.lainnya.push(activePin);
       }
     } else {
       // Tipe sama, perbarui data nama & koordinat
@@ -5093,8 +5099,8 @@
       else if (currentType === 'pelanggan') {
         item.nama = upper;
         if (newId !== null) {
-          const trimmedId = String(newId).trim();
-          item.id = trimmedId ? trimmedId : (item.id || ('plg_' + Date.now()));
+          const trimmedId = String(newId).trim().toUpperCase();
+          item.id = trimmedId ? trimmedId : '';
         }
       }
       else if (currentType === 'lainnya') item.nama = upper;
@@ -5102,7 +5108,7 @@
       item.lng = finalLng;
       item.desa = resolvedDesa;
       item.kec = resolvedDesa;
-      Swal.fire({ icon: 'success', title: 'Perubahan Disimpan!', timer: 1600, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'Perubahan Disimpan!', timer: 1400, showConfirmButton: false });
     }
 
     saveLocalData();
@@ -5115,6 +5121,15 @@
       }
     }
     renderAllLayers();
+
+    // Langsung perbarui popup pin yang sedang terbuka di layar (0ms, tanpa perlu tutup-buka ulang!)
+    if (targetType === 'pelanggan' && activePin && typeof window.gisOpenCustomerDetailModal === 'function') {
+      window.gisOpenCustomerDetailModal(activePin);
+    } else if (targetType === 'odp' && activePin && typeof window.gisOpenOdpDetailModal === 'function') {
+      window.gisOpenOdpDetailModal(activePin);
+    } else if (S.map) {
+      S.map.closePopup();
+    }
   }
 
   // 3. UNIVERSAL PIN EDIT MODAL (PELANGGAN, ODP, ODC, LAINNYA)
