@@ -57440,6 +57440,17 @@
       "alamat": "DESA LEDOKTEMPURO",
       "hasDropcore": true,
       "sourceFileName": "export_2026_12_02-15_53_56.kmz"
+    },
+    {
+      "id": "1517/RTL/CHSN-11/01",
+      "nama": "SUSIYANTI",
+      "lat": -8.102509,
+      "lng": 113.23916,
+      "odp": "-",
+      "desa": "DESA KRASAK",
+      "kec": "DESA KRASAK",
+      "alamat": "DUSUN KRAJAN RT 001 RW 007 KRASAK",
+      "hasDropcore": true
     }
   ],
   "closures": [],

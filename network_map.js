@@ -1341,7 +1341,7 @@
 
       // 1. ULTRA-FAST LOCAL CACHE (5ms): Buka peta langsung seketika dari cache browser tanpa tunggu download
       try {
-        const cachedRaw = localStorage.getItem('mahawira_map_network_cache_v5');
+        const cachedRaw = localStorage.getItem('mahawira_map_network_cache_v6');
         if (cachedRaw) {
           const parsedCache = JSON.parse(cachedRaw);
           if (parsedCache && parsedCache.data && (parsedCache.data.pelanggans || parsedCache.data.odps)) {
@@ -1369,7 +1369,7 @@
               lastKnownMapUpdateTs = tsVal;
               console.log('☁️ [MAP GIS] Berhasil memuat data jaringan terbaru dari Supabase Cloud');
               try {
-                localStorage.setItem('mahawira_map_network_cache_v5', JSON.stringify({ data: json, ts: tsVal }));
+                localStorage.setItem('mahawira_map_network_cache_v6', JSON.stringify({ data: json, ts: tsVal }));
               } catch (_) { }
             }
           }
@@ -1386,7 +1386,7 @@
             json = await res.json();
             console.log('⚡ [MAP GIS] Memuat data jaringan dari disk CDN (~50ms)');
             try {
-              localStorage.setItem('mahawira_map_network_cache_v5', JSON.stringify({ data: json, ts: Date.now() }));
+              localStorage.setItem('mahawira_map_network_cache_v6', JSON.stringify({ data: json, ts: Date.now() }));
             } catch (_) { }
           }
         } catch (e) {
@@ -1805,7 +1805,7 @@
             populateDesaFilter();
             renderAllLayers();
             updateStatsBadge();
-            try { localStorage.setItem('mahawira_map_network_cache_v5', JSON.stringify({ data: parsed, ts: lastKnownMapUpdateTs })); } catch (_) { }
+            try { localStorage.setItem('mahawira_map_network_cache_v6', JSON.stringify({ data: parsed, ts: lastKnownMapUpdateTs })); } catch (_) { }
 
             // Jika laptop sedang membuka peta di localhost, otomatis simpan juga ke file disk backend
             const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -2110,11 +2110,24 @@
           cutPoints: S.data.cutPoints || [],
           uploadedFiles: S.data.uploadedFiles || []
         };
+
+        // ANTI-WIPE GUARD: Cegah state peta kosong/belum selesai load menimpa seluruh database peta!
+        if (!S.__allowFullReplace && payload.odps.length < 10 && payload.pelanggans.length < 50 && payload.dropLines.length < 10) {
+          console.error('[MAP GIS] 🛑 DIBLOKIR: Mencegah penyimpanan data peta kosong/parsial ke server!', {
+            odps: payload.odps.length, pelanggans: payload.pelanggans.length, dropLines: payload.dropLines.length
+          });
+          if (syncBadge) {
+            syncBadge.innerHTML = '⚠️ <span class="sync-text">Data peta belum termuat penuh</span>';
+            syncBadge.style.color = '#dc2626';
+          }
+          return;
+        }
+        S.__allowFullReplace = false;
         const jsonStr = JSON.stringify(payload);
         const nowIso = new Date().toISOString();
         const nowTs = String(Date.now());
         lastKnownMapUpdateTs = nowTs;
-        try { localStorage.setItem('mahawira_map_network_cache_v5', JSON.stringify({ data: payload, ts: nowTs })); } catch (_) { }
+        try { localStorage.setItem('mahawira_map_network_cache_v6', JSON.stringify({ data: payload, ts: nowTs })); } catch (_) { }
 
         // 1. Simpan ke Supabase Cloud (onConflict: setting_key agar upsert selalu berhasil dan tersinkron ke semua perangkat)
         if (window.sb) {
