@@ -1334,6 +1334,8 @@
   // ============================================================================
   let lastKnownMapUpdateTs = '0';
   let isMapSyncing = false;
+  let isMapSaving = false;
+  let lastLocalSaveAt = 0;
 
   async function loadInitialData() {
     try {
@@ -1770,7 +1772,8 @@
 
   // Cek apakah ada perangkat lain (misal HP) yang baru saja mengedit atau menambah data
   async function checkCrossDeviceMapSync() {
-    if (isMapSyncing || !window.sb || S.activeTool) return;
+    // JANGAN pernah menimpa data lokal saat sedang menyimpan, ada debounce simpan aktif, atau baru saja menyimpan (<15 detik)!
+    if (isMapSyncing || isMapSaving || saveDebounceTimer || (Date.now() - lastLocalSaveAt < 15000) || !window.sb || S.activeTool) return;
     try {
       const { data: tsRow } = await window.sb
         .from('app_settings')
@@ -1778,9 +1781,12 @@
         .eq('setting_key', 'map_network_last_update')
         .maybeSingle();
 
-      if (tsRow && tsRow.setting_value && String(tsRow.setting_value) !== String(lastKnownMapUpdateTs)) {
-        console.log('🔄 [MAP GIS] Deteksi perubahan data dari perangkat lain (HP). Memperbarui map...');
-        lastKnownMapUpdateTs = String(tsRow.setting_value);
+      const remoteTs = Number(tsRow && tsRow.setting_value ? tsRow.setting_value : 0);
+      const localTs = Number(lastKnownMapUpdateTs || 0);
+
+      // HANYA tarik dari server jika timestamp server BENAR-BENAR LEBIH BARU (strictly >), BUKAN !==!
+      if (remoteTs > 0 && remoteTs > localTs && !isMapSaving && !saveDebounceTimer) {
+        console.log('🔄 [MAP GIS] Deteksi perubahan data lebih baru dari perangkat lain. Memperbarui map...');
         isMapSyncing = true;
 
         const { data: supaRow } = await window.sb
@@ -1789,9 +1795,16 @@
           .eq('setting_key', 'map_network_full')
           .maybeSingle();
 
+        // Cek ulang: jika user kebetulan baru saja mengedit/menghapus saat download berlangsung, BATALKAN timpa!
+        if (isMapSaving || saveDebounceTimer || (Date.now() - lastLocalSaveAt < 15000)) {
+          isMapSyncing = false;
+          return;
+        }
+
         if (supaRow && supaRow.setting_value) {
           const parsed = typeof supaRow.setting_value === 'string' ? JSON.parse(supaRow.setting_value) : supaRow.setting_value;
           if (parsed && (parsed.pelanggans || parsed.odps)) {
+            lastKnownMapUpdateTs = String(remoteTs);
             S.data.odcs = parsed.odcs || [];
             S.data.odps = parsed.odps || [];
             S.data.pelanggans = parsed.pelanggans || [];
@@ -1802,6 +1815,9 @@
             S.data.dropLines = parsed.dropLines || [];
             S.data.uploadedFiles = Array.isArray(parsed.uploadedFiles) ? parsed.uploadedFiles : (S.data.uploadedFiles || []);
 
+            if (Array.isArray(window.allModemList) && window.allModemList.length > 0) {
+              applyModemClientsToMap(window.allModemList);
+            }
             populateDesaFilter();
             renderAllLayers();
             updateStatsBadge();
@@ -1816,7 +1832,6 @@
                 body: typeof supaRow.setting_value === 'string' ? supaRow.setting_value : JSON.stringify(supaRow.setting_value)
               }).catch(() => { });
             }
-            // Sinkronisasi background tanpa popup / alert agar tidak mengganggu tampilan
           }
         }
         isMapSyncing = false;
@@ -2085,6 +2100,10 @@
   async function saveLocalData() {
     if (!S.data) return;
 
+    // Kunci sinkronisasi dari perangkat lain SEGERA agar edit/hapus lokal tidak pernah ditimpa balik!
+    isMapSaving = true;
+    lastLocalSaveAt = Date.now();
+
     // Tampilkan indikator status sinkronisasi di toolbar
     const syncBadge = document.getElementById('gisSyncStatusBadge');
     if (syncBadge) {
@@ -2097,11 +2116,20 @@
 
     if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
     saveDebounceTimer = setTimeout(async () => {
+      saveDebounceTimer = null;
+      isMapSaving = true;
       try {
+        // Buang modemData & isModemDead saat simpan agar ukuran file turun drastis (~1.5MB -> ~350KB) & simpan 4x lebih cepat!
+        const cleanPelanggans = (S.data.pelanggans || []).map(p => {
+          if (!p) return p;
+          const { modemData, isModemDead, ...rest } = p;
+          return rest;
+        });
+
         const payload = {
           odcs: S.data.odcs || [],
           odps: S.data.odps || [],
-          pelanggans: S.data.pelanggans || [],
+          pelanggans: cleanPelanggans,
           closures: S.data.closures || [],
           lainnya: S.data.lainnya || [],
           feederLines: S.data.feederLines || [],
@@ -2120,6 +2148,7 @@
             syncBadge.innerHTML = '⚠️ <span class="sync-text">Data peta belum termuat penuh</span>';
             syncBadge.style.color = '#dc2626';
           }
+          isMapSaving = false;
           return;
         }
         S.__allowFullReplace = false;
@@ -2127,6 +2156,7 @@
         const nowIso = new Date().toISOString();
         const nowTs = String(Date.now());
         lastKnownMapUpdateTs = nowTs;
+        lastLocalSaveAt = Date.now();
         try { localStorage.setItem('mahawira_map_network_cache_v6', JSON.stringify({ data: payload, ts: nowTs })); } catch (_) { }
 
         // 1. Simpan ke Supabase Cloud (onConflict: setting_key agar upsert selalu berhasil dan tersinkron ke semua perangkat)
@@ -2147,6 +2177,8 @@
           }, { onConflict: 'setting_key' });
           if (err2) throw err2;
         }
+
+        lastLocalSaveAt = Date.now();
 
         // 2. Simpan juga ke Server Lokal (hanya jika berjalan di localhost/127.0.0.1 via HTTP)
         const isLocalHost = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.protocol === 'http:';
@@ -2183,6 +2215,8 @@
             }
           }, 4000);
         }
+      } finally {
+        isMapSaving = false;
       }
     }, 350);
   }
