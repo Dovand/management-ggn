@@ -1612,9 +1612,72 @@
     }
   }
 
-  // Helper untuk menentukan Desa / Kelurahan yang tepat berdasarkan data desa, ODP, ID, alamat, atau koordinat
+  // Muat batas resmi 205 Desa/Kelurahan Lumajang agar penentuan Desa dari koordinat (lat, lng) 100% akurat!
+  let lumajangDesaPolygons = null;
+  let lumajangDesaLoading = false;
+  function loadLumajangDesaBoundaries() {
+    if (lumajangDesaPolygons || lumajangDesaLoading) return;
+    lumajangDesaLoading = true;
+    fetch('data/lumajang_desa_boundaries.json?v=20261204')
+      .then(r => r.ok ? r.json() : null)
+      .then(arr => {
+        if (Array.isArray(arr) && arr.length > 0) {
+          lumajangDesaPolygons = arr;
+          console.log(`[MAP GIS] ✅ Batas resmi ${arr.length} Desa/Kelurahan Lumajang termuat.`);
+        }
+      })
+      .catch(() => {})
+      .finally(() => { lumajangDesaLoading = false; });
+  }
+  loadLumajangDesaBoundaries();
+
+  function pointInDesaRing(lat, lng, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const yi = ring[i][0], xi = ring[i][1];
+      const yj = ring[j][0], xj = ring[j][1];
+      const intersect = ((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi + 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function findOfficialDesaByCoord(lat, lng) {
+    if (!lumajangDesaPolygons || isNaN(lat) || isNaN(lng) || lat === 0 || lng === 0) return '';
+    for (let i = 0; i < lumajangDesaPolygons.length; i++) {
+      const d = lumajangDesaPolygons[i];
+      if (d.bbox && (lat < d.bbox[0] || lat > d.bbox[1] || lng < d.bbox[2] || lng > d.bbox[3])) continue;
+      const rings = d.rings || [];
+      for (let r = 0; r < rings.length; r++) {
+        if (pointInDesaRing(lat, lng, rings[r])) return d.label || '';
+      }
+    }
+    // Fallback centroid terdekat jika berada persis di garis perbatasan desa
+    let bestLabel = '';
+    let bestDist = Infinity;
+    for (let i = 0; i < lumajangDesaPolygons.length; i++) {
+      const d = lumajangDesaPolygons[i];
+      const dist = Math.hypot(lat - d.lat, lng - d.lng);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestLabel = d.label || '';
+      }
+    }
+    return bestDist < 0.05 ? bestLabel : '';
+  }
+
+  // Helper untuk menentukan Desa / Kelurahan yang tepat berdasarkan batas resmi poligon koordinat (lat, lng)
   function getCorrectKecamatan(item) {
     if (!item) return '-';
+    const lat = Number(item.lat);
+    const lng = Number(item.lng);
+
+    // PRIORITAS 1: Cocokkan koordinat (lat, lng) dengan poligon resmi 205 Desa/Kelurahan Lumajang!
+    if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+      const exactDesa = findOfficialDesaByCoord(lat, lng);
+      if (exactDesa) return exactDesa;
+    }
+
     const rawDesa = String(item.desa || '').trim().toUpperCase();
     if (rawDesa && rawDesa !== '-' && !rawDesa.startsWith('KECAMATAN') && rawDesa !== 'KOTA' && rawDesa !== 'IMPORT') {
       return rawDesa;
@@ -1630,8 +1693,6 @@
     const nama = String(item.nama || '').toUpperCase();
     const rawAlamat = String(item.alamat || '').toUpperCase();
     const combined = `${odp} ${id} ${nama} ${rawKec} ${rawAlamat}`;
-    const lat = Number(item.lat);
-    const lng = Number(item.lng);
 
     // 1. Cek kode spesifik ODP / ID / Router
     if (combined.includes('RDG') || combined.includes('RANDUAGUNG')) {
