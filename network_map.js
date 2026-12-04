@@ -4807,18 +4807,16 @@
         item.lat = lat;
         item.lng = lng;
 
-        // Otomatis tarik ujung kabel yang terhubung ke lokasi baru!
-        moveConnectedCables(oldLat, oldLng, lat, lng, item.name || item.nama);
-
+        // Pindahkan HANYA pin saja; jalur kabel dibiarkan tetap di posisi semula!
         saveLocalData();
         populateDesaFilter();
         renderAllLayers();
 
         Swal.fire({
           icon: 'success',
-          title: '📍 Lokasi Berhasil Dipindahkan!',
-          text: `Posisi ${item.name || item.nama} & kabel terhubung berhasil diperbarui ke titik (${lat.toFixed(6)}, ${lng.toFixed(6)}).`,
-          timer: 2500,
+          title: '📍 Lokasi Pin Dipindahkan!',
+          text: `Posisi ${item.name || item.nama} diperbarui ke (${lat.toFixed(6)}, ${lng.toFixed(6)}). Jalur kabel tetap di posisi semula.`,
+          timer: 2200,
           showConfirmButton: false
         });
       }
@@ -5150,10 +5148,7 @@
     const finalLat = typeof newLat === 'number' && !isNaN(newLat) ? newLat : oldLat;
     const finalLng = typeof newLng === 'number' && !isNaN(newLng) ? newLng : oldLng;
 
-    // Jika koordinat bergeser, pindahkan semua kabel yang menempel pada pin ini
-    if (Math.abs(finalLat - oldLat) > 0.000001 || Math.abs(finalLng - oldLng) > 0.000001) {
-      moveConnectedCables(oldLat, oldLng, finalLat, finalLng, item.name || item.nama);
-    }
+    // Pindahkan HANYA pin saja; jalur kabel tidak ikut ditarik/dipindah!
 
     const resolvedDesa = getCorrectKecamatan({ lat: finalLat, lng: finalLng, odp: item.odp || upper, kec: item.kec, desa: item.desa }) || 'DESA SUKODONO';
     let activePin = item;
