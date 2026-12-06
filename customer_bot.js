@@ -365,6 +365,67 @@ const MASTER_ADMIN_IDS = new Set(['8351209898']);
 let registeredTechIds = new Set();
 let lastTechRefresh = 0;
 
+const registeredTechNameById = new Map();
+const techGpsVerifiedDate = new Map(); // fromId -> 'YYYY-MM-DD'
+const techGpsCacheByDate = new Map();  // 'YYYY-MM-DD' -> { [techName]: [{lat, lng, ts, isLive}] }
+
+function getTodayWibDateStr() {
+  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function calcGpsDistM(lat1, lng1, lat2, lng2) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function recordTechnicianGpsPoint(fromId, fallbackName, lat, lng, isLive = false) {
+  if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) return;
+  const today = getTodayWibDateStr();
+  const techName = registeredTechNameById.get(String(fromId)) || fallbackName || ('Teknisi ' + fromId);
+  techGpsVerifiedDate.set(String(fromId), today);
+
+  let dayMap = techGpsCacheByDate.get(today);
+  if (!dayMap) {
+    dayMap = {};
+    try {
+      const { data } = await sb.from('app_settings').select('setting_value').eq('setting_key', 'tech_gps_track_' + today).maybeSingle();
+      if (data && data.setting_value) {
+        dayMap = typeof data.setting_value === 'string' ? JSON.parse(data.setting_value) : data.setting_value;
+      }
+    } catch (_) {}
+    techGpsCacheByDate.set(today, dayMap);
+  }
+
+  if (!Array.isArray(dayMap[techName])) dayMap[techName] = [];
+  const arr = dayMap[techName];
+  const nowTs = Date.now();
+  const last = arr[arr.length - 1];
+
+  // Deduplikasi titik yang jaraknya < 35m dalam < 60 detik agar rute bersih
+  if (last && calcGpsDistM(last.lat, last.lng, lat, lng) < 35 && (nowTs - (last.ts || 0)) < 60000) {
+    last.ts = nowTs;
+    last.isLive = last.isLive || !!isLive;
+  } else {
+    arr.push({ lat: +lat.toFixed(6), lng: +lng.toFixed(6), ts: nowTs, isLive: !!isLive, telegramId: String(fromId) });
+    if (arr.length > 400) arr.shift();
+  }
+
+  try {
+    await sb.from('app_settings').upsert({
+      setting_key: 'tech_gps_track_' + today,
+      setting_value: JSON.stringify(dayMap),
+      setting_type: 'json',
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'setting_key' });
+    console.log(`[GPS TRACK] 📍 ${techName} (${today}): ${lat.toFixed(5)}, ${lng.toFixed(5)} [total=${arr.length}, live=${!!isLive}]`);
+  } catch (e) {
+    console.error('[GPS TRACK] Error saving GPS point:', e.message);
+  }
+}
+
 async function refreshRegisteredTechs() {
   if (Date.now() - lastTechRefresh < 60000 && registeredTechIds.size > 0) return;
   try {
@@ -372,8 +433,14 @@ async function refreshRegisteredTechs() {
     if (data && data.setting_value) {
       const parsed = typeof data.setting_value === 'string' ? JSON.parse(data.setting_value) : data.setting_value;
       const ids = new Set();
-      Object.values(parsed).forEach(val => {
-        if (val) ids.add(String(val).trim());
+      Object.entries(parsed).forEach(([techNameKey, val]) => {
+        if (val) {
+          const cleanId = String(val).trim();
+          ids.add(cleanId);
+          if (techNameKey && !registeredTechNameById.has(cleanId)) {
+            registeredTechNameById.set(cleanId, String(techNameKey).trim());
+          }
+        }
       });
       MASTER_ADMIN_IDS.forEach(id => ids.add(id));
       registeredTechIds = ids;
@@ -2279,6 +2346,41 @@ async function handleIncomingMessage(msg) {
 
   const isGroup = msg.chat.type === 'group' || msg.chat.type === 'supergroup';
 
+  // 2B. PENCATATAN LOKASI GPS TEKNISI (IZIN WAJIB SAAT BUKA MONICA DI JAPRI)
+  if (!isGroup && msg.location && typeof msg.location.latitude === 'number' && typeof msg.location.longitude === 'number') {
+    const isLive = !!msg.location.live_period;
+    await recordTechnicianGpsPoint(fromId, fromName, msg.location.latitude, msg.location.longitude, isLive);
+    const officialName = registeredTechNameById.get(fromId) || fromName;
+    await sendMessage(
+      chatId,
+      isLive
+        ? `✅ <b>Live Location GPS Aktif!</b>\n\nTerima kasih abang <b>${officialName}</b>~ 📡 Rute &amp; jarak perjalanan abang hari ini otomatis terekam di menu <b>Rute &amp; Jarak Teknisi</b> web.\n\nSekarang silakan ketik nama/ID pelanggan atau menu yang abang butuhkan~ 💖`
+        : `✅ <b>Akses Lokasi GPS Tercatat!</b>\n\nTerima kasih abang <b>${officialName}</b>~ 📍 Titik lokasi abang (<code>${msg.location.latitude.toFixed(5)}, ${msg.location.longitude.toFixed(5)}</code>) sudah masuk ke sistem rute harian.\n\n💡 <i>Tips: Untuk rekaman rute jalan penuh seharian secara otomatis, abang juga bisa klik ikon 📎 → <b>Location</b> → <b>Share My Live Location (8 jam)</b>.</i>\n\nSekarang silakan lanjut pakai Monica (ketik nama/ID pelanggan)~ 💖`,
+      { remove_keyboard: true }
+    );
+    return;
+  }
+
+  // Gate Wajib Izin GPS Harian untuk Teknisi (non-Master Admin) saat membuka Monica di Japri
+  if (!isGroup && !MASTER_ADMIN_IDS.has(fromId)) {
+    const todayStr = getTodayWibDateStr();
+    if (techGpsVerifiedDate.get(fromId) !== todayStr) {
+      await sendMessage(
+        chatId,
+        `📍 <b>Wajib Izinkan Akses Lokasi GPS Harian</b>\n\n` +
+        `Halo abang <b>${registeredTechNameById.get(fromId) || fromName}</b>~ Sebelum menggunakan Monica hari ini, silakan klik tombol <b>📍 Izinkan &amp; Bagikan Lokasi GPS</b> di bawah ini terlebih dahulu.\n\n` +
+        `🛵 Lokasi &amp; rute perjalanan lapangan abang akan tercatat otomatis di dashboard web (<b>Rute &amp; Jarak Teknisi</b>).\n` +
+        `💡 <i>Disarankan juga menyalakan <b>Share Live Location (8 jam)</b> lewat ikon 📎 → Location agar seluruh rute perjalanan terekam otomatis.</i>`,
+        {
+          keyboard: [[{ text: '📍 Izinkan & Bagikan Lokasi GPS', request_location: true }]],
+          resize_keyboard: true,
+          one_time_keyboard: true
+        }
+      );
+      return;
+    }
+  }
+
   // 3. Command /start, menu, reset -> Greeting Centil MONICA
   if (text.startsWith('/start') || text.toLowerCase() === 'menu' || text.toLowerCase() === 'reset') {
     userSessions.set(chatId, { step: 'IDLE', matches: [], isBusy: false });
@@ -2746,7 +2848,7 @@ async function pollUpdates() {
   const timeoutTimer = setTimeout(() => controller.abort(), 30000);
 
   try {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=${offset}&timeout=20&allowed_updates=${encodeURIComponent(JSON.stringify(['message', 'callback_query']))}`, {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=${offset}&timeout=20&allowed_updates=${encodeURIComponent(JSON.stringify(['message', 'edited_message', 'callback_query']))}`, {
       signal: controller.signal
     });
     clearTimeout(timeoutTimer);
@@ -2765,6 +2867,15 @@ async function pollUpdates() {
 
         if (update.message) {
           await handleIncomingMessage(update.message);
+        } else if (update.edited_message && update.edited_message.location && update.edited_message.from) {
+          // Update otomatis Telegram Live Location setiap beberapa detik!
+          const em = update.edited_message;
+          const eFromId = String(em.from.id);
+          const eName = [em.from.first_name, em.from.last_name].filter(Boolean).join(' ') || em.from.username || 'Teknisi';
+          await refreshRegisteredTechs();
+          if (registeredTechIds.has(eFromId) || MASTER_ADMIN_IDS.has(eFromId)) {
+            await recordTechnicianGpsPoint(eFromId, eName, em.location.latitude, em.location.longitude, true);
+          }
         } else if (update.callback_query) {
           await handleCallbackQuery(update.callback_query);
         }

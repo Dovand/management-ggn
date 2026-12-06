@@ -300,6 +300,22 @@
     setTimeout(() => R.map.invalidateSize(), 200);
   }
 
+  async function loadMonicaGpsTracksForDate(dateStr) {
+    if (!window.sb) return {};
+    try {
+      const { data, error } = await window.sb
+        .from('app_settings')
+        .select('setting_value')
+        .eq('setting_key', 'tech_gps_track_' + dateStr)
+        .maybeSingle();
+      if (!error && data && data.setting_value) {
+        const parsed = typeof data.setting_value === 'string' ? JSON.parse(data.setting_value) : data.setting_value;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      }
+    } catch (_) {}
+    return {};
+  }
+
   async function loadTicketsForDate(dateStr) {
     // Ambil dari Supabase langsung agar 100% akurat & lengkap untuk tanggal berapa pun
     if (window.sb) {
@@ -664,14 +680,39 @@
       const selectedTech = techSel ? techSel.value : 'ALL';
       const includeReturn = retEl ? retEl.checked : true;
 
-      const [ticketsDay, lookup] = await Promise.all([
+      const [ticketsDay, gpsTracksDay, lookup] = await Promise.all([
         loadTicketsForDate(dateStr),
+        loadMonicaGpsTracksForDate(dateStr),
         ensureMapLookup()
       ]);
       R.lastDayTickets = ticketsDay;
 
-      // Kelompokkan tiket per teknisi
+      // Kelompokkan tiket & GPS Monica per teknisi
       const techMap = {};
+
+      // 1. PRIORITAS UTAMA: Masukkan titik GPS langsung dari Bot Monica (izin GPS / Live Location)
+      Object.entries(gpsTracksDay || {}).forEach(([techName, pts]) => {
+        if (!Array.isArray(pts) || pts.length === 0) return;
+        const cleanName = String(techName || '').trim();
+        if (!cleanName) return;
+        if (!techMap[cleanName]) techMap[cleanName] = [];
+        pts.forEach((pt, idx) => {
+          if (typeof pt.lat !== 'number' || typeof pt.lng !== 'number') return;
+          techMap[cleanName].push({
+            id: 'gps_' + idx,
+            ticketid: pt.isLive ? 'LIVE-GPS' : 'GPS-MONICA',
+            customer: pt.isLive ? `Titik Live GPS #${idx + 1}` : `Check-in GPS Monica #${idx + 1}`,
+            jenistiket: pt.isLive ? '📡 Live GPS' : '📍 GPS Monica',
+            wilayah: `${pt.lat.toFixed(5)}, ${pt.lng.toFixed(5)}`,
+            alamat: '',
+            timeMs: Number(pt.ts) || 0,
+            isGpsMonica: true,
+            coord: { lat: pt.lat, lng: pt.lng, source: pt.isLive ? '📡 Live GPS Monica' : '📍 GPS Monica' }
+          });
+        });
+      });
+
+      // 2. Gabungkan juga titik dari tiket yang dikerjakan teknisi (sebagai pelengkap / fallback jika belum ada GPS Monica)
       ticketsDay.forEach(t => {
         const tNames = parseTicketTechs(t);
         if (tNames.length === 0) return;
@@ -684,6 +725,7 @@
           wilayah: t.wilayahpelanggan || '',
           alamat: t.alamat || '',
           timeMs: getTicketTimeMs(t),
+          isGpsMonica: false,
           coord
         };
         tNames.forEach(tn => {
@@ -697,7 +739,12 @@
         const names = Object.keys(techMap).sort();
         const prevVal = selectedTech;
         techSel.innerHTML = `<option value="ALL">👥 Semua Teknisi (${names.length} aktif)</option>` +
-          names.map(n => `<option value="${escapeHtml(n)}" ${n === prevVal ? 'selected' : ''}>👷 ${escapeHtml(n)} (${techMap[n].length} tiket)</option>`).join('');
+          names.map(n => {
+            const gpsCnt = techMap[n].filter(x => x.isGpsMonica).length;
+            const tktCnt = techMap[n].filter(x => !x.isGpsMonica).length;
+            const infoTag = gpsCnt > 0 ? `📡 ${gpsCnt} GPS` + (tktCnt ? ` · ${tktCnt} tiket` : '') : `${tktCnt} tiket`;
+            return `<option value="${escapeHtml(n)}" ${n === prevVal ? 'selected' : ''}>👷 ${escapeHtml(n)} (${infoTag})</option>`;
+          }).join('');
       }
 
       const activeTech = techSel ? techSel.value : 'ALL';
