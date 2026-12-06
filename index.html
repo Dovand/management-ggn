@@ -57,8 +57,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="network_map.js?v=20261206-1" defer></script>
-    <script src="script.js?v=20261202-2" defer></script>
+    <script src="script.js?v=20261206-1" defer></script>
     <script src="klaim-bbm.js?v=20261203-1" defer></script>
+    <script src="rute_teknisi.js?v=20261206-1" defer></script>
     <script src="server_management.js?v=20261122-01" defer></script>
     <style>
         /* Map-only mode untuk akses langsung via Telegram Bot / WebApp */
@@ -405,6 +406,9 @@
             </div>
             <div class="nav-item" data-tab="gis-map" onclick="switchTab('gis-map')">
                 <i class="fas fa-map-marked-alt" style="color:#059669;"></i> Peta Jaringan FTTH
+            </div>
+            <div class="nav-item" data-tab="rute-teknisi" onclick="switchTab('rute-teknisi')">
+                <i class="fas fa-route" style="color:#0284c7;"></i> Rute &amp; Jarak Teknisi
             </div>
             <div class="nav-item" data-tab="tickets" onclick="switchTab('tickets')">
                 <i class="fas fa-ticket-alt" style="color:#d97706;"></i> Tiket
@@ -4592,6 +4596,69 @@
                             <span style="color:#64748b; font-weight:900;">📍</span> Lainnya (Tiang, Slack, dll)
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- RUTE & JARAK TEKNISI SECTION               -->
+        <!-- ========================================== -->
+        <div class="content-section" id="ruteTeknisiSection" style="display:none; padding:14px 16px; box-sizing:border-box;">
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px 16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                        <input type="date" id="ruteTechDate" onchange="window.ruteRefreshData()"
+                            style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700; color:#0f172a; background:#f8fafc;">
+                        <select id="ruteTechSelect" onchange="window.ruteRefreshData()"
+                            style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700; color:#0f172a; background:#f8fafc; min-width:210px;">
+                            <option value="ALL">👥 Semua Teknisi</option>
+                        </select>
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#334155; background:#f1f5f9; padding:7px 10px; border-radius:9px; cursor:pointer;">
+                            <input type="checkbox" id="ruteIncludeReturn" checked onchange="window.ruteRefreshData()" style="accent-color:#0284c7;">
+                            Hitung Pulang ke Kantor
+                        </label>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button type="button" onclick="window.ruteRefreshData()"
+                            style="padding:8px 14px; background:#0284c7; color:#fff; border:none; border-radius:9px; font-size:12px; font-weight:800; cursor:pointer;">
+                            <i class="fas fa-sync-alt"></i> Hitung Rute &amp; KM
+                        </button>
+                        <button type="button" onclick="window.ruteOpenOfficeModal()"
+                            style="padding:8px 12px; background:#f8fafc; color:#334155; border:1.5px solid #cbd5e1; border-radius:9px; font-size:12px; font-weight:700; cursor:pointer;">
+                            🏢 Atur Kantor
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 KPI RINGKASAN -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:14px;">
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Jarak Tempuh</div>
+                    <div id="ruteKpiKm" style="font-size:22px; font-weight:900; color:#0284c7; margin-top:2px;">0.0 km</div>
+                </div>
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #ef4444; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Jumlah Titik / Tiket</div>
+                    <div id="ruteKpiStops" style="font-size:22px; font-weight:900; color:#0f172a; margin-top:2px;">0 Titik</div>
+                </div>
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #16a34a; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Jam Aktivitas</div>
+                    <div id="ruteKpiTime" style="font-size:18px; font-weight:900; color:#15803d; margin-top:4px;">-</div>
+                </div>
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #d97706; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Estimasi Waktu Jalan</div>
+                    <div id="ruteKpiDur" style="font-size:18px; font-weight:900; color:#b45309; margin-top:4px;">-</div>
+                </div>
+            </div>
+
+            <!-- PETA RUTE + TIMELINE -->
+            <div style="display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(300px, 1fr); gap:14px; align-items:start;">
+                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
+                    <div id="ruteTechMap" style="width:100%; height:540px; min-height:380px;"></div>
+                </div>
+                <div id="ruteTimelineContainer"
+                    style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px; max-height:540px; overflow-y:auto; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
+                    <div style="padding:24px; text-align:center; color:#64748b; font-size:12.5px;">Pilih tanggal untuk melihat rute &amp; jarak tempuh teknisi.</div>
                 </div>
             </div>
         </div>

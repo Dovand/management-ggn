@@ -217,7 +217,7 @@ function switchTab(tab) {
         'dashboardSection', 'ticketSection', 'psbSection', 'technicianSection',
         'reportsSection', 'rekapSection', 'allrekapSection', 'pelangganSection',
         'onuOltSection', 'cekModemSection', 'backupSection', 'settingsSection', 'inventorySection',
-        'scheduleSection', 'activityLogSection', 'gisMapSection'
+        'scheduleSection', 'activityLogSection', 'gisMapSection', 'ruteTeknisiSection'
     ];
     allSections.forEach(function (id) {
         var el = document.getElementById(id);
@@ -379,6 +379,16 @@ function switchTab(tab) {
                     }
                 }, d);
             });
+            window.scrollTo(0, 0);
+        }
+    } else if (tab === 'rute-teknisi') {
+        var ruteSec = document.getElementById('ruteTeknisiSection');
+        if (ruteSec) {
+            ruteSec.style.display = 'block';
+            if (pageTitle) pageTitle.innerHTML = '🛵 Rute &amp; Jarak Teknisi';
+            if (typeof window.initRuteTeknisiPage === 'function') {
+                window.initRuteTeknisiPage();
+            }
             window.scrollTo(0, 0);
         }
     }
