@@ -206,33 +206,45 @@
     return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   }
 
+  const osrmRouteCache = new Map();
+
   async function fetchOsrmRoute(waypoints) {
     // waypoints: [{lat, lng}, ...]
     if (!waypoints || waypoints.length < 2) return null;
     // Batasi max 25 titik per request OSRM publik
     const pts = waypoints.slice(0, 25);
     const coordStr = pts.map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
-    const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      const res = await fetch(url, { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (!res.ok) return null;
-      const json = await res.json();
-      if (json && json.code === 'Ok' && json.routes && json.routes[0]) {
-        const route = json.routes[0];
-        const latlngs = (route.geometry && route.geometry.coordinates || []).map(c => [c[1], c[0]]);
-        const legKm = (route.legs || []).map(l => (l.distance || 0) / 1000);
-        return {
-          totalKm: (route.distance || 0) / 1000,
-          durationMin: Math.round((route.duration || 0) / 60),
-          latlngs,
-          legKm,
-          isRoadRoute: true
-        };
-      }
-    } catch (_) {}
+    if (osrmRouteCache.has(coordStr)) return osrmRouteCache.get(coordStr);
+
+    const endpoints = [
+      `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`,
+      `https://routing.openstreetmap.de/routed-car/route/v1/driving/${coordStr}?overview=full&geometries=geojson`
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (json && json.code === 'Ok' && json.routes && json.routes[0]) {
+          const route = json.routes[0];
+          const latlngs = (route.geometry && route.geometry.coordinates || []).map(c => [c[1], c[0]]);
+          const legKm = (route.legs || []).map(l => (l.distance || 0) / 1000);
+          const result = {
+            totalKm: (route.distance || 0) / 1000,
+            durationMin: Math.round((route.duration || 0) / 60),
+            latlngs,
+            legKm,
+            isRoadRoute: true
+          };
+          osrmRouteCache.set(coordStr, result);
+          return result;
+        }
+      } catch (_) {}
+    }
     return null;
   }
 
@@ -330,36 +342,49 @@
       return;
     }
 
-    const summaries = [];
-    let grandKm = 0;
-    let grandStops = 0;
+    if (listEl) {
+      listEl.innerHTML = `<div style="padding:24px;text-align:center;color:#0284c7;font-size:12.5px;font-weight:700;"><i class="fas fa-spinner fa-spin"></i> Menghitung rute jalan raya untuk ${techNames.length} teknisi...</div>`;
+    }
 
-    techNames.forEach(name => {
+    // Hitung rute jalan raya ASLI (OSRM) untuk setiap teknisi secara paralel (bukan garis lurus potong kompas!)
+    const summaries = await Promise.all(techNames.map(async (name) => {
       const stops = techMap[name].sort((a, b) => a.timeMs - b.timeMs);
       const validStops = stops.filter(s => s.coord);
       const waypoints = [office, ...validStops.map(s => s.coord)];
       if (includeReturn && validStops.length > 0) waypoints.push(office);
-      const est = buildFallbackRoute(waypoints);
-      grandKm += est.totalKm;
-      grandStops += stops.length;
 
-      summaries.push({
+      let route = null;
+      if (validStops.length > 0) {
+        route = await fetchOsrmRoute(waypoints);
+        if (!route) route = buildFallbackRoute(waypoints);
+      } else {
+        route = { totalKm: 0, durationMin: 0, latlngs: [], legKm: [], isRoadRoute: false };
+      }
+
+      return {
         name,
         totalTickets: stops.length,
         locatedCount: validStops.length,
         startTime: stops[0] ? fmtJam(stops[0].timeMs) : '-',
         endTime: stops[stops.length - 1] ? fmtJam(stops[stops.length - 1].timeMs) : '-',
-        estKm: est.totalKm,
+        estKm: route.totalKm,
+        durationMin: route.durationMin,
+        route,
         stops
-      });
-    });
+      };
+    }));
 
     summaries.sort((a, b) => b.estKm - a.estKm);
     R.lastTechSummaries = summaries;
 
-    setKpis(grandKm, grandStops, `${summaries.length} Teknisi`, `${Math.round((grandKm / 30) * 60)} mnt`, false);
+    const grandKm = summaries.reduce((acc, s) => acc + (s.estKm || 0), 0);
+    const grandStops = summaries.reduce((acc, s) => acc + (s.totalTickets || 0), 0);
+    const grandDur = summaries.reduce((acc, s) => acc + (s.durationMin || 0), 0);
+    const anyRoad = summaries.some(s => s.route && s.route.isRoadRoute);
 
-    // Tampilkan semua titik kunjungan hari ini di peta
+    setKpis(grandKm, grandStops, `${summaries.length} Teknisi`, `${grandDur} mnt`, anyRoad);
+
+    // Tampilkan semua rute jalan raya asli di peta
     if (R.routeLayer) R.routeLayer.clearLayers();
     if (R.markerLayer) R.markerLayer.clearLayers();
     const boundsPts = [[office.lat, office.lng]];
@@ -370,12 +395,22 @@
       const col = colors[idx % colors.length];
       const vStops = s.stops.filter(x => x.coord);
       if (vStops.length === 0) return;
-      const pts = [[office.lat, office.lng], ...vStops.map(x => [x.coord.lat, x.coord.lng])];
-      if (includeReturn) pts.push([office.lat, office.lng]);
-      pts.forEach(p => boundsPts.push(p));
 
-      L.polyline(pts, { color: col, weight: 3.5, opacity: 0.72, dashArray: '6,5' })
-        .bindTooltip(`🛵 ${escapeHtml(s.name)} (~${s.estKm.toFixed(1)} km)`, { sticky: true })
+      const linePts = (s.route && s.route.latlngs && s.route.latlngs.length >= 2)
+        ? s.route.latlngs
+        : [[office.lat, office.lng], ...vStops.map(x => [x.coord.lat, x.coord.lng])];
+      vStops.forEach(x => boundsPts.push([x.coord.lat, x.coord.lng]));
+
+      L.polyline(linePts, { color: '#ffffff', weight: 6.5, opacity: 0.7, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(R.routeLayer);
+      L.polyline(linePts, {
+        color: col,
+        weight: 4,
+        opacity: 0.9,
+        dashArray: (s.route && s.route.isRoadRoute) ? null : '6,5',
+        lineCap: 'round',
+        lineJoin: 'round'
+      })
+        .bindTooltip(`🛵 ${escapeHtml(s.name)} (${s.estKm.toFixed(1)} km)`, { sticky: true })
         .addTo(R.routeLayer);
 
       vStops.forEach((st, si) => {
@@ -394,7 +429,7 @@
     if (listEl) {
       listEl.innerHTML = `
         <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:8px;">
-          📊 Ringkasan Perjalanan Semua Teknisi (Klik "Lihat Rute" untuk jalur jalan raya detail)
+          📊 Ringkasan Perjalanan Semua Teknisi (Rute Jalan Raya Asli)
         </div>
         <div style="display:flex; flex-direction:column; gap:7px;">
           ${summaries.map((s, idx) => {
@@ -410,12 +445,12 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                   <div style="text-align:right;">
-                    <div style="font-size:14px; font-weight:900; color:#0284c7;">~${s.estKm.toFixed(1)} km</div>
-                    <div style="font-size:9.5px; color:#64748b;">estimasi</div>
+                    <div style="font-size:14px; font-weight:900; color:#0284c7;">${s.estKm.toFixed(1)} km</div>
+                    <div style="font-size:9.5px; color:${s.route && s.route.isRoadRoute ? '#16a34a' : '#d97706'};">${s.route && s.route.isRoadRoute ? 'rute jalan' : 'estimasi'}</div>
                   </div>
                   <button type="button" onclick="window.ruteSelectTech('${safeN}')"
                     style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:11px; font-weight:800; cursor:pointer;">
-                    🗺️ Lihat Rute
+                    🗺️ Detail
                   </button>
                 </div>
               </div>
