@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ambil Tiket & Tracking Rute Teknisi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%); padding: 14px 16px; border-bottom: 1px solid rgba(148,163,184,0.2); }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .topbar .sub { font-size: 11.5px; color: #bae6fd; margin-top: 3px; }
+    .wrap { padding: 14px; max-width: 680px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; }
+    .badge { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .badge-ok { background: rgba(22,163,74,0.2); color: #4ade80; border: 1px solid #16a34a; }
+    .badge-err { background: rgba(220,38,38,0.2); color: #fca5a5; border: 1px solid #dc2626; }
+    .badge-info { background: rgba(14,165,233,0.2); color: #7dd3fc; border: 1px solid #0284c7; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .info-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; }
+    .info-lbl { font-size: 10px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+    .info-val { font-size: 12.5px; color: #f8fafc; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .btn { width: 100%; border: none; border-radius: 12px; padding: 13px 16px; font-size: 14px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-start { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #fff; box-shadow: 0 6px 18px rgba(22,163,74,0.35); }
+    .btn-stop { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #fff; box-shadow: 0 6px 18px rgba(220,38,38,0.35); }
+    .btn-maps { background: #0284c7; color: #fff; text-decoration: none; padding: 10px 14px; font-size: 12.5px; }
+    #liveMap { width: 100%; height: 290px; border-radius: 12px; overflow: hidden; border: 1px solid #334155; display: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 9px; text-align: center; }
+    .stat-num { font-size: 17px; font-weight: 900; color: #38bdf8; }
+    .stat-lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+    .denied-box { background: rgba(127,29,29,0.45); border: 2px solid #ef4444; border-radius: 16px; padding: 22px 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>🛵 Ambil Tiket &amp; Tracking Rute</h1>
+    <div class="sub" id="topSub">Memverifikasi tiket dan teknisi terpilih...</div>
+  </div>
+
+  <div class="wrap">
+    <div id="loadingBox" class="card" style="text-align:center; padding:26px;">
+      <div style="font-size:24px; margin-bottom:8px;">⏳</div>
+      <div style="font-weight:700; font-size:13px;">Memuat data tiket &amp; mengecek hak akses teknisi...</div>
+    </div>
+
+    <div id="deniedBox" class="denied-box" style="display:none;">
+      <div style="font-size:38px; margin-bottom:8px;">⛔</div>
+      <div style="font-size:17px; font-weight:900; color:#fecaca; margin-bottom:6px;">AKSES DITOLAK</div>
+      <div id="deniedReason" style="font-size:13px; color:#fee2e2; line-height:1.5;"></div>
+    </div>
+
+    <div id="ticketCard" class="card" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span id="badgeJenis" class="badge badge-info">TIKET</span>
+        <span id="badgeTrackStatus" class="badge badge-info">Siap Diambil</span>
+      </div>
+      <div id="txtCustomer" style="font-size:17px; font-weight:900; margin-top:8px;">-</div>
+      <div id="txtTicketId" style="font-size:12px; color:#38bdf8; font-weight:700; margin-top:2px;">-</div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-lbl">Teknisi Bertugas</div>
+          <div class="info-val" id="txtTechName">-</div>
+        </div>
+        <div class="info-box">
+          <div class="info-lbl">ODP / Wilayah</div>
+          <div class="info-val" id="txtOdpWilayah">-</div>
+        </div>
+        <div class="info-box" style="grid-column:1 / -1;">
+          <div class="info-lbl">Alamat / Keluhan</div>
+          <div class="info-val" id="txtAlamat">-</div>
+        </div>
+      </div>
+
+      <div class="stats" id="trackStats" style="display:none;">
+        <div class="stat-card">
+          <div class="stat-num" id="statKm">0.00 km</div>
+          <div class="stat-lbl">Jarak Terekam</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statPts">0</div>
+          <div class="stat-lbl">Titik GPS</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statTime">00:00</div>
+          <div class="stat-lbl">Durasi Jalan</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="btnStartTrack" class="btn btn-start" onclick="startTicketTracking()">
+          🛵 AMBIL TIKET &amp; MULAI TRACKING GPS
+        </button>
+        <button id="btnStopTrack" class="btn btn-stop" onclick="stopTicketTracking()" style="display:none;">
+          ✅ SAMPAI LOKASI / SELESAI TRACKING
+        </button>
+        <a id="btnOpenMaps" class="btn btn-maps" href="#" target="_blank" rel="noopener" style="display:none;">
+          🗺️ Buka Rute ke Lokasi Pelanggan (Google Maps)
+        </a>
+      </div>
+    </div>
+
+    <div id="liveMap"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      if (window.Telegram && window.Telegram.WebApp) {
+        try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (_) {}
+      }
+
+      const sb = (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+        : null;
+
+      const params = new URLSearchParams(window.location.search);
+      const ticketParam = (params.get('ticket') || '').trim();
+      const techParam = (params.get('tech') || '').trim();
+      const tgIdParam = (params.get('tg_id') || '').trim();
+
+      let currentTicket = null;
+      let currentTechName = '';
+      let watchId = null;
+      let map = null;
+      let techMarker = null;
+      let routePoly = null;
+      let recordedPts = [];
+      let totalKm = 0;
+      let startedAtMs = 0;
+      let timerInterval = null;
+      let lastSavedTs = 0;
+
+      function getTodayWib() {
+        return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+      }
+
+      function calcDistM(lat1, lng1, lat2, lng2) {
+        const rad = Math.PI / 180;
+        const dLat = (lat2 - lat1) * rad;
+        const dLng = (lng2 - lng1) * rad;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+        return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function showDenied(msg) {
+        document.getElementById('loadingBox').style.display = 'none';
+        document.getElementById('ticketCard').style.display = 'none';
+        document.getElementById('deniedBox').style.display = 'block';
+        document.getElementById('deniedReason').innerHTML = msg;
+        document.getElementById('topSub').textContent = 'Akses ditolak — bukan teknisi terpilih';
+      }
+
+      async function resolveCurrentUserName() {
+        // 1. Cek Telegram WebApp user ID terlebih dahulu (paling valid jika dibuka dari Telegram)
+        let tgUserId = tgIdParam;
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+          tgUserId = String(window.Telegram.WebApp.initDataUnsafe.user.id);
+        }
+
+        if (tgUserId && sb) {
+          try {
+            const { data } = await sb.from('app_settings').select('setting_value').eq('setting_key', 'tech_chat_ids').maybeSingle();
+            if (data && data.setting_value) {
+              const parsed = typeof data.setting_value === 'string' ? JSON.parse(data.setting_value) : data.setting_value;
+              for (const [tName, chatVal] of Object.entries(parsed)) {
+                if (String(chatVal || '').trim() === String(tgUserId).trim()) {
+                  return String(tName).trim();
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 2. Cek parameter tech dari tombol Web Dashboard (sudah terverifikasi dari user_session)
+        if (techParam) return techParam;
+
+        // 3. Cek localStorage user_session di Web Dashboard
+        try {
+          const sess = JSON.parse(localStorage.getItem('user_session') || '{}');
+          if (sess.name) return String(sess.name).trim();
+          if (sess.username) return String(sess.username).trim();
+        } catch (_) {}
+
+        return '';
+      }
+
+      async function saveGpsPointToSupabase(lat, lng, isFinish = false) {
+        if (!sb || !currentTechName) return;
+        const today = getTodayWib();
+        const key = 'tech_gps_track_' + today;
+        try {
+          const { data } = await sb.from('app_settings').select('setting_value').eq('setting_key', key).maybeSingle();
+          let dayMap = {};
+          if (data && data.setting_value) {
+            dayMap = typeof data.setting_value === 'string' ? JSON.parse(data.setting_value) : data.setting_value;
+          }
+          if (!Array.isArray(dayMap[currentTechName])) dayMap[currentTechName] = [];
+          dayMap[currentTechName].push({
+            lat: +lat.toFixed(6),
+            lng: +lng.toFixed(6),
+            ts: Date.now(),
+            isLive: true,
+            ticketId: currentTicket ? currentTicket.ticketid : '',
+            customer: currentTicket ? currentTicket.customer : '',
+            event: isFinish ? 'finish' : 'enroute'
+          });
+          if (dayMap[currentTechName].length > 500) dayMap[currentTechName].shift();
+
+          await sb.from('app_settings').upsert({
+            setting_key: key,
+            setting_value: JSON.stringify(dayMap),
+            setting_type: 'json',
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'setting_key' });
+        } catch (e) {
+          console.warn('Gagal simpan GPS:', e);
+        }
+      }
+
+      function initLiveMap(lat, lng) {
+        const el = document.getElementById('liveMap');
+        el.style.display = 'block';
+        if (!map) {
+          map = L.map('liveMap').setView([lat, lng], 16);
+          L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            subdomains: ['0', '1', '2', '3'],
+            maxZoom: 20
+          }).addTo(map);
+          routePoly = L.polyline([], { color: '#0284c7', weight: 5, opacity: 0.95 }).addTo(map);
+          techMarker = L.circleMarker([lat, lng], {
+            radius: 9, color: '#ffffff', fillColor: '#16a34a', fillOpacity: 1, weight: 3
+          }).addTo(map);
+        } else {
+          techMarker.setLatLng([lat, lng]);
+          map.panTo([lat, lng]);
+        }
+        routePoly.setLatLngs(recordedPts.map(p => [p.lat, p.lng]));
+      }
+
+      window.startTicketTracking = function () {
+        if (!navigator.geolocation) {
+          alert('Browser/HP ini tidak mendukung GPS.');
+          return;
+        }
+        const btnStart = document.getElementById('btnStartTrack');
+        const btnStop = document.getElementById('btnStopTrack');
+        const badge = document.getElementById('badgeTrackStatus');
+        btnStart.disabled = true;
+        btnStart.textContent = '📡 Meminta izin GPS...';
+
+        startedAtMs = Date.now();
+        document.getElementById('trackStats').style.display = 'grid';
+
+        watchId = navigator.geolocation.watchPosition(
+          async (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const now = Date.now();
+
+            btnStart.style.display = 'none';
+            btnStop.style.display = 'flex';
+            badge.className = 'badge badge-ok';
+            badge.textContent = '📡 TRACKING AKTIF';
+
+            const prev = recordedPts[recordedPts.length - 1];
+            const distM = prev ? calcDistM(prev.lat, prev.lng, lat, lng) : 999;
+
+            if (!prev || distM >= 25 || (now - lastSavedTs) >= 20000) {
+              if (prev && distM < 5000) totalKm += (distM / 1000);
+              recordedPts.push({ lat, lng, ts: now });
+              lastSavedTs = now;
+              document.getElementById('statKm').textContent = totalKm.toFixed(2) + ' km';
+              document.getElementById('statPts').textContent = String(recordedPts.length);
+              initLiveMap(lat, lng);
+              await saveGpsPointToSupabase(lat, lng, false);
+            }
+          },
+          (err) => {
+            btnStart.disabled = false;
+            btnStart.textContent = '🛵 AMBIL TIKET & MULAI TRACKING GPS';
+            badge.className = 'badge badge-err';
+            badge.textContent = 'Izin GPS Ditolak';
+            alert('Wajib izinkan akses GPS HP agar bisa mengambil tiket ini! (' + err.message + ')');
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+        );
+
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - startedAtMs) / 1000);
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          document.getElementById('statTime').textContent = `${m}:${s}`;
+        }, 1000);
+      };
+
+      window.stopTicketTracking = async function () {
+        if (watchId !== null) {
+          navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        const last = recordedPts[recordedPts.length - 1];
+        if (last) await saveGpsPointToSupabase(last.lat, last.lng, true);
+
+        const badge = document.getElementById('badgeTrackStatus');
+        badge.className = 'badge badge-ok';
+        badge.textContent = '✅ SELESAI / SAMPAI LOKASI';
+        document.getElementById('btnStopTrack').style.display = 'none';
+        document.getElementById('btnStartTrack').style.display = 'flex';
+        document.getElementById('btnStartTrack').disabled = false;
+        document.getElementById('btnStartTrack').textContent = '🔄 Lanjutkan Tracking Lagi';
+        alert(`Tracking selesai! Total ${recordedPts.length} titik GPS (${totalKm.toFixed(2)} km) telah tersimpan di menu Rute & Jarak Teknisi.`);
+      };
+
+      async function boot() {
+        if (!sb || !ticketParam) {
+          showDenied('Parameter tiket tidak ditemukan.');
+          return;
+        }
+
+        // Ambil tiket dari Supabase (cocokkan ticketid atau id)
+        let ticket = null;
+        const { data: byTid } = await sb.from('tickets').select('*').eq('ticketid', ticketParam).maybeSingle();
+        ticket = byTid;
+        if (!ticket) {
+          const { data: byId } = await sb.from('tickets').select('*').eq('id', ticketParam).maybeSingle();
+          ticket = byId;
+        }
+        if (!ticket) {
+          showDenied(`Tiket <b>${ticketParam}</b> tidak ditemukan di database.`);
+          return;
+        }
+        currentTicket = ticket;
+
+        // Ambil daftar teknisi yang terpilih pada tiket ini
+        let assigned = ticket.technicians || [];
+        if (typeof assigned === 'string') {
+          try { assigned = JSON.parse(assigned); } catch (_) { assigned = assigned.split(',').map(s => s.trim()); }
+        }
+        assigned = (Array.isArray(assigned) ? assigned : []).map(s => String(s || '').trim()).filter(Boolean);
+
+        const userName = await resolveCurrentUserName();
+        const norm = s => String(s || '').trim().toLowerCase();
+        const isAssigned = userName && assigned.some(a => norm(a) === norm(userName));
+
+        if (!isAssigned) {
+          showDenied(
+            `Tiket <b>${ticket.ticketid || ticketParam}</b> (${ticket.customer || '-'}) <b>HANYA</b> dapat diambil oleh teknisi yang terpilih di sistem:<br><br>` +
+            `<b style="color:#fde047;">${assigned.length ? assigned.join(', ') : '(Belum ada teknisi ditugaskan)'}</b><br><br>` +
+            `<small>Akun Anda terdeteksi sebagai: <b>${userName || 'Tidak Dikenal'}</b></small>`
+          );
+          return;
+        }
+
+        currentTechName = assigned.find(a => norm(a) === norm(userName)) || userName;
+        document.getElementById('loadingBox').style.display = 'none';
+        document.getElementById('ticketCard').style.display = 'block';
+        document.getElementById('topSub').textContent = `Terverifikasi: ${currentTechName}`;
+
+        document.getElementById('badgeJenis').textContent = `${ticket.jenistiket || 'GGN'} · ${String(ticket.status || 'open').toUpperCase()}`;
+        document.getElementById('txtCustomer').textContent = ticket.customer || '-';
+        document.getElementById('txtTicketId').textContent = ticket.ticketid || ticket.id;
+        document.getElementById('txtTechName').textContent = currentTechName;
+        document.getElementById('txtOdpWilayah').textContent = `${ticket.odppelanggan || ticket.odp || '-'} / ${ticket.wilayahpelanggan || '-'}`;
+        document.getElementById('txtAlamat').textContent = ticket.alamat || ticket.jenisgangguan || '-';
+
+        // Link Google Maps jika tiket punya koordinat
+        const rawLoc = String(ticket.taging_lokasi || ticket.taging_odp || '').trim();
+        const mCoord = rawLoc.match(/(-?\d{1,2}\.\d{3,})\s*[,\s]\s*(-?\d{2,3}\.\d{3,})/);
+        if (mCoord) {
+          const btnMaps = document.getElementById('btnOpenMaps');
+          btnMaps.href = `https://www.google.com/maps/dir/?api=1&destination=${mCoord[1]},${mCoord[2]}`;
+          btnMaps.style.display = 'flex';
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
