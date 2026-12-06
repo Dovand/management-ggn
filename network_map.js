@@ -103,56 +103,57 @@
   // Saat Zoom In (Dekat): kabel diperkecil agar presisi, rapi, dan tidak menutupi jalan/bangunan
   function getCableWeight(type, zoom) {
     const isMobile = window.innerWidth <= 768;
-    const m = isMobile ? 1.25 : 1.0;
+    const m = isMobile ? 1.2 : 1.0;
     const z = typeof zoom === 'number' ? zoom : (S.map ? S.map.getZoom() : 16);
 
-    if (z <= 12) {
-      if (type === 'feeder') return 11.5 * m;
-      if (type === 'distribusi') return 9.5 * m;
-      return 6.0 * m; // dropcore
-    } else if (z <= 14) {
-      if (type === 'feeder') return 9.5 * m;
-      if (type === 'distribusi') return 7.8 * m;
-      return 4.8 * m;
-    } else if (z <= 16) {
-      if (type === 'feeder') return 6.5 * m;
+    if (z <= 13) {
+      if (type === 'feeder') return 12.0 * m;
+      if (type === 'distribusi') return 9.0 * m;
+      return 4.5 * m; // dropcore
+    } else if (z <= 15) {
+      if (type === 'feeder') return 9.0 * m;
+      if (type === 'distribusi') return 6.8 * m;
+      return 3.5 * m;
+    } else if (z === 16) {
+      if (type === 'feeder') return 7.0 * m;
       if (type === 'distribusi') return 5.2 * m;
-      return 3.4 * m;
-    } else if (z <= 17) {
-      if (type === 'feeder') return 5.0 * m;
+      return 2.8 * m;
+    } else if (z === 17) {
+      if (type === 'feeder') return 5.5 * m;
       if (type === 'distribusi') return 4.2 * m;
-      return 2.6 * m;
-    } else {
-      // Zoom in dekat (>= 18): sedikit diperbesar agar mudah diklik
-      if (type === 'feeder') return 4.2 * m;
+      return 2.4 * m;
+    } else if (z === 18) {
+      if (type === 'feeder') return 4.5 * m;
       if (type === 'distribusi') return 3.5 * m;
-      return 2.2 * m;
+      return 2.0 * m;
+    } else {
+      // Zoom >= 19 (detail rumah): tetap cukup mudah diklik & jelas bedanya
+      if (type === 'feeder') return 3.5 * m;
+      if (type === 'distribusi') return 2.8 * m;
+      return 1.8 * m;
     }
   }
 
   // Update bobot garis kabel real-time saat zoom berubah (cepat <1ms tanpa re-render semua layer)
   function updateDynamicCableWeights() {
     if (!S.map) return;
-    const z = S.map.getZoom();
+    const z = Math.round(S.map.getZoom());
     const wFeeder = getCableWeight('feeder', z);
     const wDist = getCableWeight('distribusi', z);
     const wDrop = getCableWeight('dropcore', z);
 
-    if (S.layers.feeder) {
-      S.layers.feeder.eachLayer(l => {
-        if (l && typeof l.setStyle === 'function') l.setStyle({ weight: wFeeder });
+    const applyWeight = (group, w) => {
+      if (!group) return;
+      group.eachLayer(l => {
+        if (!l) return;
+        if (typeof l.setStyle === 'function') l.setStyle({ weight: w });
+        if (l._path) l._path.setAttribute('stroke-width', String(w));
       });
-    }
-    if (S.layers.distribusi) {
-      S.layers.distribusi.eachLayer(l => {
-        if (l && typeof l.setStyle === 'function') l.setStyle({ weight: wDist });
-      });
-    }
-    if (S.layers.dropcore) {
-      S.layers.dropcore.eachLayer(l => {
-        if (l && typeof l.setStyle === 'function') l.setStyle({ weight: wDrop });
-      });
-    }
+    };
+
+    applyWeight(S.layers.feeder, wFeeder);
+    applyWeight(S.layers.distribusi, wDist);
+    applyWeight(S.layers.dropcore, wDrop);
   }
   window.updateDynamicCableWeights = updateDynamicCableWeights;
 
@@ -1296,6 +1297,9 @@
     // Update inkremental saat geser (pan) maupun zoom - pin yang sudah tampil TIDAK dihapus/hilang!
     S.map.on('moveend', () => {
       schedulePelangganRender(false);
+    });
+    S.map.on('zoom', () => {
+      updateDynamicCableWeights();
     });
     S.map.on('zoomend', () => {
       schedulePelangganRender(false);
