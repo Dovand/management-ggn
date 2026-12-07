@@ -17022,18 +17022,11 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
 
         if (jenisTiket === 'PSB') {
             const ticketParam = (ticketData.ticketid || ticketData.id || '').replace(/[^a-zA-Z0-9_]/g, '_');
-            const ambilUrl = `https://noc-mahawira.vercel.app/ambil-tiket.html?ticket=${encodeURIComponent(ticketData.ticketid || ticketData.id || '')}`;
             groupPayload.reply_markup = {
-                inline_keyboard: [
-                    [{
-                        text: `📝 Buka Formulir PSB a.n ${custName}`,
-                        url: `https://t.me/Work_Order_Teknisi_bot?startapp=${ticketParam}`
-                    }],
-                    [{
-                        text: `🛵 Ambil Tiket & Mulai Tracking`,
-                        url: ambilUrl
-                    }]
-                ]
+                inline_keyboard: [[{
+                    text: `📝 Buka Formulir PSB a.n ${custName}`,
+                    url: `https://t.me/Work_Order_Teknisi_bot?startapp=${ticketParam}`
+                }]]
             };
         }
 
@@ -17059,18 +17052,11 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
                             text: personalText
                         };
                         if (jenisTiket === 'PSB') {
-                            const personalAmbilUrl = `https://noc-mahawira.vercel.app/ambil-tiket.html?ticket=${encodeURIComponent(ticketData.ticketid || ticketData.id || '')}&tg_id=${tChatId}&_v=${Date.now()}`;
                             personalPayload.reply_markup = {
-                                inline_keyboard: [
-                                    [{
-                                        text: `📝 Buka Formulir PSB a.n ${custName}`,
-                                        web_app: { url: baseFormUrl + '&tg_id=' + tChatId + '&_v=' + Date.now() }
-                                    }],
-                                    [{
-                                        text: `🛵 Ambil Tiket & Mulai Tracking`,
-                                        web_app: { url: personalAmbilUrl }
-                                    }]
-                                ]
+                                inline_keyboard: [[{
+                                    text: `📝 Buka Formulir PSB a.n ${custName}`,
+                                    web_app: { url: baseFormUrl + '&tg_id=' + tChatId + '&_v=' + Date.now() }
+                                }]]
                             };
                         }
 
