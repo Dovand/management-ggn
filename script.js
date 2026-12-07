@@ -3376,7 +3376,6 @@ async function renderPsb() {
                 <button type="button" class="btn btn-warning btn-sm" onclick="event.stopPropagation(); editPsbTicketData('${t.id}'); return false;" style="background:#f59e0b;border-color:#f59e0b;color:white;font-weight:700;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;font-size:11px;border-radius:6px;box-shadow:0 1px 2px rgba(245,158,11,0.25);" title="Edit Data Pasang Baru">
                     <i class="fas fa-edit"></i> Edit
                 </button>
-                ${!isClosed ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation(); openAmbilTiket('${t.id}'); return false;" style="background:#0284c7;border-color:#0284c7;color:white;font-weight:700;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;font-size:11px;border-radius:6px;" title="Ambil Tiket & Mulai Tracking Rute GPS (Khusus Teknisi Terpilih)">🛵 Ambil Tiket</button>` : ''}
                 ${isOpen ? `<button type="button" class="btn btn-success btn-sm" onclick="event.stopPropagation(); closeticket('${t.id}'); return false;">Close</button>` : ''}
                 ${isClosed ? `<button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editcloseticket('${t.id}'); return false;" title="Edit Waktu Close"><i class="fas fa-clock"></i></button>` : ''}
             </td>
@@ -11392,7 +11391,6 @@ function renderTickets(data = null, page = 1) {
                 </div>
             </td>
             <td style="display:flex;gap:4px;flex-wrap:wrap;min-width:140px;">
-                ${!isClosed ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation(); openAmbilTiket('${t.id}'); return false;" style="background:#0284c7;border-color:#0284c7;color:white;font-weight:700;font-size:11px;padding:3px 8px;border-radius:6px;" title="Ambil Tiket & Mulai Tracking Rute GPS (Khusus Teknisi Terpilih)">🛵 Ambil Tiket</button>` : ''}
                 ${isOpen ? `<button type="button" class="btn btn-success btn-sm" onclick="event.stopPropagation(); closeticket('${t.id}'); return false;">Close</button>` : ''}
                 ${isOpen ? `<button type="button" class="btn btn-warning btn-sm" onclick="event.stopPropagation(); pendingTicket('${t.id}'); return false;" title="Stop Clock (Jeda Hitungan Waktu SLA)" style="font-weight:700;font-size:11px;padding:3px 8px;"><i class="fas fa-pause"></i> Stop Clock</button>` : ''}
                 ${isPending ? `<button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); resumeTicket('${t.id}'); return false;" title="Resume Clock (Lanjutkan Hitungan Waktu SLA)" style="font-weight:700;font-size:11px;padding:3px 8px;"><i class="fas fa-play"></i> Resume Clock</button>` : ''}
@@ -11408,43 +11406,6 @@ function renderTickets(data = null, page = 1) {
     const hasOpen = data.some(t => t.status === 'open');
     if (hasOpen) startTimer(); else stopTimer();
 }
-
-function openAmbilTiket(docId) {
-    const ticket = (tickets || []).find(t => String(t.id) === String(docId) || String(t.ticketid) === String(docId));
-    if (!ticket) {
-        notif('Data tiket tidak ditemukan!', 'warning');
-        return;
-    }
-
-    let assigned = ticket.technicians || [];
-    if (typeof assigned === 'string') {
-        try { assigned = JSON.parse(assigned); } catch (_) { assigned = assigned.split(',').map(s => s.trim()); }
-    }
-    assigned = (Array.isArray(assigned) ? assigned : [])
-        .map(n => String(n || '').trim())
-        .filter(n => n && !INVALID_TECH_NAMES.includes(n));
-
-    let sess = {};
-    try { sess = JSON.parse(localStorage.getItem('user_session') || '{}'); } catch (_) {}
-    const currentName = String(sess.name || sess.username || '').trim();
-    const norm = s => String(s || '').trim().toLowerCase();
-    const isAssigned = currentName && assigned.some(a => norm(a) === norm(currentName));
-
-    if (!isAssigned) {
-        Swal.fire({
-            icon: 'error',
-            title: '⛔ Akses Ditolak',
-            html: `Tiket <b>${ticket.ticketid || docId}</b> hanya dapat diambil oleh teknisi yang terpilih di sistem:<br><br><b>${assigned.length ? assigned.join(', ') : '(Belum ada teknisi ditugaskan)'}</b><br><br><small style="color:#64748b;">Akun login Anda: <b>${currentName || '-'}</b></small>`
-        });
-        return;
-    }
-
-    const matchedTech = assigned.find(a => norm(a) === norm(currentName)) || currentName;
-    const tid = encodeURIComponent(ticket.ticketid || ticket.id);
-    const techQ = encodeURIComponent(matchedTech);
-    window.open(`ambil-tiket.html?ticket=${tid}&tech=${techQ}&_v=${Date.now()}`, '_blank');
-}
-window.openAmbilTiket = openAmbilTiket;
 
 async function editKeteranganOverdue(docId) {
     const ticket = tickets.find(t => t.id === docId);
