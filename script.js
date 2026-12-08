@@ -9720,6 +9720,9 @@ async function addTicket() {
     const alamatVal = (jenisTiket === 'PSB' && document.getElementById('alamatPelanggan'))
         ? document.getElementById('alamatPelanggan').value.trim()
         : '';
+    const alamatPasangVal = (jenisTiket === 'PSB' && document.getElementById('alamatPasangPelanggan'))
+        ? document.getElementById('alamatPasangPelanggan').value.trim()
+        : '';
     let desc = sanitize(document.getElementById('jenisGangguan').value.trim());
     if (jenisTiket === 'LAINNYA') {
         const keperluanEl = document.getElementById('kodePelanggan');
@@ -9932,6 +9935,26 @@ async function addTicket() {
             });
         }
 
+        // 🔥 SIMPAN ALAMAT PASANG KE APP_SETTINGS (FORM_PSB) AGAR TERSIMPAN RAPI
+        if (jenisTiket === 'PSB' && alamatPasangVal) {
+            try {
+                const keyPsb = `form_psb_${id}`;
+                const { data: exPsbRow } = await sb.from('app_settings').select('setting_value').eq('setting_key', keyPsb).maybeSingle();
+                let exPsbVal = {};
+                if (exPsbRow && exPsbRow.setting_value) {
+                    exPsbVal = typeof exPsbRow.setting_value === 'string' ? JSON.parse(exPsbRow.setting_value) : exPsbRow.setting_value;
+                }
+                exPsbVal.alamat_pasang = alamatPasangVal;
+                await sb.from('app_settings').upsert({
+                    setting_key: keyPsb,
+                    setting_value: JSON.stringify(exPsbVal),
+                    setting_type: 'json'
+                }, { onConflict: 'setting_key' });
+            } catch (errAp) {
+                console.warn('Gagal simpan alamat_pasang:', errAp);
+            }
+        }
+
         // 🔥 AUTO-EXTRACT & SIMPAN NIK JIKA TIKET PSB UPLOAD KTP
         if (jenisTiket === 'PSB' && fotoKtpUrl && fotoKtpUrl !== '-') {
             autoSaveNikFromKtpUrl(id, null, fotoKtpUrl).catch(e => {
@@ -9966,6 +9989,7 @@ async function addTicket() {
         if (document.getElementById('salesPelanggan')) document.getElementById('salesPelanggan').value = '';
         if (document.getElementById('wilayahPelanggan')) document.getElementById('wilayahPelanggan').value = '';
         if (document.getElementById('alamatPelanggan')) document.getElementById('alamatPelanggan').value = '';
+        if (document.getElementById('alamatPasangPelanggan')) document.getElementById('alamatPasangPelanggan').value = '';
         if (document.getElementById('noHpPelanggan')) document.getElementById('noHpPelanggan').value = '';
         if (document.getElementById('tagingLokasi')) document.getElementById('tagingLokasi').value = '';
         if (document.getElementById('tagingOdp')) document.getElementById('tagingOdp').value = '';
@@ -10000,6 +10024,11 @@ async function addTicket() {
             wilayahpelanggan: wilayahVal || '-',
             taging_lokasi: tagingLokasiVal || '-',
             taging_odp: tagingOdpVal || '-',
+            alamat_pasang: alamatPasangVal || '-',
+            paket: (jenisTiket === 'PSB') ? (paketVal || '-') : '-',
+            biaya_psb: (jenisTiket === 'PSB') ? (biayaPsbVal || 0) : 0,
+            foto_ktp: fotoKtpUrl || '-',
+            foto_rumah: fotoRumahUrl || '-',
             jenistiket: jenisTiket,
             sales: (salesVal && salesVal !== '-') ? salesVal : '-',
             jenisgangguan: (jenisTiket === 'LAINNYA') ? kodePelanggan : desc,
@@ -17318,60 +17347,182 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
         // 🔥 BERSIHKAN LITERAL \n (JIKA ADA DARI DATABASE) MENJADI LINE BREAK ASLI
         message = message.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n');
 
+        // Helper bangun URL Map Mini App (persis tampilan Bot Monica)
+        const buildPsbMiniAppMapUrl = () => {
+            const MAP_WEB_URL = 'https://dovand.github.io/management-ggn/index.html';
+            const rawLoc = String(ticketData.taging_lokasi || '').trim();
+            const clean = rawLoc.replace(/[^\d.,\- ]/g, '').trim();
+            const parts = clean.split(/[,\s]+/).map(Number).filter(n => !isNaN(n));
+            if (parts.length >= 2) {
+                let pLat = parts[0], pLng = parts[1];
+                if (pLat > 90 && pLng < 0) { const tmp = pLat; pLat = pLng; pLng = tmp; }
+                return `${MAP_WEB_URL}?view=map&lat=${pLat}&lng=${pLng}&id=${encodeURIComponent(displayId || ticketData.ticketid || '')}&name=${encodeURIComponent(displayName || 'Pelanggan')}`;
+            }
+            return `${MAP_WEB_URL}?view=map&search=${encodeURIComponent(displayName || displayId || '')}`;
+        };
+
+        // Helper gabung 2 foto (KTP + Foto Rumah) jadi 1 kolase agar Foto + Tulisan + Tombol menyatu 1 bubble
+        const buildPsbCollageBlob = async (ktpUrl, rumahUrl) => {
+            const loadImg = (url) => new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = url;
+            });
+            const [img1, img2] = await Promise.all([loadImg(ktpUrl), loadImg(rumahUrl)]);
+            const W = 1280, H = 660, gap = 12, halfW = Math.floor((W - gap) / 2);
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            const drawFit = (im, x, bw, label) => {
+                const ratio = Math.min(bw / im.width, H / im.height);
+                const dw = Math.round(im.width * ratio);
+                const dh = Math.round(im.height * ratio);
+                const dx = x + Math.round((bw - dw) / 2);
+                const dy = Math.round((H - dh) / 2);
+                ctx.drawImage(im, dx, dy, dw, dh);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+                ctx.fillRect(x + 12, 12, 175, 34);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Inter, Segoe UI, sans-serif';
+                ctx.fillText(label, x + 22, 35);
+            };
+            drawFit(img1, 0, halfW, 'FOTO KTP');
+            drawFit(img2, halfW + gap, halfW, 'FOTO RUMAH');
+            return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+        };
+
+        // Khusus PSB: tambahkan Alamat Pasang (bukan alamat KTP), Paket, Biaya Pasang, Sales
+        if (jenisTiket === 'PSB') {
+            const biayaNum = Number(ticketData.biaya_psb) || 0;
+            const biayaStr = biayaNum === 0 ? 'Rp 0 (Gratis)' : 'Rp ' + biayaNum.toLocaleString('id-ID');
+            const paketRaw = String(ticketData.paket || '').trim();
+            const paketStr = (paketRaw && paketRaw !== '-')
+                ? (paketRaw.toLowerCase().includes('mbps') ? paketRaw : paketRaw + ' Mbps')
+                : '-';
+            const alamatPasangStr = (ticketData.alamat_pasang && ticketData.alamat_pasang !== '-') ? ticketData.alamat_pasang : '-';
+            const salesStr = (ticketData.sales && ticketData.sales !== '-') ? ticketData.sales : '-';
+
+            message += `\n🏡 Alamat Pasang : ${alamatPasangStr}` +
+                `\n📦 Paket         : ${paketStr}` +
+                `\n💰 Biaya Pasang  : ${biayaStr}` +
+                `\n🧑‍💼 Sales         : ${salesStr}`;
+        }
+
+        // Siapkan foto PSB (1 foto atau kolase 2 foto) agar foto di atas & tulisan menyatu 1 bubble
+        const hasKtpPhoto = jenisTiket === 'PSB' && ticketData.foto_ktp && /^https?:\/\//i.test(ticketData.foto_ktp);
+        const hasRumahPhoto = jenisTiket === 'PSB' && ticketData.foto_rumah && /^https?:\/\//i.test(ticketData.foto_rumah);
+        let psbPhotoBlob = null;
+        let psbPhotoUrl = '';
+        if (hasKtpPhoto && hasRumahPhoto) {
+            try {
+                psbPhotoBlob = await buildPsbCollageBlob(ticketData.foto_ktp, ticketData.foto_rumah);
+            } catch (colErr) {
+                console.warn('Gagal buat kolase foto PSB, fallback ke foto KTP:', colErr);
+                psbPhotoUrl = ticketData.foto_ktp;
+            }
+        } else if (hasKtpPhoto) {
+            psbPhotoUrl = ticketData.foto_ktp;
+        } else if (hasRumahPhoto) {
+            psbPhotoUrl = ticketData.foto_rumah;
+        }
+
+        // Helper kirim 1 bubble (sendPhoto bila ada foto, fallback sendMessage)
+        const sendOneBubbleTelegram = async (targetChatId, textContent, replyMarkup) => {
+            if (psbPhotoBlob || psbPhotoUrl) {
+                const captionSafe = textContent.length > 1020 ? textContent.slice(0, 1017) + '...' : textContent;
+                if (psbPhotoBlob) {
+                    const fd = new FormData();
+                    fd.append('chat_id', targetChatId);
+                    fd.append('photo', psbPhotoBlob, 'psb_ktp_rumah.jpg');
+                    fd.append('caption', captionSafe);
+                    if (replyMarkup) fd.append('reply_markup', JSON.stringify(replyMarkup));
+                    const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: 'POST', body: fd });
+                    const j = await r.json().catch(() => ({}));
+                    if (j && j.ok) return;
+                } else {
+                    const r = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: targetChatId,
+                            photo: psbPhotoUrl,
+                            caption: captionSafe,
+                            reply_markup: replyMarkup || undefined
+                        })
+                    });
+                    const j = await r.json().catch(() => ({}));
+                    if (j && j.ok) return;
+                }
+            }
+            const fallbackPayload = {
+                chat_id: targetChatId,
+                text: textContent,
+                disable_web_page_preview: true
+            };
+            if (replyMarkup) fallbackPayload.reply_markup = replyMarkup;
+            await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(fallbackPayload)
+            });
+        };
+
         // Kirim ke Telegram
         const baseFormUrl = `https://dovand.github.io/management-ggn/form-psb.html?id=${encodeURIComponent(ticketData.id || ticketData.ticketid)}`;
         const custName = ticketData.customer || 'Pelanggan';
-        const groupPayload = {
-            chat_id: chatId,
-            text: message,
-            disable_web_page_preview: true
-        };
+        const mapMiniAppUrl = buildPsbMiniAppMapUrl();
+        let groupReplyMarkup = null;
 
         if (jenisTiket === 'PSB') {
             const ticketParam = (ticketData.ticketid || ticketData.id || '').replace(/[^a-zA-Z0-9_]/g, '_');
-            groupPayload.reply_markup = {
-                inline_keyboard: [[{
-                    text: `📝 Buka Formulir PSB a.n ${custName}`,
-                    url: `https://t.me/Work_Order_Teknisi_bot?startapp=${ticketParam}`
-                }]]
+            groupReplyMarkup = {
+                inline_keyboard: [
+                    [{
+                        text: `📝 Buka Formulir PSB a.n ${custName}`,
+                        url: `https://t.me/Work_Order_Teknisi_bot?startapp=${ticketParam}`
+                    }],
+                    [{
+                        text: `📍 Lihat Map Pelanggan`,
+                        url: mapMiniAppUrl
+                    }]
+                ]
             };
         }
 
-        // Kirim ke grup Telegram NOC
-        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(groupPayload)
-        });
-        console.log('✅ Telegram notif grup terkirim (dengan tombol WebApp PSB)');
+        // Kirim ke grup Telegram NOC (1 bubble: foto di atas + tulisan + tombol)
+        await sendOneBubbleTelegram(chatId, message, groupReplyMarkup);
+        console.log('✅ Telegram notif grup terkirim (1 bubble foto + detail + tombol PSB & Map)');
 
-        // Kirim notifikasi personal langsung ke Telegram teknisi yang ditugaskan (dengan deteksi ID otomatis)
-        const assignedTechs = Array.isArray(ticketData.technicians) ? ticketData.technicians : [];
+        // Kirim notifikasi personal langsung ke Telegram teknisi yang ditugaskan (dengan tombol Mini App persis Bot Monica)
         if (assignedTechs.length > 0 && techChatIds) {
             for (const techName of assignedTechs) {
                 const tChatId = techChatIds[techName] || techChatIds[techName.trim()];
                 if (tChatId && tChatId !== chatId) {
                     try {
-                        const personalText = `🔔 *PENUGASAN TIKET: ${ticketData.ticketid}*\n\nHalo *${techName}*, Anda ditugaskan pada tiket berikut:\n\n` + message;
-
-                        const personalPayload = {
-                            chat_id: tChatId,
-                            text: personalText
-                        };
+                        const personalText = `🔔 PENUGASAN TIKET: ${ticketData.ticketid}\nHalo ${techName}, Anda ditugaskan pada tiket berikut:\n\n` + message;
+                        let personalReplyMarkup = null;
                         if (jenisTiket === 'PSB') {
-                            personalPayload.reply_markup = {
-                                inline_keyboard: [[{
-                                    text: `📝 Buka Formulir PSB a.n ${custName}`,
-                                    web_app: { url: baseFormUrl + '&tg_id=' + tChatId + '&_v=' + Date.now() }
-                                }]]
+                            personalReplyMarkup = {
+                                inline_keyboard: [
+                                    [{
+                                        text: `📝 Buka Formulir PSB a.n ${custName}`,
+                                        web_app: { url: baseFormUrl + '&tg_id=' + tChatId + '&_v=' + Date.now() }
+                                    }],
+                                    [{
+                                        text: `📍 Lihat Map Pelanggan`,
+                                        web_app: { url: mapMiniAppUrl }
+                                    }]
+                                ]
                             };
                         }
 
-                        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(personalPayload)
-                        });
+                        await sendOneBubbleTelegram(tChatId, personalText, personalReplyMarkup);
                         console.log(`✅ Notif personal terkirim ke ${techName} (${tChatId})`);
                     } catch (err) {
                         console.warn(`Gagal kirim notif personal ke ${techName}:`, err);
