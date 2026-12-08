@@ -1167,6 +1167,7 @@
       center: initialCenter,
       zoom: initialZoom,
       zoomControl: false,
+      doubleClickZoom: false,
       maxZoom: 24,
       preferCanvas: false, // SVG Renderer Murni: Presisi 100% di jalan & pin, 0 drift, kabel tidak lari / berantakan
       zoomAnimation: true,
@@ -1248,8 +1249,9 @@
       }, 50);
     }
 
-    // Event Klik Peta untuk Tool Mode
+    // Event Klik Peta untuk Tool Mode & Klik 2x untuk Munculkan Titik Koordinat (Tikor)
     S.map.on('click', handleMapClick);
+    S.map.on('dblclick', handleMapDblClick);
 
     // PREVENT MAP SCROLL & DRAG INTERFERENCE ON CONTROLS & DROPDOWN (BUG 1 FIX)
     const toolbar = document.querySelector('.gis-toolbar-outer');
@@ -4683,6 +4685,105 @@
     }
   };
 
+  function handleMapDblClick(e) {
+    // Jangan munculkan popup tikor jika klik di atas pin yang sudah ada, popup, atau saat tool aktif
+    if (window.__justClickedPin) return;
+    if (e && e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest('.leaflet-marker-icon, .leaflet-popup')) return;
+    if (S.activeTool || S.pendingMovePin || S.pendingDropcoreCust || S.pendingDropcoreOdp) return;
+
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+    const latStr = lat.toFixed(6);
+    const lngStr = lng.toFixed(6);
+    const coordText = `${latStr}, ${lngStr}`;
+    const desaName = getCorrectKecamatan({ lat, lng }) || '-';
+
+    if (S.layers.coordProbe) {
+      S.layers.coordProbe.clearLayers();
+      L.circleMarker([lat, lng], {
+        radius: 13,
+        color: '#0ea5e9',
+        fillColor: '#38bdf8',
+        fillOpacity: 0.22,
+        weight: 1.5
+      }).addTo(S.layers.coordProbe);
+      L.circleMarker([lat, lng], {
+        radius: 5.5,
+        color: '#ffffff',
+        fillColor: '#0284c7',
+        fillOpacity: 1,
+        weight: 2.5
+      }).addTo(S.layers.coordProbe);
+    }
+
+    const popup = L.popup({
+      autoPan: false,
+      closeButton: true,
+      className: 'gis-coord-popup',
+      offset: L.point(0, -10),
+      maxWidth: 300
+    })
+      .setLatLng([lat, lng])
+      .setContent(`
+        <div style="font-family:'Inter','Segoe UI',sans-serif; color:#0f172a; background:#ffffff;">
+          <div style="background:linear-gradient(135deg,#0f172a 0%,#0369a1 100%); padding:12px 14px 11px; color:#ffffff;">
+            <div style="display:flex; align-items:center; gap:7px; padding-right:24px;">
+              <span style="width:24px; height:24px; border-radius:8px; background:rgba(56,189,248,0.22); border:1px solid rgba(125,211,252,0.45); display:inline-flex; align-items:center; justify-content:center; font-size:13px;">📍</span>
+              <div>
+                <div style="font-size:12px; font-weight:800; letter-spacing:0.2px; line-height:1.15;">Koordinat Lokasi</div>
+                <div style="font-size:10px; color:#bae6fd; margin-top:2px;">Klik 2× di Peta · Tanpa Pasang Pin</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding:12px 14px 13px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:9px;">
+              <span style="font-size:10.5px; font-weight:700; color:#64748b;">🏘️ Desa / Area</span>
+              <span style="font-size:11.5px; font-weight:800; color:#0f172a; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px;">${escapeHtml(desaName)}</span>
+            </div>
+
+            <div style="background:#0f172a; border-radius:10px; padding:9px 11px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:9.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:2px;">GPS (Lat, Lng)</div>
+                <div style="font-family:'Consolas','JetBrains Mono',monospace; font-size:12.5px; font-weight:700; color:#38bdf8; user-select:all; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${coordText}</div>
+              </div>
+              <button type="button" onclick="window.gisCopyCoord('${coordText}')" title="Salin Koordinat"
+                style="flex-shrink:0; background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); border-radius:8px; padding:6px 9px; font-size:11px; font-weight:700; cursor:pointer;">
+                📋 Copy
+              </button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px;">
+                <div style="font-size:9.5px; color:#64748b; font-weight:700;">LATITUDE</div>
+                <div style="font-family:'Consolas',monospace; font-size:11.5px; font-weight:700; color:#1e293b; user-select:all;">${latStr}</div>
+              </div>
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px;">
+                <div style="font-size:9.5px; color:#64748b; font-weight:700;">LONGITUDE</div>
+                <div style="font-family:'Consolas',monospace; font-size:11.5px; font-weight:700; color:#1e293b; user-select:all;">${lngStr}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:7px;">
+              <button type="button" onclick="window.gisCopyCoord('${coordText}')"
+                style="flex:1.25; background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%); color:#ffffff; border:none; border-radius:9px; padding:8px 10px; font-size:11.5px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(2,132,199,0.28);">
+                📋 Salin Koordinat
+              </button>
+              <a href="https://www.google.com/maps?q=${latStr},${lngStr}" target="_blank" rel="noopener"
+                style="flex:0.9; background:#10b981; color:#ffffff; text-decoration:none; border-radius:9px; padding:8px 9px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; box-shadow:0 3px 10px rgba(16,185,129,0.24);">
+                🗺️ Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      `)
+      .openOn(S.map);
+
+    popup.on('remove', () => {
+      if (S.layers.coordProbe) S.layers.coordProbe.clearLayers();
+    });
+  }
+
   function handleMapClick(e) {
     // Jika baru saja mengklik pin marker, JANGAN tutup modal!
     if (window.__justClickedPin) return;
@@ -4699,96 +4800,9 @@
     const lat = e.latlng.lat;
     const lng = e.latlng.lng;
 
-    // Jika sedang tidak memakai alat tambah/pindah/gambar kabel: tampilkan info koordinat untuk lihat/copy TANPA pasang pin
+    // Jika sedang tidak memakai alat tambah/pindah/gambar kabel: klik 1x jangan munculkan popup tikor (harus klik 2x)
     if (!S.activeTool && !S.pendingMovePin && !S.pendingDropcoreCust && !S.pendingDropcoreOdp) {
-      const latStr = lat.toFixed(6);
-      const lngStr = lng.toFixed(6);
-      const coordText = `${latStr}, ${lngStr}`;
-      const desaName = getCorrectKecamatan({ lat, lng }) || '-';
-      if (S.layers.coordProbe) {
-        S.layers.coordProbe.clearLayers();
-        L.circleMarker([lat, lng], {
-          radius: 13,
-          color: '#0ea5e9',
-          fillColor: '#38bdf8',
-          fillOpacity: 0.22,
-          weight: 1.5
-        }).addTo(S.layers.coordProbe);
-        L.circleMarker([lat, lng], {
-          radius: 5.5,
-          color: '#ffffff',
-          fillColor: '#0284c7',
-          fillOpacity: 1,
-          weight: 2.5
-        }).addTo(S.layers.coordProbe);
-      }
-
-      const popup = L.popup({
-        autoPan: false,
-        closeButton: true,
-        className: 'gis-coord-popup',
-        offset: L.point(0, -10),
-        maxWidth: 300
-      })
-        .setLatLng([lat, lng])
-        .setContent(`
-          <div style="font-family:'Inter','Segoe UI',sans-serif; color:#0f172a; background:#ffffff;">
-            <div style="background:linear-gradient(135deg,#0f172a 0%,#0369a1 100%); padding:12px 14px 11px; color:#ffffff;">
-              <div style="display:flex; align-items:center; gap:7px; padding-right:24px;">
-                <span style="width:24px; height:24px; border-radius:8px; background:rgba(56,189,248,0.22); border:1px solid rgba(125,211,252,0.45); display:inline-flex; align-items:center; justify-content:center; font-size:13px;">📍</span>
-                <div>
-                  <div style="font-size:12px; font-weight:800; letter-spacing:0.2px; line-height:1.15;">Koordinat Lokasi</div>
-                  <div style="font-size:10px; color:#bae6fd; margin-top:2px;">Mode Cek Cepat · Tanpa Pasang Pin</div>
-                </div>
-              </div>
-            </div>
-
-            <div style="padding:12px 14px 13px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:7px 10px; margin-bottom:9px;">
-                <span style="font-size:10.5px; font-weight:700; color:#64748b;">🏘️ Desa / Area</span>
-                <span style="font-size:11.5px; font-weight:800; color:#0f172a; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:999px;">${escapeHtml(desaName)}</span>
-              </div>
-
-              <div style="background:#0f172a; border-radius:10px; padding:9px 11px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <div style="min-width:0;">
-                  <div style="font-size:9.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:2px;">GPS (Lat, Lng)</div>
-                  <div style="font-family:'Consolas','JetBrains Mono',monospace; font-size:12.5px; font-weight:700; color:#38bdf8; user-select:all; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${coordText}</div>
-                </div>
-                <button type="button" onclick="window.gisCopyCoord('${coordText}')" title="Salin Koordinat"
-                  style="flex-shrink:0; background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); border-radius:8px; padding:6px 9px; font-size:11px; font-weight:700; cursor:pointer;">
-                  📋 Copy
-                </button>
-              </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px;">
-                  <div style="font-size:9.5px; color:#64748b; font-weight:700;">LATITUDE</div>
-                  <div style="font-family:'Consolas',monospace; font-size:11.5px; font-weight:700; color:#1e293b; user-select:all;">${latStr}</div>
-                </div>
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 8px;">
-                  <div style="font-size:9.5px; color:#64748b; font-weight:700;">LONGITUDE</div>
-                  <div style="font-family:'Consolas',monospace; font-size:11.5px; font-weight:700; color:#1e293b; user-select:all;">${lngStr}</div>
-                </div>
-              </div>
-
-              <div style="display:flex; gap:7px;">
-                <button type="button" onclick="window.gisCopyCoord('${coordText}')"
-                  style="flex:1.25; background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%); color:#ffffff; border:none; border-radius:9px; padding:8px 10px; font-size:11.5px; font-weight:800; cursor:pointer; box-shadow:0 3px 10px rgba(2,132,199,0.28);">
-                  📋 Salin Koordinat
-                </button>
-                <a href="https://www.google.com/maps?q=${latStr},${lngStr}" target="_blank" rel="noopener"
-                  style="flex:0.9; background:#10b981; color:#ffffff; text-decoration:none; border-radius:9px; padding:8px 9px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; box-shadow:0 3px 10px rgba(16,185,129,0.24);">
-                  🗺️ Maps
-                </a>
-              </div>
-            </div>
-          </div>
-        `)
-        .openOn(S.map);
-
-      popup.on('remove', () => {
-        if (S.layers.coordProbe) S.layers.coordProbe.clearLayers();
-      });
+      if (S.layers.coordProbe) S.layers.coordProbe.clearLayers();
       return;
     }
 
