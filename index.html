@@ -44,7 +44,7 @@
     <title>NOC MAHAWIRA GRUP</title>
     <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/headset.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261126-04">
+    <link rel="stylesheet" href="style.css?v=20261208-1">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -57,9 +57,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="network_map.js?v=20261206-1" defer></script>
-    <script src="script.js?v=20261207-2" defer></script>
+    <script src="script.js?v=20261208-1" defer></script>
     <script src="klaim-bbm.js?v=20261203-1" defer></script>
-    <script src="rute_teknisi.js?v=20261207-2" defer></script>
+    <script src="rute_teknisi.js?v=20261206-3" defer></script>
     <script src="server_management.js?v=20261122-01" defer></script>
     <style>
         /* Map-only mode untuk akses langsung via Telegram Bot / WebApp */
@@ -4467,7 +4467,8 @@
                             title="Potong jalur kabel di titik tertentu tanpa menghilangkannya">
                             <i class="fas fa-cut" style="color:#ef4444;"></i> Cut Kabel
                         </button>
-                        <button id="gisUndoAllBtn" class="gis-tool-btn gis-admin-only" onclick="window.gisUndoLastAction()"
+                        <button id="gisUndoAllBtn" class="gis-tool-btn gis-admin-only"
+                            onclick="window.gisUndoLastAction()"
                             style="background:#fff7ed; border-color:#fdba74; color:#c2410c; font-weight:700;"
                             title="Undo / Batalkan perubahan terakhir (Hapus Pin, Edit Pin, Tambah Pin, Kabel, KML — atau tekan Ctrl+Z)">
                             <i class="fas fa-undo" style="color:#ea580c;"></i> Undo
@@ -4603,8 +4604,10 @@
         <!-- ========================================== -->
         <!-- RUTE & JARAK TEKNISI SECTION               -->
         <!-- ========================================== -->
-        <div class="content-section" id="ruteTeknisiSection" style="display:none; padding:14px 16px; box-sizing:border-box;">
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px 16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
+        <div class="content-section" id="ruteTeknisiSection"
+            style="display:none; padding:14px 16px; box-sizing:border-box;">
+            <div
+                style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px 16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
                 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                         <input type="date" id="ruteTechDate" onchange="window.ruteRefreshData()"
@@ -4613,8 +4616,10 @@
                             style="padding:7px 11px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700; color:#0f172a; background:#f8fafc; min-width:210px;">
                             <option value="ALL">👥 Semua Teknisi</option>
                         </select>
-                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#334155; background:#f1f5f9; padding:7px 10px; border-radius:9px; cursor:pointer;">
-                            <input type="checkbox" id="ruteIncludeReturn" checked onchange="window.ruteRefreshData()" style="accent-color:#0284c7;">
+                        <label
+                            style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#334155; background:#f1f5f9; padding:7px 10px; border-radius:9px; cursor:pointer;">
+                            <input type="checkbox" id="ruteIncludeReturn" checked onchange="window.ruteRefreshData()"
+                                style="accent-color:#0284c7;">
                             Hitung Pulang ke Kantor
                         </label>
                     </div>
@@ -4632,33 +4637,48 @@
             </div>
 
             <!-- 4 KPI RINGKASAN -->
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:14px;">
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:12px 14px;">
-                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Jarak Tempuh</div>
-                    <div id="ruteKpiKm" style="font-size:22px; font-weight:900; color:#0284c7; margin-top:2px;">0.0 km</div>
+            <div
+                style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:14px;">
+                <div
+                    style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #0284c7; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Jarak
+                        Tempuh</div>
+                    <div id="ruteKpiKm" style="font-size:22px; font-weight:900; color:#0284c7; margin-top:2px;">0.0 km
+                    </div>
                 </div>
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #ef4444; border-radius:12px; padding:12px 14px;">
-                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Jumlah Titik / Tiket</div>
-                    <div id="ruteKpiStops" style="font-size:22px; font-weight:900; color:#0f172a; margin-top:2px;">0 Titik</div>
+                <div
+                    style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #ef4444; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Jumlah Titik
+                        / Tiket</div>
+                    <div id="ruteKpiStops" style="font-size:22px; font-weight:900; color:#0f172a; margin-top:2px;">0
+                        Titik</div>
                 </div>
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #16a34a; border-radius:12px; padding:12px 14px;">
-                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Jam Aktivitas</div>
-                    <div id="ruteKpiTime" style="font-size:18px; font-weight:900; color:#15803d; margin-top:4px;">-</div>
+                <div
+                    style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #16a34a; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Jam Aktivitas
+                    </div>
+                    <div id="ruteKpiTime" style="font-size:18px; font-weight:900; color:#15803d; margin-top:4px;">-
+                    </div>
                 </div>
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #d97706; border-radius:12px; padding:12px 14px;">
-                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Estimasi Waktu Jalan</div>
+                <div
+                    style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #d97706; border-radius:12px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Estimasi
+                        Waktu Jalan</div>
                     <div id="ruteKpiDur" style="font-size:18px; font-weight:900; color:#b45309; margin-top:4px;">-</div>
                 </div>
             </div>
 
             <!-- PETA RUTE + TIMELINE -->
-            <div style="display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(300px, 1fr); gap:14px; align-items:start;">
-                <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
+            <div
+                style="display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(300px, 1fr); gap:14px; align-items:start;">
+                <div
+                    style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
                     <div id="ruteTechMap" style="width:100%; height:540px; min-height:380px;"></div>
                 </div>
                 <div id="ruteTimelineContainer"
                     style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; padding:14px; max-height:540px; overflow-y:auto; box-shadow:0 4px 16px rgba(15,23,42,0.05);">
-                    <div style="padding:24px; text-align:center; color:#64748b; font-size:12.5px;">Pilih tanggal untuk melihat rute &amp; jarak tempuh teknisi.</div>
+                    <div style="padding:24px; text-align:center; color:#64748b; font-size:12.5px;">Pilih tanggal untuk
+                        melihat rute &amp; jarak tempuh teknisi.</div>
                 </div>
             </div>
         </div>
