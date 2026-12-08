@@ -10680,8 +10680,10 @@ async function closeticket(docId) {
 
     // ===== 2. MODAL PEMAKAIAN BARANG (SETELAH JENIS PERBAIKAN, KHUSUS GGN & GAMAS) =====
     currentPemakaianBarang = [];
-    window._pendingModemFotoFile = null;
-    window._pendingModemFotoPreview = '';
+    window._pendingModemFotoLamaFile = null;
+    window._pendingModemFotoLamaPreview = '';
+    window._pendingModemFotoBaruFile = null;
+    window._pendingModemFotoBaruPreview = '';
 
     if (hasInventoryStep) {
         const isGantiModemSelected = finalJenisPerbaikan.toUpperCase().includes('GANTI MODEM');
@@ -10787,29 +10789,52 @@ async function closeticket(docId) {
                                     <input type="text" id="swalModemSnBaru" class="ctm-input" placeholder="Masukkan SN Modem Baru" style="text-transform:uppercase;font-family:'Courier New',monospace;">
                                 </div>
                             </div>
-                            <div>
-                                <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
-                                    📷 Foto Bukti Modem
-                                </label>
-                                <label class="ctm-upload-zone" for="swalModemFotoInput">
-                                    <div style="width:38px;height:38px;border-radius:10px;background:#eef2ff;color:#4f46e5;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">
-                                        📷
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                                <div>
+                                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
+                                        📷 Foto Modem Lama
+                                    </label>
+                                    <label class="ctm-upload-zone" for="swalModemFotoLamaInput" style="padding:8px 10px;">
+                                        <div style="width:32px;height:32px;border-radius:8px;background:#fee2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
+                                            📷
+                                        </div>
+                                        <div style="flex:1;min-width:0;">
+                                            <div id="swalModemFotoLamaLabel" style="font-size:11.5px;font-weight:700;color:#1e293b;">Upload Foto Lama</div>
+                                            <div style="font-size:10px;color:#64748b;">SN / fisik modem lama</div>
+                                        </div>
+                                        <input type="file" id="swalModemFotoLamaInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange('lama', this)">
+                                    </label>
+                                    <div id="swalModemFotoLamaPreviewWrap" style="display:none;margin-top:6px;align-items:center;gap:8px;background:white;padding:6px 8px;border-radius:9px;border:1px solid #fecaca;">
+                                        <img id="swalModemFotoLamaPreviewImg" src="" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid #e2e8f0;">
+                                        <div style="flex:1;min-width:0;">
+                                            <div id="swalModemFotoLamaFileName" style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                                            <div style="font-size:10px;color:#16a34a;font-weight:600;">✓ Siap upload</div>
+                                        </div>
+                                        <button type="button" onclick="clearModemFoto('lama')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
                                     </div>
-                                    <div style="flex:1;min-width:0;">
-                                        <div id="swalModemFotoLabel" style="font-size:12.5px;font-weight:700;color:#1e293b;">Klik untuk upload / ambil foto modem</div>
-                                        <div style="font-size:11px;color:#64748b;">Format JPG/PNG (otomatis dikompres)</div>
+                                </div>
+                                <div>
+                                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
+                                        📷 Foto Modem Baru
+                                    </label>
+                                    <label class="ctm-upload-zone" for="swalModemFotoBaruInput" style="padding:8px 10px;">
+                                        <div style="width:32px;height:32px;border-radius:8px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
+                                            📷
+                                        </div>
+                                        <div style="flex:1;min-width:0;">
+                                            <div id="swalModemFotoBaruLabel" style="font-size:11.5px;font-weight:700;color:#1e293b;">Upload Foto Baru</div>
+                                            <div style="font-size:10px;color:#64748b;">SN / fisik modem baru</div>
+                                        </div>
+                                        <input type="file" id="swalModemFotoBaruInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange('baru', this)">
+                                    </label>
+                                    <div id="swalModemFotoBaruPreviewWrap" style="display:none;margin-top:6px;align-items:center;gap:8px;background:white;padding:6px 8px;border-radius:9px;border:1px solid #bbf7d0;">
+                                        <img id="swalModemFotoBaruPreviewImg" src="" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid #e2e8f0;">
+                                        <div style="flex:1;min-width:0;">
+                                            <div id="swalModemFotoBaruFileName" style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                                            <div style="font-size:10px;color:#16a34a;font-weight:600;">✓ Siap upload</div>
+                                        </div>
+                                        <button type="button" onclick="clearModemFoto('baru')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
                                     </div>
-                                    <input type="file" id="swalModemFotoInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange(this)">
-                                </label>
-                                <div id="swalModemFotoPreviewWrap" style="display:none;margin-top:8px;align-items:center;gap:10px;background:white;padding:8px 10px;border-radius:10px;border:1px solid #c7d2fe;">
-                                    <img id="swalModemFotoPreviewImg" src="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;">
-                                    <div style="flex:1;min-width:0;">
-                                        <div id="swalModemFotoFileName" style="font-size:12px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-                                        <div style="font-size:11px;color:#16a34a;font-weight:600;">✓ Siap diupload saat simpan</div>
-                                    </div>
-                                    <button type="button" onclick="clearModemFoto()" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">
-                                        Hapus
-                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -10952,32 +10977,36 @@ async function closeticket(docId) {
         if (currentPemakaianBarang && currentPemakaianBarang.length > 0) {
             for (const barang of currentPemakaianBarang) {
                 try {
-                    let fotoUrl = '';
-                    if (barang.foto_file) {
+                    const uploadModemPhoto = async (fileObj, suffix) => {
+                        if (!fileObj) return '';
                         try {
                             const compressed = typeof compressImage === 'function'
-                                ? await compressImage(barang.foto_file, 1280, 0.72)
-                                : barang.foto_file;
+                                ? await compressImage(fileObj, 1280, 0.72)
+                                : fileObj;
                             const safeTid = String(ticket.ticketid || docId).replace(/[^a-zA-Z0-9_-]/g, '');
-                            const fileName = `modem-replace/${safeTid}_${Date.now()}.jpg`;
+                            const fileName = `modem-replace/${safeTid}_${suffix}_${Date.now()}.jpg`;
                             const { error: upErr } = await sb.storage
                                 .from('pelanggan-foto')
                                 .upload(fileName, compressed, { contentType: 'image/jpeg', upsert: true });
                             if (!upErr) {
                                 const { data: pubData } = sb.storage.from('pelanggan-foto').getPublicUrl(fileName);
-                                if (pubData && pubData.publicUrl) fotoUrl = pubData.publicUrl;
-                            } else {
-                                console.warn('Gagal upload foto modem:', upErr);
+                                return (pubData && pubData.publicUrl) ? pubData.publicUrl : '';
                             }
+                            console.warn(`Gagal upload foto modem ${suffix}:`, upErr);
                         } catch (fotoErr) {
-                            console.warn('Error compress/upload foto modem:', fotoErr);
+                            console.warn(`Error compress/upload foto modem ${suffix}:`, fotoErr);
                         }
-                    }
+                        return '';
+                    };
+
+                    const fotoLamaUrl = await uploadModemPhoto(barang.foto_lama_file, 'lama');
+                    const fotoBaruUrl = await uploadModemPhoto(barang.foto_baru_file, 'baru');
 
                     let ketTransaksi = `Dipakai untuk tiket ${ticket.ticketid}`;
                     if (barang.is_modem) {
                         ketTransaksi += ` | SN Lama: ${barang.sn_lama || '-'} | SN Baru: ${barang.sn_baru || '-'}`;
-                        if (fotoUrl) ketTransaksi += ` | Foto: ${fotoUrl}`;
+                        if (fotoLamaUrl) ketTransaksi += ` | Foto Lama: ${fotoLamaUrl}`;
+                        if (fotoBaruUrl) ketTransaksi += ` | Foto Baru: ${fotoBaruUrl}`;
                     }
 
                     // Catat transaksi keluar
@@ -11270,8 +11299,10 @@ async function closeticket(docId) {
 
         // ✅ RESET PEMAKAIAN BARANG
         currentPemakaianBarang = [];
-        window._pendingModemFotoFile = null;
-        window._pendingModemFotoPreview = '';
+        window._pendingModemFotoLamaFile = null;
+        window._pendingModemFotoLamaPreview = '';
+        window._pendingModemFotoBaruFile = null;
+        window._pendingModemFotoBaruPreview = '';
 
         // ===== 5. OTOMATIS MUNCULKAN MODAL EDIT WAKTU CLOSE =====
         await editcloseticket(docId, { fromCloseFlow: true, hasInventoryStep });
@@ -13484,132 +13515,163 @@ function goToTicket(ticketId) {
         return;
     }
 
-    const isOverdue = ticket.duration - ((new Date().getTime() - new Date(ticket.createdAt).getTime()) / 60000) <= 0;
+    const createdMs = new Date(ticket.createdAt).getTime();
+    const pendingDurMs = ticket.pendingDuration || 0;
+    const isPending = ticket.status === 'pending';
+    const refMs = (isPending && ticket.pendingAt) ? new Date(ticket.pendingAt).getTime() : Date.now();
+    const elapsedMin = Math.max(0, (refMs - createdMs - pendingDurMs) / 60000);
+    const durMin = Math.max(1, Number(ticket.duration) || 60);
+    const remMin = durMin - elapsedMin;
+    const isOverdue = remMin <= 0;
+    const pctUsed = Math.min(100, Math.max(0, Math.round((elapsedMin / durMin) * 100)));
+
+    const heroClass = isOverdue ? 'ctm-hero-crimson' : (isPending ? 'ctm-hero-violet' : 'ctm-hero-blue');
+    const customerTitle = ticket.jenistiket === 'PROJECT'
+        ? (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : 'PROJECT'))
+        : extractCustomerName(ticket.customer, ticket.kodePelanggan);
 
     Swal.fire({
         title: '',
-        width: 620,
+        width: 650,
         padding: 0,
         background: '#ffffff',
         showConfirmButton: (ticket.status === 'open'),
         showCancelButton: true,
         showDenyButton: true,
         confirmButtonText: '✅ Close Tiket',
-        denyButtonText: (ticket.status === 'pending') ? '▶️ Resume Tiket' : '⏸ Pending',
+        denyButtonText: isPending ? '▶️ Resume Tiket' : '⏸ Pending',
         cancelButtonText: '✕ Tutup',
-        confirmButtonColor: '#2563eb',
-        denyButtonColor: (ticket.status === 'pending') ? '#16a34a' : '#f59e0b',
-        cancelButtonColor: '#94a3b8',
+        buttonsStyling: false,
+        customClass: {
+            popup: 'ctm-popup',
+            confirmButton: 'ctm-btn-confirm',
+            denyButton: isPending ? 'ctm-btn-deny ctm-resume' : 'ctm-btn-deny',
+            cancelButton: 'ctm-btn-cancel'
+        },
         html: `
-            <div style="padding:0;font-family:'Inter',-apple-system,sans-serif;">
-                <!-- HEADER BANNER -->
-                <div style="background:${isOverdue ? 'linear-gradient(135deg,#fee2e2,#fef2f2)' : 'linear-gradient(135deg,#eff6ff,#f0fdf4)'};border-bottom:1.5px solid ${isOverdue ? '#fca5a5' : '#bfdbfe'};padding:18px 22px;border-radius:16px 16px 0 0;color:#0f172a;display:flex;justify-content:space-between;align-items:center;">
-                    <div>
-                        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;font-weight:700;">Tiket</div>
-                        <div style="font-size:22px;font-weight:800;margin-top:2px;color:#0f172a;">${ticket.ticketid}</div>
-                        <div style="font-size:13px;color:#334155;font-weight:600;margin-top:3px;display:flex;align-items:center;gap:6px;">
-                            ${ticket.jenistiket === 'PROJECT' ? '<i class="fas fa-hammer" style="font-size:11px;color:#2563eb;"></i> ' + (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : 'PROJECT')) : '<i class="fas fa-user" style="font-size:11px;color:#2563eb;"></i> ' + extractCustomerName(ticket.customer, ticket.kodePelanggan)}
+            <div>
+                <!-- HERO HEADER -->
+                <div class="ctm-hero ${heroClass}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1;">
+                        <div style="min-width:0;">
+                            <div style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;opacity:0.8;font-weight:700;">
+                                <i class="fas fa-ticket-alt"></i> Detail Tiket ${ticket.jenistiket || 'GGN'}
+                            </div>
+                            <div style="font-size:23px;font-weight:800;margin-top:3px;letter-spacing:-0.4px;line-height:1.15;">${ticket.ticketid}</div>
+                            <div style="font-size:13.5px;opacity:0.92;font-weight:600;margin-top:5px;display:flex;align-items:center;gap:7px;">
+                                <i class="fas ${ticket.jenistiket === 'PROJECT' ? 'fa-hammer' : 'fa-user-circle'}" style="font-size:13px;opacity:0.85;"></i>
+                                <span>${customerTitle}</span>
+                            </div>
                         </div>
-                    </div>
-                    <div style="text-align:right;">
-                        <div style="background:${isOverdue ? '#fee2e2' : '#dcfce7'};padding:6px 16px;border-radius:24px;font-size:12px;font-weight:800;border:1px solid ${isOverdue ? '#fca5a5' : '#86efac'};color:${isOverdue ? '#dc2626' : '#166534'};display:flex;align-items:center;gap:8px;">
-                            ${isOverdue ? '⚠️ OVERDUE' : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;animation:blink 1s infinite;"></span> OPEN'}
-                        </div>
-                        <div style="font-size:11px;color:#64748b;font-weight:600;margin-top:5px;">
-                            <i class="far fa-clock" style="font-size:10px;"></i> ${new Date(ticket.createdAt).toLocaleString('id-ID')}
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.16);backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid rgba(255,255,255,0.28);letter-spacing:0.3px;">
+                                ${isOverdue
+                                    ? '⚠️ OVERDUE'
+                                    : (isPending
+                                        ? '⏸ PENDING'
+                                        : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:blink 1s infinite;"></span> OPEN')}
+                            </div>
+                            <div style="font-size:11px;opacity:0.82;font-weight:600;margin-top:7px;">
+                                <i class="far fa-clock" style="margin-right:3px;"></i> ${new Date(ticket.createdAt).toLocaleString('id-ID')}
+                            </div>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- BODY -->
-                <div style="padding:16px 22px 18px;">
-                    <!-- BADGE -->
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                        <span style="background:#dbeafe;color:#1e40af;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;">${ticket.jenistiket || 'GGN'}</span>
-                        <span style="background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">${ticket.jenisgangguan || '-'}</span>
-                        <span style="background:#fef3c7;color:#92400e;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">
+                <div class="ctm-body">
+                    <!-- CHIP STRIP -->
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;">
+                            <i class="fas fa-tag" style="font-size:10px;"></i> ${ticket.jenistiket || 'GGN'}
+                        </span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:600;">
+                            <i class="fas fa-bolt" style="font-size:10px;color:#f59e0b;"></i> ${ticket.jenisgangguan || '-'}
+                        </span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;">
                             <i class="fas fa-user-cog" style="font-size:10px;"></i> ${(ticket.technicians || []).join(', ') || '-'}
                         </span>
                     </div>
-                    
-                    <!-- INFO 2 KOLOM -->
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-    <div style="background:#e0f2fe;padding:9px 12px;border-radius:8px;border-left:3px solid #0284c7;">
-        <div style="font-size:9px;color:#0369a1;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">ODP / Wilayah</div>
-        <div style="font-weight:600;color:#0b1a33;font-size:12px;margin-top:1px;">${ticket.odppelanggan || '-'}</div>
-    </div>
-    <div style="background:#ede9fe;padding:9px 12px;border-radius:8px;border-left:3px solid #7c3aed;">
-        <div style="font-size:9px;color:#6d28d9;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">${ticket.jenistiket === 'PROJECT' ? 'Jenis Pekerjaan' : 'Kode Pelanggan'}</div>
-        <div style="font-weight:600;color:#0b1a33;font-size:12px;margin-top:1px;">${ticket.jenistiket === 'PROJECT' ? (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : '-')) : extractCustomerId(ticket.kodePelanggan, ticket.customer)}</div>
-    </div>
-    <div style="background:#dcfce7;padding:9px 12px;border-radius:8px;border-left:3px solid #16a34a;">
-        <div style="font-size:9px;color:#15803d;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">Durasi SLA</div>
-        <div style="font-weight:700;color:#0b1a33;font-size:13px;margin-top:1px;">${formatDur(ticket.duration)}</div>
-    </div>
-    <div style="background:#fef3c7;padding:9px 12px;border-radius:8px;border-left:3px solid #d97706;">
-        <div style="font-size:9px;color:#b45309;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">Target Selesai</div>
-        <div style="font-weight:600;color:#0b1a33;font-size:11px;margin-top:1px;">${new Date(new Date(ticket.createdAt).getTime() + ticket.duration * 60000).toLocaleString('id-ID')}</div>
-    </div>
-</div>
-                    
-                    <!-- TTR LIVE -->
-                    <div style="background:${isOverdue ? 'linear-gradient(135deg,#fef2f2,#fee2e2)' : 'linear-gradient(135deg,#f0fdf4,#dcfce7)'};border-radius:12px;padding:14px 18px;border:2px solid ${isOverdue ? '#dc2626' : '#22c55e'};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-                        <div>
-                            <div style="font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;">
-                                <i class="fas fa-hourglass-half" style="margin-right:5px;"></i> Time to Resolve (TTR)
+
+                    <!-- TTR LIVE HERO CARD -->
+                    <div id="ttrLiveCard_${ticket.id}" class="ctm-ttr-card" style="background:${isOverdue ? 'linear-gradient(135deg,#fef2f2,#fee2e2)' : (isPending ? 'linear-gradient(135deg,#eef2ff,#e0e7ff)' : 'linear-gradient(135deg,#ecfdf5,#d1fae5)')};border:1.5px solid ${isOverdue ? '#f87171' : (isPending ? '#818cf8' : '#34d399')};">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                            <div>
+                                <div style="font-size:10.5px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">
+                                    <i class="fas fa-hourglass-half" style="margin-right:5px;"></i> Time to Resolve (TTR)
+                                </div>
+                                <div style="font-size:28px;font-weight:800;color:${isOverdue ? '#dc2626' : (isPending ? '#3730a3' : '#047857')};font-family:'Courier New',monospace;margin-top:4px;letter-spacing:-0.6px;line-height:1;" id="ttrLive_${ticket.id}">
+                                    ${isPending ? `⏸ ${formatDur(Math.max(remMin, 0))}` : (isOverdue ? `+${formatDur(Math.abs(remMin))}` : formatDur(Math.max(remMin, 0)))}
+                                </div>
                             </div>
-                            <div style="font-size:26px;font-weight:800;color:#0b1a33;font-family:'Courier New',monospace;margin-top:3px;letter-spacing:-0.5px;line-height:1;" id="ttrLive_${ticket.id}">
-                                ${(function () {
-                if (ticket.status === 'pending') {
-                    let frozenElapsed = 0;
-                    if (ticket.pendingAt) {
-                        frozenElapsed = (new Date(ticket.pendingAt).getTime() - new Date(ticket.createdAt).getTime()) / 60000;
-                    }
-                    const pendingDur = (ticket.pendingDuration || 0) / 60000;
-                    const rem = ticket.duration - (frozenElapsed - pendingDur);
-                    return `<span style="color:#3730a3;">⏸ ${formatDur(Math.max(rem, 0))}</span>`;
-                }
-                const elapsed = (new Date().getTime() - new Date(ticket.createdAt).getTime()) / 60000;
-                const pendingDur = (ticket.pendingDuration || 0) / 60000;
-                const rem = ticket.duration - (elapsed - pendingDur);
-                return formatDur(Math.max(rem, 0));
-            })()}
+                            <div style="text-align:right;">
+                                <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">SLA Status</div>
+                                <div id="ttrLiveStatus_${ticket.id}" style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:4px 11px;border-radius:999px;font-weight:800;font-size:11.5px;background:${isOverdue ? '#dc2626' : (isPending ? '#4f46e5' : '#059669')};color:#ffffff;">
+                                    ${isOverdue ? '⚠️ OVERDUE' : (isPending ? '⏸ STOP CLOCK' : '✓ ON TRACK')}
+                                </div>
                             </div>
                         </div>
+                        <div class="ctm-ttr-bar-track">
+                            <div id="ttrLiveBar_${ticket.id}" class="ctm-ttr-bar-fill" style="width:${pctUsed}%;background:${isOverdue ? 'linear-gradient(90deg,#ef4444,#b91c1c)' : (isPending ? 'linear-gradient(90deg,#6366f1,#4338ca)' : 'linear-gradient(90deg,#10b981,#059669)')};"></div>
+                        </div>
+                    </div>
 
-                        
-                        <div style="text-align:right;">
-                            <div style="font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;">Status</div>
-                            <div style="font-weight:700;font-size:13px;color:${isOverdue ? '#dc2626' : '#16a34a'};margin-top:2px;">
-                                ${isOverdue ? '⚠️ OVERDUE' : '✓ ON TRACK'}
+                    <!-- INFO 2x2 MODERN CARDS -->
+                    <div class="ctm-detail-grid">
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-network-wired"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">ODP / Wilayah</div>
+                                <div class="ctm-meta-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ticket.odppelanggan || '-'}</div>
+                            </div>
+                        </div>
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-id-badge"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">${ticket.jenistiket === 'PROJECT' ? 'Jenis Pekerjaan' : 'Kode Pelanggan'}</div>
+                                <div class="ctm-meta-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ticket.jenistiket === 'PROJECT' ? (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : '-')) : extractCustomerId(ticket.kodePelanggan, ticket.customer)}</div>
+                            </div>
+                        </div>
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-stopwatch"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">Durasi SLA</div>
+                                <div class="ctm-meta-val">${formatDur(ticket.duration)}</div>
+                            </div>
+                        </div>
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-flag"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">Target Selesai</div>
+                                <div class="ctm-meta-val" style="font-size:11.5px;">${new Date(createdMs + durMin * 60000).toLocaleString('id-ID')}</div>
                             </div>
                         </div>
                     </div>
 
-                                        ${ticket.jenistiket === 'GAMAS' && ticket.odp_terimbas ? `
-                    <div style="background:#fef2f2;border-radius:10px;padding:11px 14px;border:2px solid #dc2626;margin-bottom:8px;">
+                    ${ticket.jenistiket === 'GAMAS' && ticket.odp_terimbas ? `
+                    <div style="background:#fef2f2;border-radius:12px;padding:11px 14px;border:1.5px solid #fecaca;margin-bottom:10px;">
                         <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
                             <span style="font-size:15px;">🚨</span>
-                            <span style="font-weight:700;color:#7f1d1d;font-size:11px;text-transform:uppercase;">ODP TERIMBAS</span>
+                            <span style="font-weight:800;color:#991b1b;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">ODP Terimbas</span>
                         </div>
-                        <div style="background:white;border-radius:7px;padding:9px 12px;font-family:'Courier New',monospace;font-size:11px;color:#7f1d1d;font-weight:600;white-space:pre-wrap;line-height:1.6;max-height:150px;overflow-y:auto;">${ticket.odp_terimbas}</div>
+                        <div style="background:white;border-radius:8px;padding:9px 12px;font-family:'Courier New',monospace;font-size:11.5px;color:#7f1d1d;font-weight:600;white-space:pre-wrap;line-height:1.55;max-height:140px;overflow-y:auto;border:1px solid #fee2e2;">${ticket.odp_terimbas}</div>
                     </div>` : ''}
-                    
-                    ${ticket.keterangan ? `
-<div style="background:${isOverdue ? '#fef2f2' : '#fffbeb'};padding:11px 14px;border-radius:10px;border:1px solid ${isOverdue ? '#fca5a5' : '#fde68a'};margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;">
-    <i class="fas fa-info-circle" style="color:${isOverdue ? '#dc2626' : '#f59e0b'};font-size:15px;margin-top:1px;"></i>
-    <div>
-        <div style="font-size:10px;color:${isOverdue ? '#991b1b' : '#92400e'};font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">${isOverdue ? '⚠️ KETERANGAN OVERDUE' : 'Keterangan'}</div>
-        <div style="color:${isOverdue ? '#7f1d1d' : '#78350f'};font-size:12px;margin-top:2px;">${ticket.keterangan}</div>
-    </div>
-</div>` : ''}
-                    
-                                        ${ticket.jenisperbaikan ? `
-                    <div style="background:#f0fdf4;padding:11px 14px;border-radius:10px;border:1px solid #86efac;display:flex;gap:10px;align-items:flex-start;">
-                        <i class="fas fa-tools" style="color:#22c55e;font-size:15px;margin-top:1px;"></i>
+
+                    ${ticket.keterangan && ticket.keterangan !== '-' ? `
+                    <div style="background:${isOverdue ? '#fef2f2' : '#fffbeb'};padding:11px 14px;border-radius:12px;border:1px solid ${isOverdue ? '#fecaca' : '#fde68a'};margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
+                        <i class="fas fa-info-circle" style="color:${isOverdue ? '#dc2626' : '#d97706'};font-size:15px;margin-top:2px;"></i>
                         <div>
-                            <div style="font-size:10px;color:#166534;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">Jenis Perbaikan</div>
-                            <div style="color:#14532d;font-size:12px;margin-top:2px;">${ticket.jenisperbaikan}</div>
+                            <div style="font-size:10px;color:${isOverdue ? '#991b1b' : '#92400e'};font-weight:800;text-transform:uppercase;letter-spacing:0.5px;">${isOverdue ? '⚠️ Keterangan Overdue' : 'Keterangan'}</div>
+                            <div style="color:${isOverdue ? '#7f1d1d' : '#78350f'};font-size:12.5px;font-weight:500;margin-top:2px;">${ticket.keterangan}</div>
+                        </div>
+                    </div>` : ''}
+
+                    ${ticket.jenisperbaikan && ticket.jenisperbaikan !== '-' ? `
+                    <div style="background:#f0fdf4;padding:11px 14px;border-radius:12px;border:1px solid #bbf7d0;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
+                        <i class="fas fa-tools" style="color:#16a34a;font-size:15px;margin-top:2px;"></i>
+                        <div>
+                            <div style="font-size:10px;color:#166534;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;">Jenis Perbaikan</div>
+                            <div style="color:#14532d;font-size:12.5px;font-weight:700;margin-top:2px;">${ticket.jenisperbaikan}</div>
                         </div>
                     </div>` : ''}
 
@@ -13617,13 +13679,13 @@ function goToTicket(ticketId) {
                     <div id="pemakaianBarangDetail_${ticket.id}" style="margin-top:8px;"></div>
 
                     ${ticket.jenistiket === 'MIGRASI' ? `
-                    <div style="background:#ecfeff;padding:11px 14px;border-radius:10px;border:1px solid #67e8f9;margin-top:8px;">
+                    <div style="background:#ecfeff;padding:11px 14px;border-radius:12px;border:1px solid #67e8f9;margin-top:8px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                             <div style="font-size:11px;color:#0e7490;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">
                                 <i class="fas fa-users" style="margin-right:5px;"></i> Pelanggan Migrasi
                             </div>
-                            <button onclick="event.stopPropagation(); openMigrasiPelangganModal('${ticket.id}')" 
-                                style="padding:5px 12px;background:#0891b2;color:white;border:none;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;">
+                            <button onclick="event.stopPropagation(); openMigrasiPelangganModal('${ticket.id}')"
+                                style="padding:5px 12px;background:#0891b2;color:white;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">
                                 <i class="fas fa-plus"></i> Tambah
                             </button>
                         </div>
@@ -13638,55 +13700,47 @@ function goToTicket(ticketId) {
             if (ticket.jenistiket === 'MIGRASI') {
                 loadMigrasiPelangganList(ticket.id);
             }
+            loadPemakaianBarangDetail(ticket.id);
             const interval = setInterval(() => {
                 const el = document.getElementById('ttrLive_' + ticket.id);
                 if (!el) { clearInterval(interval); return; }
-                const parent = el.closest('div[style*="linear-gradient"]');
+                const card = document.getElementById('ttrLiveCard_' + ticket.id);
+                const statusEl = document.getElementById('ttrLiveStatus_' + ticket.id);
+                const barEl = document.getElementById('ttrLiveBar_' + ticket.id);
 
                 if (ticket.status === 'pending') {
-                    let frozenElapsed;
+                    let frozenElapsed = 0;
                     if (ticket.pendingAt) {
-                        const pendingAt = new Date(ticket.pendingAt);
-                        frozenElapsed = (pendingAt.getTime() - new Date(ticket.createdAt).getTime()) / 60000;
-                    } else {
-                        frozenElapsed = 0;
+                        frozenElapsed = (new Date(ticket.pendingAt).getTime() - createdMs) / 60000;
                     }
-                    const pendingDur = (ticket.pendingDuration || 0) / 60000;
-                    const rem = ticket.duration - (frozenElapsed - pendingDur);
-
-                    if (rem <= 0) {
-                        el.innerHTML = `<span style="color:#dc2626;">+${formatDur(Math.abs(rem))}</span>`;
-                        if (parent) {
-                            parent.style.background = 'linear-gradient(135deg,#fef2f2,#fee2e2)';
-                            parent.style.borderColor = '#dc2626';
-                        }
-                    } else {
-                        el.innerHTML = `<span style="color:#3730a3;">⏸ ${formatDur(rem)}</span>`;
-                        if (parent) {
-                            parent.style.background = 'linear-gradient(135deg,#e0e7ff,#c7d2fe)';
-                            parent.style.borderColor = '#6366f1';
-                        }
-                    }
+                    const rem = durMin - (frozenElapsed - pendingDurMs / 60000);
+                    el.innerHTML = rem <= 0
+                        ? `<span style="color:#dc2626;">+${formatDur(Math.abs(rem))}</span>`
+                        : `<span style="color:#3730a3;">⏸ ${formatDur(rem)}</span>`;
                     return;
                 }
 
-                const now = new Date();
-                const elapsed = (now.getTime() - new Date(ticket.createdAt).getTime()) / 60000;
-                const pendingDur = (ticket.pendingDuration || 0) / 60000;
-                const rem = ticket.duration - (elapsed - pendingDur);
+                const liveElapsed = (Date.now() - createdMs - pendingDurMs) / 60000;
+                const rem = durMin - liveElapsed;
+                const livePct = Math.min(100, Math.max(0, Math.round((liveElapsed / durMin) * 100)));
+                if (barEl) barEl.style.width = livePct + '%';
 
                 if (rem <= 0) {
                     el.innerHTML = `<span style="color:#dc2626;">+${formatDur(Math.abs(rem))}</span>`;
-                    if (parent) {
-                        parent.style.background = 'linear-gradient(135deg,#fef2f2,#fee2e2)';
-                        parent.style.borderColor = '#dc2626';
+                    if (card) {
+                        card.style.background = 'linear-gradient(135deg,#fef2f2,#fee2e2)';
+                        card.style.borderColor = '#f87171';
                     }
+                    if (statusEl) { statusEl.style.background = '#dc2626'; statusEl.textContent = '⚠️ OVERDUE'; }
+                    if (barEl) barEl.style.background = 'linear-gradient(90deg,#ef4444,#b91c1c)';
                 } else {
-                    el.innerHTML = `<span style="color:#16a34a;">${formatDur(rem)}</span>`;
-                    if (parent) {
-                        parent.style.background = 'linear-gradient(135deg,#f0fdf4,#dcfce7)';
-                        parent.style.borderColor = '#22c55e';
+                    el.innerHTML = `<span style="color:#047857;">${formatDur(rem)}</span>`;
+                    if (card) {
+                        card.style.background = 'linear-gradient(135deg,#ecfdf5,#d1fae5)';
+                        card.style.borderColor = '#34d399';
                     }
+                    if (statusEl) { statusEl.style.background = '#059669'; statusEl.textContent = '✓ ON TRACK'; }
+                    if (barEl) barEl.style.background = 'linear-gradient(90deg,#10b981,#059669)';
                 }
             }, 1000);
             Swal.getConfirmButton()?.addEventListener('click', () => clearInterval(interval));
@@ -14377,112 +14431,164 @@ async function deleteMigrasiPelanggan(pelangganId, ticketId) {
 }
 
 function showTicketDetail(ticket) {
-    const diff = (ticket.ttr || 0) - ticket.duration;
+    const durMin = Math.max(1, Number(ticket.duration) || 60);
+    const ttrVal = Number(ticket.ttr) || 0;
+    const diff = ttrVal - durMin;
     const isOverdue = diff > 0;
+    const pctUsed = Math.min(100, Math.max(0, Math.round((ttrVal / durMin) * 100)));
+    const customerTitle = ticket.jenistiket === 'PROJECT'
+        ? (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : 'PROJECT'))
+        : extractCustomerName(ticket.customer, ticket.kodePelanggan);
 
     Swal.fire({
         title: '',
-        width: 620,
+        width: 650,
         padding: 0,
         background: '#ffffff',
         confirmButtonText: '✕ Tutup',
-        confirmButtonColor: '#2563eb',
+        buttonsStyling: false,
+        customClass: {
+            popup: 'ctm-popup',
+            confirmButton: isOverdue ? 'ctm-btn-confirm ctm-crimson' : 'ctm-btn-confirm ctm-emerald'
+        },
         html: `
-            <div style="padding:0;font-family:'Inter',-apple-system,sans-serif;">
-                <!-- HEADER BANNER -->
-                <div style="background:${isOverdue ? 'linear-gradient(135deg,#7f1d1d,#dc2626)' : 'linear-gradient(135deg,#064e3b,#0d9488)'};padding:18px 22px;border-radius:18px 18px 0 0;color:white;display:flex;justify-content:space-between;align-items:center;">
-                    <div>
-                        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;opacity:0.7;font-weight:600;">Tiket Selesai</div>
-                        <div style="font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-0.3px;">${ticket.ticketid}</div>
-                        <div style="font-size:13px;opacity:0.9;margin-top:3px;display:flex;align-items:center;gap:6px;">
-                            ${ticket.jenistiket === 'PROJECT' ? '<i class="fas fa-hammer" style="font-size:11px;"></i> ' + (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : 'PROJECT')) : '<i class="fas fa-user" style="font-size:11px;"></i> ' + extractCustomerName(ticket.customer, ticket.kodePelanggan)}
+            <div>
+                <!-- HERO HEADER -->
+                <div class="ctm-hero ${isOverdue ? 'ctm-hero-crimson' : 'ctm-hero-emerald'}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1;">
+                        <div style="min-width:0;">
+                            <div style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;opacity:0.8;font-weight:700;">
+                                <i class="fas fa-check-double"></i> Tiket Selesai • ${ticket.jenistiket || 'GGN'}
+                            </div>
+                            <div style="font-size:23px;font-weight:800;margin-top:3px;letter-spacing:-0.4px;line-height:1.15;">${ticket.ticketid}</div>
+                            <div style="font-size:13.5px;opacity:0.92;font-weight:600;margin-top:5px;display:flex;align-items:center;gap:7px;">
+                                <i class="fas ${ticket.jenistiket === 'PROJECT' ? 'fa-hammer' : 'fa-user-circle'}" style="font-size:13px;opacity:0.85;"></i>
+                                <span>${customerTitle}</span>
+                            </div>
                         </div>
-                    </div>
-                    <div style="text-align:right;">
-                        <div style="background:${isOverdue ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.15)'};padding:6px 16px;border-radius:24px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.2);">
-                            ${isOverdue ? '⚠️ OVERDUE' : '✅ CLOSE'}
-                        </div>
-                        <div style="font-size:11px;opacity:0.7;margin-top:5px;">
-                            <i class="fas fa-check-circle" style="font-size:10px;"></i> ${ticket.closedAt ? new Date(ticket.closedAt).toLocaleString('id-ID') : '-'}
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid rgba(255,255,255,0.28);letter-spacing:0.3px;">
+                                ${isOverdue ? '⚠️ CLOSED • OVERDUE' : '✅ CLOSED • ON TIME'}
+                            </div>
+                            <div style="font-size:11px;opacity:0.82;font-weight:600;margin-top:7px;">
+                                <i class="fas fa-check-circle" style="margin-right:3px;"></i> ${ticket.closedAt ? new Date(ticket.closedAt).toLocaleString('id-ID') : '-'}
+                            </div>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- BODY -->
-                <div style="padding:16px 22px 18px;">
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                        <span style="background:#dbeafe;color:#1e40af;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;">${ticket.jenistiket || 'GGN'}</span>
-                        <span style="background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">${ticket.jenisgangguan || '-'}</span>
-                        <span style="background:#fef3c7;color:#92400e;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">
+                <div class="ctm-body">
+                    <!-- CHIP STRIP -->
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;">
+                            <i class="fas fa-tag" style="font-size:10px;"></i> ${ticket.jenistiket || 'GGN'}
+                        </span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:600;">
+                            <i class="fas fa-bolt" style="font-size:10px;color:#f59e0b;"></i> ${ticket.jenisgangguan || '-'}
+                        </span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;">
                             <i class="fas fa-user-cog" style="font-size:10px;"></i> ${(ticket.technicians || []).join(', ') || '-'}
                         </span>
                     </div>
-                    
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-    <div style="background:#e0f2fe;padding:9px 12px;border-radius:8px;border-left:3px solid #0284c7;">
-        <div style="font-size:9px;color:#0369a1;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">ODP / Wilayah</div>
-        <div style="font-weight:600;color:#0b1a33;font-size:12px;margin-top:1px;">${ticket.odppelanggan || '-'}</div>
-    </div>
-    <div style="background:#ede9fe;padding:9px 12px;border-radius:8px;border-left:3px solid #7c3aed;">
-        <div style="font-size:9px;color:#6d28d9;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">${ticket.jenistiket === 'PROJECT' ? 'Jenis Pekerjaan' : 'Kode Pelanggan'}</div>
-        <div style="font-weight:600;color:#0b1a33;font-size:12px;margin-top:1px;">${ticket.jenistiket === 'PROJECT' ? (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : '-')) : extractCustomerId(ticket.kodePelanggan, ticket.customer)}</div>
-    </div>
-    <div style="background:#dcfce7;padding:9px 12px;border-radius:8px;border-left:3px solid #16a34a;">
-        <div style="font-size:9px;color:#15803d;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">Durasi SLA</div>
-        <div style="font-weight:700;color:#0b1a33;font-size:14px;margin-top:1px;">${formatDur(ticket.duration)}</div>
-    </div>
-    <div style="background:#fef3c7;padding:9px 12px;border-radius:8px;border-left:3px solid #d97706;">
-        <div style="font-size:9px;color:#b45309;text-transform:uppercase;font-weight:700;letter-spacing:0.4px;">TTR</div>
-        <div style="font-weight:700;color:${isOverdue ? '#dc2626' : '#16a34a'};font-size:14px;margin-top:1px;">${isOverdue ? '+' + formatDur(diff) : '-' + formatDur(Math.abs(diff))}</div>
-    </div>
-</div>
-                    
-                    <div style="background:${isOverdue ? 'linear-gradient(135deg,#fef2f2,#fee2e2)' : 'linear-gradient(135deg,#f0fdf4,#dcfce7)'};border-radius:12px;padding:14px 18px;border:2px solid ${isOverdue ? '#dc2626' : '#22c55e'};margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-                        <div>
-                            <div style="font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;">
-                                <i class="fas fa-flag-checkered" style="margin-right:5px;"></i> Hasil Resolusi
+
+                    <!-- HASIL RESOLUSI HERO CARD -->
+                    <div class="ctm-ttr-card" style="background:${isOverdue ? 'linear-gradient(135deg,#fef2f2,#fee2e2)' : 'linear-gradient(135deg,#ecfdf5,#d1fae5)'};border:1.5px solid ${isOverdue ? '#f87171' : '#34d399'};">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                            <div>
+                                <div style="font-size:10.5px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">
+                                    <i class="fas fa-flag-checkered" style="margin-right:5px;"></i> Hasil Resolusi (Selisih SLA)
+                                </div>
+                                <div style="font-size:28px;font-weight:800;font-family:'Courier New',monospace;margin-top:4px;letter-spacing:-0.6px;line-height:1;color:${isOverdue ? '#dc2626' : '#047857'};">
+                                    ${isOverdue ? '+' + formatDur(diff) : '-' + formatDur(Math.abs(diff))}
+                                </div>
                             </div>
-                            <div style="font-size:26px;font-weight:800;color:#0b1a33;font-family:'Courier New',monospace;margin-top:3px;letter-spacing:-0.5px;line-height:1;">
-                                ${isOverdue ? `<span style="color:#dc2626;">+${formatDur(diff)}</span>` : `<span style="color:#16a34a;">-${formatDur(Math.abs(diff))}</span>`}
+                            <div style="text-align:right;">
+                                <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">TTR Aktual</div>
+                                <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${formatDur(ttrVal)}</div>
+                                <div style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:11px;background:${isOverdue ? '#dc2626' : '#059669'};color:#ffffff;">
+                                    ${isOverdue ? '⚠️ OVERDUE' : '✓ TEPAT WAKTU'}
+                                </div>
                             </div>
                         </div>
-                        <div style="text-align:right;">
-                            <div style="font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;">Status</div>
-                            <div style="font-weight:700;font-size:13px;color:${isOverdue ? '#dc2626' : '#16a34a'};margin-top:2px;">
-                                ${isOverdue ? '⚠️ OVERDUE' : '✓ TEPAT WAKTU'}
+                        <div class="ctm-ttr-bar-track">
+                            <div class="ctm-ttr-bar-fill" style="width:${pctUsed}%;background:${isOverdue ? 'linear-gradient(90deg,#ef4444,#b91c1c)' : 'linear-gradient(90deg,#10b981,#059669)'};"></div>
+                        </div>
+                    </div>
+
+                    <!-- INFO 2x2 MODERN CARDS -->
+                    <div class="ctm-detail-grid">
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fas fa-network-wired"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">ODP / Wilayah</div>
+                                <div class="ctm-meta-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ticket.odppelanggan || '-'}</div>
+                            </div>
+                        </div>
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-id-badge"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">${ticket.jenistiket === 'PROJECT' ? 'Jenis Pekerjaan' : 'Kode Pelanggan'}</div>
+                                <div class="ctm-meta-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ticket.jenistiket === 'PROJECT' ? (ticket.kodePelanggan && ticket.kodePelanggan !== '-' ? ticket.kodePelanggan : (ticket.customer && ticket.customer !== '-' ? ticket.customer : '-')) : extractCustomerId(ticket.kodePelanggan, ticket.customer)}</div>
+                            </div>
+                        </div>
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-stopwatch"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">Durasi SLA</div>
+                                <div class="ctm-meta-val">${formatDur(ticket.duration)}</div>
+                            </div>
+                        </div>
+                        <div class="ctm-detail-card">
+                            <div class="ctm-detail-icon" style="background:#fef3c7;color:#d97706;"><i class="far fa-calendar-alt"></i></div>
+                            <div style="min-width:0;">
+                                <div class="ctm-meta-label">Dibuat Pada</div>
+                                <div class="ctm-meta-val" style="font-size:11.5px;">${ticket.createdAt ? new Date(ticket.createdAt).toLocaleString('id-ID') : '-'}</div>
                             </div>
                         </div>
                     </div>
-                    
-                    ${ticket.keterangan ? `
-<div style="background:${isOverdue ? '#fef2f2' : '#fffbeb'};padding:11px 14px;border-radius:10px;border:1px solid ${isOverdue ? '#fca5a5' : '#fde68a'};margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;">
-    <i class="fas fa-info-circle" style="color:${isOverdue ? '#dc2626' : '#f59e0b'};font-size:15px;margin-top:1px;"></i>
-    <div>
-        <div style="font-size:10px;color:${isOverdue ? '#991b1b' : '#92400e'};font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">${isOverdue ? '⚠️ KETERANGAN OVERDUE' : 'Keterangan'}</div>
-        <div style="color:${isOverdue ? '#7f1d1d' : '#78350f'};font-size:12px;margin-top:2px;">${ticket.keterangan}</div>
-    </div>
-</div>` : ''}
-                    
+
+                    ${ticket.jenisperbaikan && ticket.jenisperbaikan !== '-' ? `
+                    <div style="background:#f0fdf4;padding:11px 14px;border-radius:12px;border:1px solid #bbf7d0;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
+                        <i class="fas fa-tools" style="color:#16a34a;font-size:15px;margin-top:2px;"></i>
+                        <div>
+                            <div style="font-size:10px;color:#166534;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;">Jenis Perbaikan</div>
+                            <div style="color:#14532d;font-size:12.5px;font-weight:700;margin-top:2px;">${ticket.jenisperbaikan}</div>
+                        </div>
+                    </div>` : ''}
+
+                    ${ticket.keterangan && ticket.keterangan !== '-' ? `
+                    <div style="background:${isOverdue ? '#fef2f2' : '#fffbeb'};padding:11px 14px;border-radius:12px;border:1px solid ${isOverdue ? '#fecaca' : '#fde68a'};margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;">
+                        <i class="fas fa-info-circle" style="color:${isOverdue ? '#dc2626' : '#d97706'};font-size:15px;margin-top:2px;"></i>
+                        <div>
+                            <div style="font-size:10px;color:${isOverdue ? '#991b1b' : '#92400e'};font-weight:800;text-transform:uppercase;letter-spacing:0.5px;">${isOverdue ? '⚠️ Keterangan Overdue' : 'Keterangan'}</div>
+                            <div style="color:${isOverdue ? '#7f1d1d' : '#78350f'};font-size:12.5px;font-weight:500;margin-top:2px;">${ticket.keterangan}</div>
+                        </div>
+                    </div>` : ''}
+
+                    <!-- ✅ PEMAKAIAN BARANG (TERMASUK SN LAMA/BARU & FOTO MODEM) -->
+                    <div id="pemakaianBarangDetail_${ticket.id}" style="margin-bottom:10px;"></div>
+
                     ${ticket.imbas_gamas ? `
-                    <div id="imbasGamasCard" style="background:#fef2f2;padding:11px 14px;border-radius:10px;border:2px solid #dc2626;display:flex;gap:10px;align-items:flex-start;margin-top:8px;">
-                        <i class="fas fa-exclamation-triangle" style="color:#dc2626;font-size:15px;margin-top:1px;"></i>
+                    <div id="imbasGamasCard" style="background:#fef2f2;padding:11px 14px;border-radius:12px;border:1.5px solid #fecaca;display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;">
+                        <i class="fas fa-exclamation-triangle" style="color:#dc2626;font-size:15px;margin-top:2px;"></i>
                         <div style="flex:1;">
-                            <div style="font-size:10px;color:#991b1b;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">🚨 Tiket GAMAS Terkait</div>
+                            <div style="font-size:10px;color:#991b1b;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;">🚨 Tiket GAMAS Terkait</div>
                             <div style="color:#7f1d1d;font-size:13px;margin-top:4px;font-weight:700;font-family:monospace;" id="imbasGamasTiketId">${ticket.imbas_gamas}</div>
-                            <div id="imbasGamasDetail" style="color:#475569;font-size:11px;margin-top:3px;">Memuat info GAMAS...</div>
+                            <div id="imbasGamasDetail" style="color:#475569;font-size:11.5px;margin-top:3px;">Memuat info GAMAS...</div>
                         </div>
                     </div>` : ''}
 
                     <div id="ticketHistoryContainer_${ticket.id}" style="margin-top:8px;"></div>
 
                     ${ticket.jenistiket === 'MIGRASI' ? `
-                    <div style="background:#ecfeff;padding:11px 14px;border-radius:10px;border:1px solid #67e8f9;margin-top:8px;">
+                    <div style="background:#ecfeff;padding:11px 14px;border-radius:12px;border:1px solid #67e8f9;margin-top:8px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                             <div style="font-size:11px;color:#0e7490;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">
                                 <i class="fas fa-users" style="margin-right:5px;"></i> Pelanggan Migrasi
                             </div>
-                            <button onclick="event.stopPropagation(); openMigrasiPelangganModal('${ticket.id}')" 
-                                style="padding:5px 12px;background:#0891b2;color:white;border:none;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;">
+                            <button onclick="event.stopPropagation(); openMigrasiPelangganModal('${ticket.id}')"
+                                style="padding:5px 12px;background:#0891b2;color:white;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">
                                 <i class="fas fa-plus"></i> Tambah
                             </button>
                         </div>
@@ -18178,40 +18284,58 @@ function onPemakaianBarangChange() {
 }
 window.onPemakaianBarangChange = onPemakaianBarangChange;
 
-function handleModemFotoChange(input) {
+function handleModemFotoChange(jenis, input) {
     const file = input && input.files && input.files[0];
+    const cap = jenis === 'lama' ? 'Lama' : 'Baru';
     if (!file) {
-        clearModemFoto();
+        clearModemFoto(jenis);
         return;
     }
-    window._pendingModemFotoFile = file;
+    if (jenis === 'lama') {
+        window._pendingModemFotoLamaFile = file;
+    } else {
+        window._pendingModemFotoBaruFile = file;
+    }
     const reader = new FileReader();
     reader.onload = (e) => {
-        window._pendingModemFotoPreview = e.target.result;
-        const wrap = document.getElementById('swalModemFotoPreviewWrap');
-        const img = document.getElementById('swalModemFotoPreviewImg');
-        const nameEl = document.getElementById('swalModemFotoFileName');
-        const lbl = document.getElementById('swalModemFotoLabel');
+        if (jenis === 'lama') {
+            window._pendingModemFotoLamaPreview = e.target.result;
+        } else {
+            window._pendingModemFotoBaruPreview = e.target.result;
+        }
+        const wrap = document.getElementById(`swalModemFoto${cap}PreviewWrap`);
+        const img = document.getElementById(`swalModemFoto${cap}PreviewImg`);
+        const nameEl = document.getElementById(`swalModemFoto${cap}FileName`);
+        const lbl = document.getElementById(`swalModemFoto${cap}Label`);
         if (img) img.src = e.target.result;
         if (nameEl) nameEl.textContent = file.name;
-        if (lbl) lbl.textContent = 'Ganti foto bukti modem';
+        if (lbl) lbl.textContent = `Ganti Foto ${cap}`;
         if (wrap) wrap.style.display = 'flex';
     };
     reader.readAsDataURL(file);
 }
 window.handleModemFotoChange = handleModemFotoChange;
 
-function clearModemFoto() {
-    window._pendingModemFotoFile = null;
-    window._pendingModemFotoPreview = '';
-    const input = document.getElementById('swalModemFotoInput');
-    const wrap = document.getElementById('swalModemFotoPreviewWrap');
-    const img = document.getElementById('swalModemFotoPreviewImg');
-    const lbl = document.getElementById('swalModemFotoLabel');
-    if (input) input.value = '';
-    if (img) img.src = '';
-    if (wrap) wrap.style.display = 'none';
-    if (lbl) lbl.textContent = 'Klik untuk upload / ambil foto modem';
+function clearModemFoto(jenis) {
+    const list = jenis ? [jenis] : ['lama', 'baru'];
+    list.forEach((j) => {
+        const cap = j === 'lama' ? 'Lama' : 'Baru';
+        if (j === 'lama') {
+            window._pendingModemFotoLamaFile = null;
+            window._pendingModemFotoLamaPreview = '';
+        } else {
+            window._pendingModemFotoBaruFile = null;
+            window._pendingModemFotoBaruPreview = '';
+        }
+        const input = document.getElementById(`swalModemFoto${cap}Input`);
+        const wrap = document.getElementById(`swalModemFoto${cap}PreviewWrap`);
+        const img = document.getElementById(`swalModemFoto${cap}PreviewImg`);
+        const lbl = document.getElementById(`swalModemFoto${cap}Label`);
+        if (input) input.value = '';
+        if (img) img.src = '';
+        if (wrap) wrap.style.display = 'none';
+        if (lbl) lbl.textContent = `Upload Foto ${cap}`;
+    });
 }
 window.clearModemFoto = clearModemFoto;
 
@@ -18237,8 +18361,10 @@ function addPemakaianBarang() {
     const isModem = isModemInventoryOption(selectedOption);
     let snLama = '';
     let snBaru = '';
-    let fotoFile = null;
-    let fotoPreview = '';
+    let fotoLamaFile = null;
+    let fotoLamaPreview = '';
+    let fotoBaruFile = null;
+    let fotoBaruPreview = '';
 
     if (isModem) {
         const snLamaEl = document.getElementById('swalModemSnLama');
@@ -18255,8 +18381,10 @@ function addPemakaianBarang() {
             if (snBaruEl) snBaruEl.focus();
             return false;
         }
-        fotoFile = window._pendingModemFotoFile || null;
-        fotoPreview = window._pendingModemFotoPreview || '';
+        fotoLamaFile = window._pendingModemFotoLamaFile || null;
+        fotoLamaPreview = window._pendingModemFotoLamaPreview || '';
+        fotoBaruFile = window._pendingModemFotoBaruFile || null;
+        fotoBaruPreview = window._pendingModemFotoBaruPreview || '';
     }
 
     Swal.resetValidationMessage();
@@ -18277,8 +18405,10 @@ function addPemakaianBarang() {
             is_modem: isModem,
             sn_lama: snLama,
             sn_baru: snBaru,
-            foto_file: fotoFile,
-            foto_preview: fotoPreview
+            foto_lama_file: fotoLamaFile,
+            foto_lama_preview: fotoLamaPreview,
+            foto_baru_file: fotoBaruFile,
+            foto_baru_preview: fotoBaruPreview
         });
     }
 
@@ -18331,7 +18461,8 @@ function renderPemakaianList() {
                 <span style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;font-family:'Courier New',monospace;">
                     SN Baru: ${b.sn_baru || '-'}
                 </span>
-                ${b.foto_preview ? `<img src="${b.foto_preview}" style="width:30px;height:30px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;" title="Foto Bukti Modem">` : ''}
+                ${b.foto_lama_preview ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#fef2f2;padding:2px 6px 2px 2px;border-radius:6px;border:1px solid #fecaca;font-size:10px;font-weight:700;color:#991b1b;"><img src="${b.foto_lama_preview}" style="width:24px;height:24px;object-fit:cover;border-radius:4px;">Lama</span>` : ''}
+                ${b.foto_baru_preview ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#f0fdf4;padding:2px 6px 2px 2px;border-radius:6px;border:1px solid #bbf7d0;font-size:10px;font-weight:700;color:#166534;"><img src="${b.foto_baru_preview}" style="width:24px;height:24px;object-fit:cover;border-radius:4px;">Baru</span>` : ''}
             </div>
         ` : '';
 
@@ -18405,13 +18536,17 @@ async function loadPemakaianBarangDetail(ticketId) {
             const ket = String(t.keterangan || '');
             const snLamaMatch = ket.match(/SN Lama:\s*([^|]+)/i);
             const snBaruMatch = ket.match(/SN Baru:\s*([^|]+)/i);
-            const fotoMatch = ket.match(/Foto:\s*(https?:\/\/\S+)/i);
+            const fotoLamaMatch = ket.match(/Foto Lama:\s*(https?:\/\/\S+)/i);
+            const fotoBaruMatch = ket.match(/Foto Baru:\s*(https?:\/\/\S+)/i);
+            const fotoLegacyMatch = !fotoLamaMatch && !fotoBaruMatch ? ket.match(/Foto:\s*(https?:\/\/\S+)/i) : null;
             let extraHtml = '';
-            if (snLamaMatch || snBaruMatch || fotoMatch) {
+            if (snLamaMatch || snBaruMatch || fotoLamaMatch || fotoBaruMatch || fotoLegacyMatch) {
                 extraHtml += `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;">`;
                 if (snLamaMatch) extraHtml += `<span style="background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;font-family:'Courier New',monospace;">SN Lama: ${snLamaMatch[1].trim()}</span>`;
                 if (snBaruMatch) extraHtml += `<span style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;font-family:'Courier New',monospace;">SN Baru: ${snBaruMatch[1].trim()}</span>`;
-                if (fotoMatch) extraHtml += `<a href="${fotoMatch[1].trim()}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;text-decoration:none;">📷 Lihat Foto</a>`;
+                if (fotoLamaMatch) extraHtml += `<a href="${fotoLamaMatch[1].trim()}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;text-decoration:none;">📷 Foto Lama</a>`;
+                if (fotoBaruMatch) extraHtml += `<a href="${fotoBaruMatch[1].trim()}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;text-decoration:none;">📷 Foto Baru</a>`;
+                if (fotoLegacyMatch) extraHtml += `<a href="${fotoLegacyMatch[1].trim()}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;text-decoration:none;">📷 Lihat Foto</a>`;
                 extraHtml += `</div>`;
             }
 
