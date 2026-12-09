@@ -10409,23 +10409,36 @@ async function closeticket(docId) {
 
     const now = new Date();
     const createdAt = new Date(ticket.createdAt);
-    const diffMs = now.getTime() - createdAt.getTime();
     const pendingMs = ticket.pendingDuration || 0;
-    const ttr = (diffMs - pendingMs) / 60000;
-    const isOverdue = ttr > ticket.duration;
+    const durMin = Number(ticket.duration) || 0;
 
-    let keterangan = '';
+    const toLocalDateTimeInput = (d) => {
+        const dt = new Date(d);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+    };
 
-    // KHUSUS GAMAS: TAMPILKAN MODAL KETERANGAN GAMAS SEBELUM JENIS PERBAIKAN
+    const minDate = new Date(createdAt.getTime() + 1000);
+    const minDateStr = toLocalDateTimeInput(minDate);
+    const minDateDisplay = minDate.toLocaleString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    const maxDateStr = toLocalDateTimeInput(now);
+    const defaultDateStr = toLocalDateTimeInput(now < minDate ? minDate : now);
+    const maxClose = new Date(createdAt.getTime() + durMin * 60000 + pendingMs);
+    const maxCloseStr = maxClose.toLocaleString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+
     let keteranganGamas = '';
-    let odpTerimbas = '';
+    let odpTerimbas = ticket.odp_terimbas || '';
 
     var jenisTiket = ticket.jenistiket || '';
-    var jenisPerbaikan = '-';
-    // MIGRASI JUGA SKIP (SAMA SEPERTI PSB/PROJECT/LAINNYA)
     var isSkipJenisPerbaikan = (jenisTiket === 'PSB' || jenisTiket === 'PROJECT' || jenisTiket === 'LAINNYA' || jenisTiket === 'MIGRASI');
 
-    // Ambil daftar barang dari inventaris terlebih dahulu (untuk tahu ada step Pemakaian Barang atau tidak)
+    // Ambil daftar barang dari inventaris (untuk GGN & GAMAS)
     let inventoryList = [];
     if (jenisTiket === 'GGN' || jenisTiket === 'GAMAS') {
         try {
@@ -10437,7 +10450,7 @@ async function closeticket(docId) {
     }
     const hasInventoryStep = (jenisTiket === 'GGN' || jenisTiket === 'GAMAS') && inventoryList.length > 0;
 
-    // ===== 1. MODAL JENIS PERBAIKAN DULU =====
+    // Fetch list tiket GAMAS (untuk opsi IMBAS GAMAS pada GGN)
     let gamasList = [];
     if (jenisTiket === 'GGN') {
         try {
@@ -10452,27 +10465,34 @@ async function closeticket(docId) {
             console.error('Gagal fetch GAMAS:', e);
         }
     }
-
-    // Simpan di window biar bisa diakses di HTML
     window._gamasList = gamasList;
 
-    // ===== INFO GAMAS: Tampilkan ODP Terimbas =====
+    // Reset state pemakaian barang & foto modem
+    currentPemakaianBarang = [];
+    window._pendingModemFotoLamaFile = null;
+    window._pendingModemFotoLamaPreview = '';
+    window._pendingModemFotoBaruFile = null;
+    window._pendingModemFotoBaruPreview = '';
+
+    // Info ODP Terimbas GAMAS
     let infoGamasHtml = '';
     if (jenisTiket === 'GAMAS') {
         const odpTerimbasVal = ticket.odp_terimbas || '-';
         infoGamasHtml = `
-            <div style="background:#fef2f2;border-radius:12px;padding:12px 14px;margin-bottom:16px;border:1.5px solid #fecaca;">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <div style="background:#fef2f2;border-radius:12px;padding:11px 14px;margin-bottom:14px;border:1.5px solid #fecaca;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                     <span style="font-size:15px;">🚨</span>
-                    <span style="font-weight:700;color:#991b1b;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;">ODP Terimbas GAMAS</span>
+                    <span style="font-weight:800;color:#991b1b;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;">ODP Terimbas GAMAS</span>
                 </div>
-                <div style="background:white;border-radius:8px;padding:10px 12px;font-family:'Courier New',monospace;font-size:12.5px;color:#7f1d1d;font-weight:600;white-space:pre-wrap;line-height:1.55;max-height:140px;overflow-y:auto;border:1px solid #fee2e2;">${odpTerimbasVal}</div>
+                <div style="background:white;border-radius:8px;padding:9px 12px;font-family:'Courier New',monospace;font-size:12px;color:#7f1d1d;font-weight:600;white-space:pre-wrap;line-height:1.5;max-height:110px;overflow-y:auto;border:1px solid #fee2e2;">${odpTerimbasVal}</div>
             </div>
         `;
     }
 
+    // Section 1: Jenis Perbaikan HTML
+    let sectionPerbaikanHtml = '';
     if (!isSkipJenisPerbaikan) {
-        var listPerbaikan = [];
+        let listPerbaikan = [];
         if (jenisTiket === 'GGN') {
             listPerbaikan = [
                 'Sambul DC / PC',
@@ -10518,489 +10538,383 @@ async function closeticket(docId) {
             'Lainnya': '✏️'
         };
 
-        var optionsHtml = '';
-        listPerbaikan.forEach(function (opt) {
-            const ic = iconMap[opt] || '🛠️';
-            optionsHtml += `
-                <label class="ctm-opt-card">
-                    <input type="checkbox" class="swal-perbaikan-cb" value="${opt}">
-                    <span class="ctm-opt-icon">${ic}</span>
-                    <span class="ctm-opt-text">${opt}</span>
-                </label>
-            `;
-        });
+        const optionsHtml = listPerbaikan.map(opt => `
+            <label class="ctm-opt-card">
+                <input type="checkbox" class="swal-perbaikan-cb" value="${opt}">
+                <span class="ctm-opt-icon">${iconMap[opt] || '🛠️'}</span>
+                <span class="ctm-opt-text">${opt}</span>
+            </label>
+        `).join('');
 
-        const result = await Swal.fire({
-            title: '',
-            width: 660,
-            padding: 0,
-            background: '#ffffff',
-            showCancelButton: true,
-            confirmButtonText: hasInventoryStep ? 'Lanjut: Pemakaian Barang →' : '✅ Lanjut Close Tiket',
-            cancelButtonText: '✕ Batal',
-            buttonsStyling: false,
-            customClass: {
-                popup: 'ctm-popup',
-                confirmButton: 'ctm-btn-confirm',
-                cancelButton: 'ctm-btn-cancel'
-            },
-            html: `
-                <div>
-                    <div class="ctm-hero ctm-hero-blue">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1;">
-                            <div style="display:flex;align-items:center;gap:14px;">
-                                <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.16);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid rgba(255,255,255,0.22);">
-                                    🛠️
-                                </div>
-                                <div>
-                                    <div style="font-size:19px;font-weight:800;letter-spacing:-0.3px;">Jenis Perbaikan</div>
-                                    <div style="font-size:12.5px;opacity:0.85;margin-top:2px;">Pilih tindakan perbaikan yang dilakukan teknisi</div>
-                                </div>
-                            </div>
-                            <span style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:0.3px;white-space:nowrap;">
-                                ${ticket.ticketid}
-                            </span>
+        sectionPerbaikanHtml = `
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px 16px;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#0f172a;font-size:13.5px;">
+                        <span style="width:26px;height:26px;border-radius:8px;background:#eff6ff;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">1</span>
+                        🛠️ Jenis Perbaikan <span style="color:#dc2626;">*</span>
+                    </div>
+                    <span style="font-size:11px;font-weight:600;color:#64748b;background:#f1f5f9;padding:3px 9px;border-radius:999px;">Bisa pilih lebih dari 1</span>
+                </div>
+                <div id="swalPerbaikanList" class="ctm-opt-grid" style="max-height:220px;">
+                    ${optionsHtml}
+                </div>
+                <div id="swalLainnyaWrap" style="display:none;margin-top:10px;">
+                    <label style="display:block;font-weight:700;color:#0f172a;font-size:12px;margin-bottom:5px;">📝 Keterangan Lainnya <span style="color:#dc2626;">*</span></label>
+                    <textarea id="swalJenisPerbaikanLainnya" class="ctm-input" style="min-height:64px;resize:vertical;text-transform:uppercase;font-family:inherit;" placeholder="Tulis keterangan jenis perbaikan..."></textarea>
+                </div>
+                <div id="swalImbasGamasWrap" style="display:none;margin-top:10px;">
+                    <label style="display:block;font-weight:700;color:#991b1b;font-size:12px;margin-bottom:5px;">🚨 Pilih Tiket GAMAS <span style="color:#dc2626;">*</span></label>
+                    <select id="swalImbasGamasSelect" class="ctm-input">
+                        <option value="">-- Pilih Tiket GAMAS --</option>
+                        ${(window._gamasList || []).map(g => {
+                            const tgl = g.createdAt ? new Date(g.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                            const statusLabel = g.status === 'close' ? '✅' : '🔴';
+                            return `<option value="${g.ticketid}">${statusLabel} ${g.ticketid} — ${g.jenisgangguan || '-'} — ${tgl}</option>`;
+                        }).join('')}
+                    </select>
+                </div>
+            </div>
+        `;
+    }
+
+    // Section 2: Pemakaian Barang & Modem HTML
+    let sectionBarangHtml = '';
+    if (hasInventoryStep) {
+        sectionBarangHtml = `
+            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px 16px;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#0f172a;font-size:13.5px;">
+                        <span style="width:26px;height:26px;border-radius:8px;background:#f5f3ff;color:#7c3aed;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">2</span>
+                        📦 Pemakaian Barang & Modem
+                    </div>
+                    <span style="font-size:11px;font-weight:600;color:#7c3aed;background:#f5f3ff;padding:3px 9px;border-radius:999px;">Opsional</span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 86px auto;gap:8px;align-items:center;">
+                    <select id="swalPemakaianBarang" onchange="onPemakaianBarangChange()" class="ctm-input">
+                        <option value="">-- Pilih Barang / Modem --</option>
+                        ${inventoryList.map(i => `
+                            <option value="${i.id}" data-nama="${i.nama_barang}" data-kode="${i.kode_barang}" data-kategori="${i.kategori || ''}" data-stok="${i.stok_saat_ini}" data-satuan="${i.satuan || 'pcs'}" data-min="${i.stok_minimum || 0}">
+                                ${i.kode_barang} — ${i.nama_barang} (Stok: ${i.stok_saat_ini})
+                            </option>
+                        `).join('')}
+                    </select>
+                    <input type="number" id="swalPemakaianJumlah" min="1" placeholder="Jml" value="1" class="ctm-input" style="text-align:center;">
+                    <button type="button" onclick="addPemakaianBarang()"
+                        style="padding:10px 16px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(124,58,237,0.28);">
+                        <i class="fas fa-plus"></i> Tambah
+                    </button>
+                </div>
+
+                <!-- PANEL KHUSUS MODEM (MUNCUL OTOMATIS SAAT PILIH MODEM) -->
+                <div id="swalModemFieldsWrap" class="ctm-modem-panel" style="display:none;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                        <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;color:#312e81;">
+                            <span>📡</span> Detail Penggantian Modem
                         </div>
-                        <div class="ctm-stepper">
-                            <span class="ctm-step active">1. Jenis Perbaikan</span>
-                            ${hasInventoryStep ? '<span class="ctm-step-line"></span><span class="ctm-step">2. Barang & Modem</span>' : ''}
-                            <span class="ctm-step-line"></span>
-                            <span class="ctm-step">${hasInventoryStep ? '3' : '2'}. Waktu Close</span>
+                        <span style="font-size:10.5px;font-weight:700;color:#4338ca;background:#e0e7ff;padding:2px 9px;border-radius:999px;">Wajib SN Lama & Baru</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">SN Lama <span style="color:#dc2626;">*</span></label>
+                            <input type="text" id="swalModemSnLama" class="ctm-input" placeholder="SN Modem Lama" style="text-transform:uppercase;font-family:'Courier New',monospace;">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">SN Baru <span style="color:#dc2626;">*</span></label>
+                            <input type="text" id="swalModemSnBaru" class="ctm-input" placeholder="SN Modem Baru" style="text-transform:uppercase;font-family:'Courier New',monospace;">
                         </div>
                     </div>
-
-                    <div class="ctm-body">
-                        ${infoGamasHtml}
-                        <div class="ctm-meta-grid">
-                            <div class="ctm-meta-item">
-                                <span class="ctm-meta-label">Customer</span>
-                                <span class="ctm-meta-val">${ticket.customer || '-'}</span>
-                            </div>
-                            <div class="ctm-meta-item">
-                                <span class="ctm-meta-label">Jenis Tiket</span>
-                                <span class="ctm-meta-val">${jenisTiket}</span>
-                            </div>
-                            <div class="ctm-meta-item">
-                                <span class="ctm-meta-label">Jenis Gangguan</span>
-                                <span class="ctm-meta-val">${ticket.jenisgangguan || '-'}</span>
-                            </div>
-                            <div class="ctm-meta-item">
-                                <span class="ctm-meta-label">Teknisi</span>
-                                <span class="ctm-meta-val">${(ticket.technicians || []).join(', ') || '-'}</span>
-                            </div>
-                        </div>
-
-                        <div style="margin-bottom:12px;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                                <label style="font-weight:700;color:#0f172a;font-size:13px;">
-                                    Pilih Jenis Perbaikan
-                                </label>
-                                <span style="font-size:11px;font-weight:600;color:#64748b;background:#f1f5f9;padding:3px 9px;border-radius:999px;">Bisa pilih lebih dari 1</span>
-                            </div>
-                            <div id="swalPerbaikanList" class="ctm-opt-grid">
-                                ${optionsHtml}
-                            </div>
-                        </div>
-
-                        <div id="swalLainnyaWrap" style="display:none;margin-top:12px;">
-                            <label style="display:block;font-weight:700;color:#0f172a;font-size:12.5px;margin-bottom:6px;">
-                                📝 Keterangan Lainnya <span style="color:#dc2626;">*</span>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">📷 Foto Modem Lama</label>
+                            <label class="ctm-upload-zone" for="swalModemFotoLamaInput" style="padding:8px 10px;">
+                                <div style="width:32px;height:32px;border-radius:8px;background:#fee2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">📷</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div id="swalModemFotoLamaLabel" style="font-size:11.5px;font-weight:700;color:#1e293b;">Upload Foto Lama</div>
+                                    <div style="font-size:10px;color:#64748b;">SN / fisik modem lama</div>
+                                </div>
+                                <input type="file" id="swalModemFotoLamaInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange('lama', this)">
                             </label>
-                            <textarea id="swalJenisPerbaikanLainnya" class="ctm-input"
-                                style="min-height:76px;resize:vertical;text-transform:uppercase;font-family:inherit;"
-                                placeholder="Tulis keterangan jenis perbaikan..."></textarea>
+                            <div id="swalModemFotoLamaPreviewWrap" style="display:none;margin-top:6px;align-items:center;gap:8px;background:white;padding:6px 8px;border-radius:9px;border:1px solid #fecaca;">
+                                <img id="swalModemFotoLamaPreviewImg" src="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;border:1px solid #e2e8f0;">
+                                <div style="flex:1;min-width:0;">
+                                    <div id="swalModemFotoLamaFileName" style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                                    <div style="font-size:10px;color:#16a34a;font-weight:600;">✓ Siap upload</div>
+                                </div>
+                                <button type="button" onclick="clearModemFoto('lama')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+                            </div>
                         </div>
-
-                        <div id="swalImbasGamasWrap" style="display:none;margin-top:12px;">
-                            <label style="display:block;font-weight:700;color:#991b1b;font-size:12.5px;margin-bottom:6px;">
-                                🚨 Pilih Tiket GAMAS <span style="color:#dc2626;">*</span>
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:4px;">📷 Foto Modem Baru</label>
+                            <label class="ctm-upload-zone" for="swalModemFotoBaruInput" style="padding:8px 10px;">
+                                <div style="width:32px;height:32px;border-radius:8px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">📷</div>
+                                <div style="flex:1;min-width:0;">
+                                    <div id="swalModemFotoBaruLabel" style="font-size:11.5px;font-weight:700;color:#1e293b;">Upload Foto Baru</div>
+                                    <div style="font-size:10px;color:#64748b;">SN / fisik modem baru</div>
+                                </div>
+                                <input type="file" id="swalModemFotoBaruInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange('baru', this)">
                             </label>
-                            <select id="swalImbasGamasSelect" class="ctm-input">
-                                <option value="">-- Pilih Tiket GAMAS --</option>
-                                ${(window._gamasList || []).map(g => {
-                const tgl = g.createdAt ? new Date(g.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
-                const statusLabel = g.status === 'close' ? '✅' : '🔴';
-                return `<option value="${g.ticketid}">${statusLabel} ${g.ticketid} — ${g.jenisgangguan || '-'} — ${tgl}</option>`;
-            }).join('')}
-                            </select>
+                            <div id="swalModemFotoBaruPreviewWrap" style="display:none;margin-top:6px;align-items:center;gap:8px;background:white;padding:6px 8px;border-radius:9px;border:1px solid #bbf7d0;">
+                                <img id="swalModemFotoBaruPreviewImg" src="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;border:1px solid #e2e8f0;">
+                                <div style="flex:1;min-width:0;">
+                                    <div id="swalModemFotoBaruFileName" style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                                    <div style="font-size:10px;color:#16a34a;font-weight:600;">✓ Siap upload</div>
+                                </div>
+                                <button type="button" onclick="clearModemFoto('baru')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            `,
-            didOpen: () => {
-                const checkboxes = document.querySelectorAll('.swal-perbaikan-cb');
-                const wrapLainnya = document.getElementById('swalLainnyaWrap');
-                const wrapImbas = document.getElementById('swalImbasGamasWrap');
 
-                checkboxes.forEach(cb => {
-                    cb.addEventListener('change', function () {
-                        const card = this.closest('.ctm-opt-card');
-                        if (card) card.classList.toggle('is-checked', this.checked);
-
-                        // CEK "Lainnya"
-                        const lainnyaCb = Array.from(checkboxes).find(c => c.value === 'Lainnya');
-                        if (lainnyaCb && lainnyaCb.checked) {
-                            wrapLainnya.style.display = 'block';
-                        } else {
-                            wrapLainnya.style.display = 'none';
-                        }
-
-                        // CEK "IMBAS GAMAS"
-                        const imbasCb = Array.from(checkboxes).find(c => c.value === 'IMBAS GAMAS');
-                        if (imbasCb && imbasCb.checked) {
-                            wrapImbas.style.display = 'block';
-                        } else {
-                            wrapImbas.style.display = 'none';
-                        }
-                    });
-                });
-            },
-            preConfirm: () => {
-                const checked = Array.from(document.querySelectorAll('.swal-perbaikan-cb:checked'));
-                if (checked.length === 0) {
-                    Swal.showValidationMessage('⚠️ Pilih minimal 1 jenis perbaikan!');
-                    return false;
-                }
-
-                // AMBIL SEMUA VALUE YANG DICENTANG
-                const values = checked.map(c => c.value.toUpperCase());
-
-                // KALAU ADA "LAINNYA" YANG DICENTANG → PAKAI KETERANGAN
-                if (values.includes('LAINNYA')) {
-                    const ket = document.getElementById('swalJenisPerbaikanLainnya').value.trim().toUpperCase();
-                    if (!ket) {
-                        Swal.showValidationMessage('⚠️ Keterangan Lainnya wajib diisi!');
-                        return false;
-                    }
-                    const idx = values.indexOf('LAINNYA');
-                    values[idx] = ket;
-                }
-
-                // KALAU ADA "IMBAS GAMAS" YANG DICENTANG → WAJIB PILIH TIKET GAMAS
-                let imbasGamasValue = '';
-                if (values.includes('IMBAS GAMAS')) {
-                    const gamasTiket = document.getElementById('swalImbasGamasSelect').value;
-                    if (!gamasTiket) {
-                        Swal.showValidationMessage('⚠️ Pilih tiket GAMAS yang di-imbas!');
-                        return false;
-                    }
-                    imbasGamasValue = gamasTiket;
-                }
-
-                // GABUNG DENGAN PEMISAH " + "
-                return {
-                    jenisPerbaikan: values.join(' + '),
-                    imbasGamas: imbasGamasValue
-                };
-            }
-        });
-
-        if (result.isConfirmed) {
-            jenisPerbaikan = result.value.jenisPerbaikan || '-';
-            window._imbasGamasValue = result.value.imbasGamas || '';
-        } else {
-            return;
-        }
+                <div id="swalPemakaianList" style="background:#f8fafc;border-radius:10px;padding:10px;margin-top:10px;min-height:46px;max-height:170px;overflow-y:auto;border:1.5px dashed #cbd5e1;">
+                    <div style="text-align:center;color:#94a3b8;font-size:12px;padding:6px;">Belum ada barang dipilih</div>
+                </div>
+            </div>
+        `;
     }
 
-    // JIKA SKIP (PSB/PROJECT/LAINNYA/MIGRASI), PASTIKAN TIDAK RETURN
-    if (!isSkipJenisPerbaikan && jenisPerbaikan === undefined) return;
-    const finalJenisPerbaikan = jenisPerbaikan || '-';
+    const waktuStepNum = isSkipJenisPerbaikan ? '1' : (hasInventoryStep ? '3' : '2');
 
-    // ===== 2. MODAL PEMAKAIAN BARANG (SETELAH JENIS PERBAIKAN, KHUSUS GGN & GAMAS) =====
-    currentPemakaianBarang = [];
-    window._pendingModemFotoLamaFile = null;
-    window._pendingModemFotoLamaPreview = '';
-    window._pendingModemFotoBaruFile = null;
-    window._pendingModemFotoBaruPreview = '';
-
-    if (hasInventoryStep) {
-        const isGantiModemSelected = finalJenisPerbaikan.toUpperCase().includes('GANTI MODEM');
-
-        const pemakaianResult = await Swal.fire({
-            title: '',
-            width: 720,
-            padding: 0,
-            background: '#ffffff',
-            showCancelButton: true,
-            confirmButtonText: '✅ Simpan & Lanjut Waktu Close →',
-            cancelButtonText: '✕ Batal',
-            buttonsStyling: false,
-            customClass: {
-                popup: 'ctm-popup',
-                confirmButton: 'ctm-btn-confirm ctm-violet',
-                cancelButton: 'ctm-btn-cancel'
-            },
-            html: `
+    // ===== 1 MODAL LANGSUNG (ALL-IN-ONE CLOSE TICKET) =====
+    const closeModalRes = await Swal.fire({
+        title: '',
+        width: 740,
+        padding: 0,
+        background: '#ffffff',
+        showCancelButton: true,
+        confirmButtonText: '✅ Simpan & Close Tiket',
+        cancelButtonText: '✕ Batal',
+        buttonsStyling: false,
+        customClass: {
+            popup: 'ctm-popup',
+            confirmButton: 'ctm-btn-confirm ctm-emerald',
+            cancelButton: 'ctm-btn-cancel'
+        },
+        html: `
             <div>
-                <div class="ctm-hero ctm-hero-violet">
+                <div class="ctm-hero ctm-hero-blue">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1;">
                         <div style="display:flex;align-items:center;gap:14px;">
                             <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.16);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid rgba(255,255,255,0.22);">
-                                📦
+                                ✅
                             </div>
                             <div>
-                                <div style="font-size:19px;font-weight:800;letter-spacing:-0.3px;">Pemakaian Barang</div>
-                                <div style="font-size:12.5px;opacity:0.85;margin-top:2px;">Catat material / modem yang dipakai pada tiket ini</div>
+                                <div style="font-size:19px;font-weight:800;letter-spacing:-0.3px;">Close Tiket</div>
+                                <div style="font-size:12.5px;opacity:0.86;margin-top:2px;">${ticket.customer || '-'} • ${jenisTiket} • ${(ticket.technicians || []).join(', ') || '-'}</div>
                             </div>
                         </div>
                         <span style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.24);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;">
                             ${ticket.ticketid}
                         </span>
                     </div>
-                    <div class="ctm-stepper">
-                        <span class="ctm-step done">✓ 1. Jenis Perbaikan</span>
-                        <span class="ctm-step-line"></span>
-                        <span class="ctm-step active">2. Barang & Modem</span>
-                        <span class="ctm-step-line"></span>
-                        <span class="ctm-step">3. Waktu Close</span>
-                    </div>
                 </div>
 
-                <div class="ctm-body">
-                    <!-- INFO TIKET + JENIS PERBAIKAN TERPILIH -->
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;padding:11px 14px;border-radius:12px;margin-bottom:16px;border:1px solid #e2e8f0;font-size:12.5px;color:#334155;">
-                        <div>
-                            <strong style="color:#0f172a;">${ticket.customer || '-'}</strong> • ${ticket.jenisgangguan || '-'}
-                        </div>
-                        <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;">
-                            🛠️ ${finalJenisPerbaikan}
-                        </span>
-                    </div>
+                <div class="ctm-body" style="max-height:70vh;overflow-y:auto;">
+                    ${infoGamasHtml}
+                    ${sectionPerbaikanHtml}
+                    ${sectionBarangHtml}
 
-                    ${isGantiModemSelected ? `
-                        <div style="background:linear-gradient(135deg,#ecfeff,#eef2ff);border:1px solid #a5b4fc;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#3730a3;display:flex;align-items:center;gap:10px;">
-                            <span style="font-size:18px;">📡</span>
-                            <div><strong>Ganti Modem dipilih:</strong> Silakan pilih tipe <strong>Modem</strong> di bawah agar kolom <strong>SN Lama, SN Baru, Jumlah & Foto</strong> muncul otomatis.</div>
-                        </div>
-                    ` : ''}
-
-                    <!-- PILIH BARANG -->
-                    <div style="background:#f8fafc;padding:14px 16px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:14px;">
-                        <label style="display:block;font-weight:700;color:#0f172a;font-size:12.5px;margin-bottom:8px;">
-                            🔧 Pilih Barang & Jumlah
-                        </label>
-                        <div style="display:grid;grid-template-columns:1fr 96px auto;gap:8px;align-items:center;">
-                            <select id="swalPemakaianBarang" onchange="onPemakaianBarangChange()" class="ctm-input">
-                                <option value="">-- Pilih Barang --</option>
-                                ${inventoryList.map(i => `
-                                    <option value="${i.id}" data-nama="${i.nama_barang}" data-kode="${i.kode_barang}" data-kategori="${i.kategori || ''}" data-stok="${i.stok_saat_ini}" data-satuan="${i.satuan || 'pcs'}" data-min="${i.stok_minimum || 0}">
-                                        ${i.kode_barang} — ${i.nama_barang} (Stok: ${i.stok_saat_ini})
-                                    </option>
-                                `).join('')}
-                            </select>
-                            <input type="number" id="swalPemakaianJumlah" min="1" placeholder="Jml" value="1" class="ctm-input" style="text-align:center;">
-                            <button type="button" onclick="addPemakaianBarang()"
-                                style="padding:10px 18px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(124,58,237,0.3);">
-                                <i class="fas fa-plus"></i> Tambah
-                            </button>
-                        </div>
-
-                        <!-- PANEL KHUSUS MODEM (MUNCUL OTOMATIS SAAT PILIH MODEM) -->
-                        <div id="swalModemFieldsWrap" class="ctm-modem-panel" style="display:none;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                                <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#312e81;">
-                                    <span>📡</span> Detail Penggantian Modem
-                                </div>
-                                <span style="font-size:11px;font-weight:700;color:#4338ca;background:#e0e7ff;padding:2px 9px;border-radius:999px;">Wajib SN Lama & Baru</span>
+                    <!-- SECTION WAKTU CLOSE & SLA -->
+                    <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px 16px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#0f172a;font-size:13.5px;">
+                                <span style="width:26px;height:26px;border-radius:8px;background:#ecfdf5;color:#059669;display:inline-flex;align-items:center;justify-content:center;font-size:13px;">${waktuStepNum}</span>
+                                ⏱️ Waktu Close & SLA
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-                                <div>
-                                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
-                                        SN Lama <span style="color:#dc2626;">*</span>
-                                    </label>
-                                    <input type="text" id="swalModemSnLama" class="ctm-input" placeholder="Masukkan SN Modem Lama" style="text-transform:uppercase;font-family:'Courier New',monospace;">
-                                </div>
-                                <div>
-                                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
-                                        SN Baru <span style="color:#dc2626;">*</span>
-                                    </label>
-                                    <input type="text" id="swalModemSnBaru" class="ctm-input" placeholder="Masukkan SN Modem Baru" style="text-transform:uppercase;font-family:'Courier New',monospace;">
-                                </div>
+                            <span id="closeLiveSlaBadge" style="font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:999px;background:#e2e8f0;color:#334155;">Menghitung TTR...</span>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+                            <div style="background:#f8fafc;padding:9px 11px;border-radius:11px;border:1px solid #e2e8f0;">
+                                <div class="ctm-meta-label">📅 Created At</div>
+                                <div style="font-size:11.5px;font-weight:700;color:#0f172a;margin-top:3px;">${createdAt.toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                                <div>
-                                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
-                                        📷 Foto Modem Lama
-                                    </label>
-                                    <label class="ctm-upload-zone" for="swalModemFotoLamaInput" style="padding:8px 10px;">
-                                        <div style="width:32px;height:32px;border-radius:8px;background:#fee2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
-                                            📷
-                                        </div>
-                                        <div style="flex:1;min-width:0;">
-                                            <div id="swalModemFotoLamaLabel" style="font-size:11.5px;font-weight:700;color:#1e293b;">Upload Foto Lama</div>
-                                            <div style="font-size:10px;color:#64748b;">SN / fisik modem lama</div>
-                                        </div>
-                                        <input type="file" id="swalModemFotoLamaInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange('lama', this)">
-                                    </label>
-                                    <div id="swalModemFotoLamaPreviewWrap" style="display:none;margin-top:6px;align-items:center;gap:8px;background:white;padding:6px 8px;border-radius:9px;border:1px solid #fecaca;">
-                                        <img id="swalModemFotoLamaPreviewImg" src="" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid #e2e8f0;">
-                                        <div style="flex:1;min-width:0;">
-                                            <div id="swalModemFotoLamaFileName" style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-                                            <div style="font-size:10px;color:#16a34a;font-weight:600;">✓ Siap upload</div>
-                                        </div>
-                                        <button type="button" onclick="clearModemFoto('lama')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:5px;">
-                                        📷 Foto Modem Baru
-                                    </label>
-                                    <label class="ctm-upload-zone" for="swalModemFotoBaruInput" style="padding:8px 10px;">
-                                        <div style="width:32px;height:32px;border-radius:8px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">
-                                            📷
-                                        </div>
-                                        <div style="flex:1;min-width:0;">
-                                            <div id="swalModemFotoBaruLabel" style="font-size:11.5px;font-weight:700;color:#1e293b;">Upload Foto Baru</div>
-                                            <div style="font-size:10px;color:#64748b;">SN / fisik modem baru</div>
-                                        </div>
-                                        <input type="file" id="swalModemFotoBaruInput" accept="image/*" style="display:none;" onchange="handleModemFotoChange('baru', this)">
-                                    </label>
-                                    <div id="swalModemFotoBaruPreviewWrap" style="display:none;margin-top:6px;align-items:center;gap:8px;background:white;padding:6px 8px;border-radius:9px;border:1px solid #bbf7d0;">
-                                        <img id="swalModemFotoBaruPreviewImg" src="" style="width:44px;height:44px;object-fit:cover;border-radius:7px;border:1px solid #e2e8f0;">
-                                        <div style="flex:1;min-width:0;">
-                                            <div id="swalModemFotoBaruFileName" style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-                                            <div style="font-size:10px;color:#16a34a;font-weight:600;">✓ Siap upload</div>
-                                        </div>
-                                        <button type="button" onclick="clearModemFoto('baru')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
-                                    </div>
-                                </div>
+                            <div style="background:#fffbeb;padding:9px 11px;border-radius:11px;border:1px solid #fde68a;">
+                                <div class="ctm-meta-label" style="color:#b45309;">⏱ Durasi SLA</div>
+                                <div style="font-size:12.5px;font-weight:800;color:#92400e;margin-top:3px;">${formatDur(durMin)}</div>
+                            </div>
+                            <div style="background:#fef2f2;padding:9px 11px;border-radius:11px;border:1px solid #fecaca;">
+                                <div class="ctm-meta-label" style="color:#b91c1c;">⏰ Max Close</div>
+                                <div style="font-size:11.5px;font-weight:800;color:#dc2626;margin-top:3px;">${maxCloseStr}</div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- LIST BARANG YANG SUDAH DIPILIH -->
-                    <div style="margin-bottom:14px;">
-                        <div style="font-weight:700;color:#0f172a;font-size:12.5px;margin-bottom:6px;">
-                            📋 Daftar Barang Dipakai:
+                        <input type="datetime-local" id="closeTicketDate" value="${defaultDateStr}" min="${minDateStr}" max="${maxDateStr}" step="1" class="ctm-input" style="font-size:14.5px;font-weight:700;">
+                        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:6px;font-size:11px;color:#64748b;">
+                            <span>Minimal: <strong style="color:#0f172a;">${minDateDisplay}</strong></span>
+                            <span>Bisa langsung disesuaikan sebelum disimpan</span>
                         </div>
-                        <div id="swalPemakaianList" style="background:#f8fafc;border-radius:12px;padding:12px;min-height:60px;max-height:220px;overflow-y:auto;border:1.5px dashed #cbd5e1;">
-                            <div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:10px;">Belum ada barang dipilih</div>
-                        </div>
-                    </div>
 
-                    <!-- INFO -->
-                    <div style="background:#f0f9ff;padding:10px 14px;border-radius:10px;border-left:4px solid #0284c7;font-size:12px;color:#0369a1;">
-                        💡 <strong>Opsional:</strong> Jika tidak ada barang yang dipakai, langsung klik <strong>"Simpan & Lanjut Waktu Close"</strong>.
+                        <!-- OTOMATIS MUNCUL HANYA JIKA WAKTU CLOSE MELEWATI SLA -->
+                        <div id="closeOverdueWrap" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:#fef2f2;border:1.5px solid #fecaca;">
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#991b1b;">
+                                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;animation:blink 1s infinite;"></span>
+                                <span id="closeOverdueInfo">Tiket melewati SLA (OVERDUE)</span>
+                            </div>
+                            <label style="display:block;font-weight:700;color:#7f1d1d;font-size:12px;margin-bottom:5px;">📝 Keterangan Penyebab Overdue <span style="color:#dc2626;">*</span></label>
+                            <textarea id="swalOverdueReason" class="ctm-input" style="min-height:68px;resize:vertical;font-family:inherit;border-color:#fca5a5;" placeholder="Tulis penyebab overdue..."></textarea>
+                        </div>
                     </div>
                 </div>
             </div>
+            <style>@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }</style>
         `,
-            didOpen: () => {
-                const jumlahInput = document.getElementById('swalPemakaianJumlah');
-                if (jumlahInput) {
-                    jumlahInput.addEventListener('keypress', (e) => {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            addPemakaianBarang();
-                        }
-                    });
-                }
-            },
-            preConfirm: () => {
-                // Jika user sudah memilih barang di dropdown tapi lupa klik tombol "+ Tambah", coba tambahkan otomatis
-                const selectEl = document.getElementById('swalPemakaianBarang');
-                if (selectEl && selectEl.value) {
-                    const added = addPemakaianBarang();
-                    if (!added) return false;
-                }
-                return currentPemakaianBarang;
+        didOpen: () => {
+            // Checkbox Jenis Perbaikan
+            const checkboxes = document.querySelectorAll('.swal-perbaikan-cb');
+            const wrapLainnya = document.getElementById('swalLainnyaWrap');
+            const wrapImbas = document.getElementById('swalImbasGamasWrap');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', function () {
+                    const card = this.closest('.ctm-opt-card');
+                    if (card) card.classList.toggle('is-checked', this.checked);
+                    const lainnyaCb = Array.from(checkboxes).find(c => c.value === 'Lainnya');
+                    if (wrapLainnya) wrapLainnya.style.display = (lainnyaCb && lainnyaCb.checked) ? 'block' : 'none';
+                    const imbasCb = Array.from(checkboxes).find(c => c.value === 'IMBAS GAMAS');
+                    if (wrapImbas) wrapImbas.style.display = (imbasCb && imbasCb.checked) ? 'block' : 'none';
+                });
+            });
+
+            // Enter di input jumlah barang
+            const jumlahInput = document.getElementById('swalPemakaianJumlah');
+            if (jumlahInput) {
+                jumlahInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addPemakaianBarang();
+                    }
+                });
             }
-        });
 
-        if (!pemakaianResult.isConfirmed) {
-            currentPemakaianBarang = [];
-            return; // User batal close tiket
-        }
-    }
+            // Live TTR & Overdue toggle sesuai Waktu Close
+            const dateInput = document.getElementById('closeTicketDate');
+            const badge = document.getElementById('closeLiveSlaBadge');
+            const overdueWrap = document.getElementById('closeOverdueWrap');
+            const overdueInfo = document.getElementById('closeOverdueInfo');
 
-    // ===== 3. MODAL KETERANGAN OVERDUE (SETELAH JENIS PERBAIKAN & BARANG) =====
-    if (isOverdue) {
-        const { value: alasan } = await Swal.fire({
-            title: '',
-            width: 600,
-            padding: 0,
-            background: '#ffffff',
-            showCancelButton: true,
-            confirmButtonText: '✅ Close Tiket',
-            cancelButtonText: '✕ Batal',
-            buttonsStyling: false,
-            customClass: {
-                popup: 'ctm-popup',
-                confirmButton: 'ctm-btn-confirm ctm-crimson',
-                cancelButton: 'ctm-btn-cancel'
-            },
-            html: `
-                <div>
-                    <div class="ctm-hero ctm-hero-crimson">
-                        <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;">
-                            <div style="display:flex;align-items:center;gap:14px;">
-                                <div style="background:rgba(255,255,255,0.16);width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid rgba(255,255,255,0.22);">⏰</div>
-                                <div>
-                                    <div style="font-size:21px;font-weight:800;letter-spacing:-0.4px;">OVERDUE!</div>
-                                    <div style="font-size:12.5px;opacity:0.85;margin-top:2px;">Tiket melewati batas waktu SLA</div>
-                                </div>
-                            </div>
-                            <span style="background:rgba(255,255,255,0.16);padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,0.24);">
-                                ${ticket.ticketid}
-                            </span>
-                        </div>
-                    </div>
+            const syncCloseTimeState = () => {
+                if (!dateInput || !dateInput.value) return;
+                const picked = new Date(dateInput.value);
+                if (isNaN(picked.getTime())) return;
+                const liveTtr = Math.max(0, (picked.getTime() - createdAt.getTime() - pendingMs) / 60000);
+                const overdueNow = liveTtr > durMin;
+                if (badge) {
+                    if (overdueNow) {
+                        badge.style.background = '#fee2e2';
+                        badge.style.color = '#b91c1c';
+                        badge.textContent = `🔴 OVERDUE • TTR ${formatDur(liveTtr)}`;
+                    } else {
+                        badge.style.background = '#dcfce7';
+                        badge.style.color = '#15803d';
+                        badge.textContent = `🟢 ON TIME • TTR ${formatDur(liveTtr)}`;
+                    }
+                }
+                if (overdueWrap) {
+                    overdueWrap.style.display = overdueNow ? 'block' : 'none';
+                }
+                if (overdueInfo && overdueNow) {
+                    overdueInfo.textContent = `Terlambat ${formatDur(liveTtr - durMin)} dari batas SLA`;
+                }
+            };
 
-                    <div class="ctm-body">
-                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:#f8fafc;padding:14px 16px;border-radius:14px;margin-bottom:16px;border:1px solid #e2e8f0;">
-                            <div>
-                                <div class="ctm-meta-label">Customer</div>
-                                <div class="ctm-meta-val" style="margin-top:3px;">${ticket.customer || '-'}</div>
-                            </div>
-                            <div>
-                                <div class="ctm-meta-label">Durasi SLA</div>
-                                <div class="ctm-meta-val" style="margin-top:3px;">${formatDur(ticket.duration)}</div>
-                            </div>
-                            <div>
-                                <div class="ctm-meta-label">TTR Saat Ini</div>
-                                <div class="ctm-meta-val" style="margin-top:3px;color:#dc2626;">${formatDur(ttr)}</div>
-                            </div>
-                        </div>
-
-                        <div style="background:#fef2f2;padding:12px 16px;border-radius:12px;border:1px solid #fecaca;border-left:4px solid #dc2626;margin-bottom:16px;display:flex;align-items:center;gap:10px;">
-                            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;animation:blink 1s infinite;flex-shrink:0;"></span>
-                            <div style="font-size:13px;color:#991b1b;">
-                                <strong>Terlambat ${formatDur(ttr - ticket.duration)}</strong> dari target penyelesaian
-                            </div>
-                        </div>
-
-                        <div>
-                            <label style="display:block;font-weight:700;color:#0f172a;font-size:13px;margin-bottom:6px;">
-                                📝 Keterangan Penyebab Overdue <span style="color:#dc2626;">*</span>
-                            </label>
-                            <textarea id="swalOverdueReason" class="ctm-input"
-                                style="min-height:84px;resize:vertical;font-family:inherit;"
-                                placeholder="Tulis penyebab overdue..."></textarea>
-                            <div style="font-size:11.5px;color:#64748b;margin-top:6px;">
-                                <i class="fas fa-info-circle"></i> Keterangan wajib diisi untuk menyelesaikan tiket
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <style>
-                    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
-                </style>
-            `,
-            preConfirm: () => {
-                const reason = document.getElementById('swalOverdueReason').value.trim();
-                if (!reason) {
-                    Swal.showValidationMessage('⚠️ Keterangan wajib diisi!');
+            if (dateInput) {
+                dateInput.value = defaultDateStr;
+                dateInput.min = minDateStr;
+                dateInput.max = maxDateStr;
+                dateInput.addEventListener('input', syncCloseTimeState);
+                dateInput.addEventListener('change', syncCloseTimeState);
+                syncCloseTimeState();
+            }
+        },
+        preConfirm: () => {
+            // 1. Validasi Jenis Perbaikan
+            let finalPerbaikan = '-';
+            let imbasGamasValue = '';
+            if (!isSkipJenisPerbaikan) {
+                const checked = Array.from(document.querySelectorAll('.swal-perbaikan-cb:checked'));
+                if (checked.length === 0) {
+                    Swal.showValidationMessage('⚠️ Pilih minimal 1 jenis perbaikan!');
                     return false;
                 }
-                return reason.toUpperCase();
+                const values = checked.map(c => c.value.toUpperCase());
+                if (values.includes('LAINNYA')) {
+                    const ket = (document.getElementById('swalJenisPerbaikanLainnya')?.value || '').trim().toUpperCase();
+                    if (!ket) {
+                        Swal.showValidationMessage('⚠️ Keterangan Lainnya wajib diisi!');
+                        return false;
+                    }
+                    values[values.indexOf('LAINNYA')] = ket;
+                }
+                if (values.includes('IMBAS GAMAS')) {
+                    const gamasTiket = document.getElementById('swalImbasGamasSelect')?.value || '';
+                    if (!gamasTiket) {
+                        Swal.showValidationMessage('⚠️ Pilih tiket GAMAS yang di-imbas!');
+                        return false;
+                    }
+                    imbasGamasValue = gamasTiket;
+                }
+                finalPerbaikan = values.join(' + ');
             }
-        });
-        if (!alasan) return;
-        keterangan = alasan;
+
+            // 2. Jika user memilih barang/modem tapi belum klik "+ Tambah", tambahkan otomatis
+            const selectEl = document.getElementById('swalPemakaianBarang');
+            if (selectEl && selectEl.value) {
+                const added = addPemakaianBarang();
+                if (!added) return false;
+            }
+
+            // 3. Validasi Waktu Close
+            const valDate = document.getElementById('closeTicketDate')?.value;
+            if (!valDate) {
+                Swal.showValidationMessage('⚠️ Pilih waktu close!');
+                return false;
+            }
+            const selectedCloseDate = new Date(valDate);
+            if (selectedCloseDate < createdAt) {
+                Swal.showValidationMessage('⚠️ Waktu close tidak boleh sebelum tiket dibuat! Minimal: ' + minDateDisplay);
+                return false;
+            }
+            if (selectedCloseDate > new Date(Date.now() + 60000)) {
+                Swal.showValidationMessage('⚠️ Waktu close tidak boleh melewati waktu sekarang!');
+                return false;
+            }
+
+            const finalTtr = Math.max(0, (selectedCloseDate.getTime() - createdAt.getTime() - pendingMs) / 60000);
+            const finalIsOverdue = finalTtr > durMin;
+
+            // 4. Validasi Keterangan Overdue (HANYA jika waktu close yang dipilih overdue)
+            let finalKet = '-';
+            if (finalIsOverdue) {
+                const reason = (document.getElementById('swalOverdueReason')?.value || '').trim().toUpperCase();
+                if (!reason) {
+                    Swal.showValidationMessage('⚠️ Tiket melewati SLA — Keterangan Penyebab Overdue wajib diisi!');
+                    return false;
+                }
+                finalKet = reason;
+            }
+
+            return {
+                jenisPerbaikan: finalPerbaikan,
+                imbasGamas: imbasGamasValue,
+                closeDate: selectedCloseDate,
+                ttr: finalTtr,
+                keterangan: finalKet
+            };
+        }
+    });
+
+    if (!closeModalRes.isConfirmed || !closeModalRes.value) {
+        currentPemakaianBarang = [];
+        return;
     }
 
-    // ===== 4. UPDATE DATABASE =====
+    const finalJenisPerbaikan = closeModalRes.value.jenisPerbaikan || '-';
+    window._imbasGamasValue = closeModalRes.value.imbasGamas || '';
+    const finalCloseDate = closeModalRes.value.closeDate;
+    const ttr = closeModalRes.value.ttr;
+    const keterangan = closeModalRes.value.keterangan || '-';
+
+    // ===== UPDATE DATABASE =====
     try {
         // ✅ SIMPAN PEMAKAIAN BARANG DULU (TERMASUK SN MODEM & FOTO)
         if (currentPemakaianBarang && currentPemakaianBarang.length > 0) {
@@ -11077,7 +10991,7 @@ async function closeticket(docId) {
         const updateData = {
             status: 'close',
             ttr: Math.round(ttr * 100) / 100,
-            closedAt: now.toISOString(),
+            closedAt: finalCloseDate.toISOString(),
             keterangan: keterangan || '-',
             jenisperbaikan: finalJenisPerbaikan,
             imbas_gamas: window._imbasGamasValue ? String(window._imbasGamasValue).trim() : null
@@ -11317,7 +11231,7 @@ async function closeticket(docId) {
         }
         // ===== END AUTO-INSERT =====
 
-        // Update object lokal agar modal Edit Waktu Close langsung mengenali status close
+        // Update object lokal
         ticket.status = 'close';
         ticket.ttr = updateData.ttr;
         ticket.closedAt = updateData.closedAt;
@@ -11332,9 +11246,6 @@ async function closeticket(docId) {
         window._pendingModemFotoLamaPreview = '';
         window._pendingModemFotoBaruFile = null;
         window._pendingModemFotoBaruPreview = '';
-
-        // ===== 5. OTOMATIS MUNCULKAN MODAL EDIT WAKTU CLOSE =====
-        await editcloseticket(docId, { fromCloseFlow: true, hasInventoryStep });
 
         refreshData();
     } catch (e) {
@@ -13241,12 +13152,12 @@ if (dateInput) {
 }
 // FILTER
 // ===== FILTER TIKET (PAKAI DATA YANG UDAH ADA) =====
-function applyFilters() {
-    const dateFrom = document.getElementById('filterDate').value;
-    const dateTo = document.getElementById('filterDateTo').value;
-    const globalSearch = document.getElementById('filterGlobal').value.trim().toLowerCase();
-    const status = document.getElementById('filterStatusSelect').value;
-    const jenisTiket = document.getElementById('filterJenisTiket').value;
+function applyFilters(targetPage = 1) {
+    const dateFrom = document.getElementById('filterDate') ? document.getElementById('filterDate').value : '';
+    const dateTo = document.getElementById('filterDateTo') ? document.getElementById('filterDateTo').value : '';
+    const globalSearch = document.getElementById('filterGlobal') ? document.getElementById('filterGlobal').value.trim().toLowerCase() : '';
+    const status = document.getElementById('filterStatusSelect') ? document.getElementById('filterStatusSelect').value : 'all';
+    const jenisTiket = document.getElementById('filterJenisTiket') ? document.getElementById('filterJenisTiket').value : 'all';
 
     let filtered = tickets.filter(t => {
         // Filter tanggal
@@ -13298,13 +13209,32 @@ function applyFilters() {
     filteredTickets = filtered;
 
     if (filtered.length > 0) {
-        renderTickets(filtered, 1);
+        const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+        const safePage = Math.min(Math.max(1, targetPage || 1), totalPages);
+        renderTickets(filtered, safePage);
         document.getElementById('ticketCount').textContent = filtered.length + ' tiket (Filtered)';
     } else {
         const body = document.getElementById('ticketBody');
         body.innerHTML = '<tr><td colspan="16"><div class="empty">Tidak ada tiket sesuai filter</div></td></tr>';
         document.getElementById('ticketCount').textContent = '0 tiket';
         renderPagination(0, 1);
+    }
+}
+
+function hasActiveTicketFilters() {
+    const dateFrom = document.getElementById('filterDate')?.value || '';
+    const dateTo = document.getElementById('filterDateTo')?.value || '';
+    const globalSearch = document.getElementById('filterGlobal')?.value.trim() || '';
+    const status = document.getElementById('filterStatusSelect')?.value || 'all';
+    const jenisTiket = document.getElementById('filterJenisTiket')?.value || 'all';
+    return Boolean(dateFrom || dateTo || globalSearch || status !== 'all' || jenisTiket !== 'all');
+}
+
+function renderTicketsRespectingFilters(page = 1) {
+    if (hasActiveTicketFilters()) {
+        applyFilters(page);
+    } else {
+        renderTickets(null, page);
     }
 }
 
@@ -14773,7 +14703,7 @@ function refreshCurrentView() {
     if (activeTab === 'dashboard') {
         renderDashboard();
     } else if (activeTab === 'tickets') {
-        renderTickets(null, typeof currentPage !== 'undefined' ? currentPage : 1);
+        renderTicketsRespectingFilters(typeof currentPage !== 'undefined' ? currentPage : 1);
     } else if (activeTab === 'psb') {
         if (typeof renderPsb === 'function') renderPsb();
     } else if (activeTab === 'pelanggan') {
@@ -14908,8 +14838,8 @@ async function refreshData() {
 
         console.log('✅ Data synced:', tickets.length, 'tickets,', techs.length, 'technicians');
 
-        // RENDER ULANG SEMUA
-        renderTickets(null, typeof currentPage !== 'undefined' ? currentPage : 1);
+        // RENDER ULANG SEMUA (TETAP PERTAHANKAN FILTER AKTIF DI TABEL TIKET)
+        renderTicketsRespectingFilters(typeof currentPage !== 'undefined' ? currentPage : 1);
         renderTechList();
         renderTechDropdown();
         updateStats();
