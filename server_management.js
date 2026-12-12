@@ -10,9 +10,39 @@
  */
 
 (function () {
-    const MODEM_API_BASE = (window.location.protocol === 'https:' || (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'))
+    const isHttps = window.location.protocol === 'https:';
+    const hostname = window.location.hostname || '';
+    const isLocalHost = window.location.protocol === 'file:' ||
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname === '' ||
+        hostname.startsWith('192.168.') ||
+        hostname.startsWith('10.') ||
+        hostname.startsWith('172.') ||
+        hostname.endsWith('.local');
+
+    const MODEM_API_BASE = isHttps
         ? 'https://noc-mahawira.tail6b7a38.ts.net'
-        : 'http://127.0.0.1:7878';
+        : (isLocalHost ? `http://${hostname || '127.0.0.1'}:7878` : 'https://noc-mahawira.tail6b7a38.ts.net');
+
+    async function fetchServerApi(path, options = {}) {
+        const candidates = [MODEM_API_BASE];
+        if (!isHttps) {
+            if (!candidates.includes('http://127.0.0.1:7878')) candidates.push('http://127.0.0.1:7878');
+            if (!candidates.includes('https://noc-mahawira.tail6b7a38.ts.net')) candidates.push('https://noc-mahawira.tail6b7a38.ts.net');
+        }
+        let lastErr;
+        for (const base of candidates) {
+            try {
+                const res = await fetch(`${base}${path}`, options);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res;
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+        throw lastErr || new Error('Gagal menghubungi server API');
+    }
 
     let globalServerList = [];
 
@@ -101,7 +131,7 @@
 
         try {
             const checkParam = forceCheck ? '?check=1' : '';
-            const res = await fetch(`${MODEM_API_BASE}/api/servers${checkParam}`);
+            const res = await fetchServerApi(`/api/servers${checkParam}`);
             const json = await res.json();
 
             if (refreshIcon) refreshIcon.classList.remove('fa-spin');
@@ -129,6 +159,9 @@
                     <tr>
                         <td colspan="10" style="text-align:center;padding:30px;color:#dc2626;">
                             <i class="fas fa-exclamation-triangle" style="margin-right:8px;"></i> Gagal memuat server: ${err.message}
+                            <div style="margin-top:10px;">
+                                <button onclick="loadServerList(true)" style="background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;"><i class="fas fa-sync-alt"></i> Coba Lagi</button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -137,7 +170,10 @@
                 cardsCont.innerHTML = `
                     <div style="grid-column:1 / -1;padding:24px;border:1px solid #fecdd3;background:#fff1f2;border-radius:14px;color:#991b1b;text-align:center;">
                         <i class="fas fa-exclamation-triangle fa-2x" style="margin-bottom:8px;"></i>
-                        <div>Gagal menghubungi service server MikroTik: ${err.message}</div>
+                        <div style="font-weight:600;">Gagal menghubungi service server MikroTik: ${err.message}</div>
+                        <div style="margin-top:12px;">
+                            <button onclick="loadServerList(true)" style="background:#dc2626;color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;"><i class="fas fa-sync-alt"></i> Coba Lagi</button>
+                        </div>
                     </div>
                 `;
             }
@@ -443,7 +479,7 @@
         }
 
         try {
-            const res = await fetch(`${MODEM_API_BASE}/api/servers/test`, {
+            const res = await fetchServerApi(`/api/servers/test`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ host, port, user, pass, id })
@@ -512,7 +548,7 @@
         }
 
         try {
-            const res = await fetch(`${MODEM_API_BASE}/api/servers`, {
+            const res = await fetchServerApi(`/api/servers`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -568,7 +604,7 @@
         });
 
         try {
-            const res = await fetch(`${MODEM_API_BASE}/api/servers?id=${encodeURIComponent(id)}`, {
+            const res = await fetchServerApi(`/api/servers?id=${encodeURIComponent(id)}`, {
                 method: 'DELETE'
             });
             const data = await res.json();
@@ -602,7 +638,7 @@
         });
 
         try {
-            const res = await fetch(`${MODEM_API_BASE}/api/servers/test`, {
+            const res = await fetchServerApi(`/api/servers/test`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
