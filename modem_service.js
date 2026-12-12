@@ -639,8 +639,17 @@ class MikroTikClient {
             cleanup();
             return resolve({ done: true, doneAttributes, results });
           } else if (type === '!trap') {
+            let trapMsg = 'MikroTik trap error';
+            for (let i = 1; i < sentence.length; i++) {
+              const word = sentence[i];
+              if (word.startsWith('=message=')) {
+                trapMsg = word.substring(9) || trapMsg;
+                break;
+              }
+            }
             cleanup();
             return reject(new Error('MikroTik trap error'));
+            return reject(new Error(trapMsg));
           }
         }
       };

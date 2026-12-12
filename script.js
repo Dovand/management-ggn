@@ -21003,7 +21003,7 @@ function renderModemTable() {
         } else if (opt && opt.status && opt.status !== 'OK') {
             rxHtml = `<span style="color:#dc2626;font-size:11px;font-weight:700;">⚠️ ${opt.status}</span>`;
         } else {
-            rxHtml = '<span style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:6px;font-weight:700;font-size:11px;display:inline-block;">⚡ Link Online</span>';
+            rxHtml = '<span style="color:#64748b;font-size:11px;font-style:italic;" title="Redaman belum terbaca dari modem">- (Belum dicek)</span>';
         }
 
         // 1. Jenis Modem (Merk / Brand asli dari Web/Telnet modem atau MAC OUI, TANPA menebak-nebak)

@@ -34,7 +34,7 @@ lockServer.listen(LOCK_PORT, '127.0.0.1', () => {
   console.log(`[LOCK] Single instance lock aktif pada port ${LOCK_PORT}.`);
 });
 
-const BOT_TOKEN = '9085653624:AAEC9NHnAyLpBfEpWLloJhlMLk_pHJba6yg';
+const BOT_TOKEN = '9085653624:AAEpSEeGYHDDggU6oX8LNkkw9KvC-U7OXGc';
 let GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 try {
   const gKeyPath = path.join(__dirname, 'data', 'gemini_key.json');
@@ -2305,7 +2305,7 @@ async function handleIncomingMessage(msg) {
       `Duh senengnya disamperin abang.. 🥰 Monica siap nemenin abang cek redaman, intip status router, sampai nyariin lokasi pelanggan biar abang nggak capek di lapangan!\n\n` +
       `Mau cari pelanggan siapa nih bang? Yuk klik tombol manja di bawah ini yaa~ 👇💋`,
       {
-        inline_keyboard: [[{ text: '🔍 Cari Pelanggan Bareng Monica ✨', callback_data: 'start_search' }]]
+        inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }]]
       }
     );
     return;
@@ -2341,7 +2341,7 @@ async function handleIncomingMessage(msg) {
 
     // Di japri: sertakan tombol cari pelanggan
     await sendMessage(chatId, aiReply, {
-      inline_keyboard: [[{ text: '🔍 Cari Pelanggan Bareng Monica ✨', callback_data: 'start_search' }]]
+      inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }]]
     });
     return;
   }
@@ -2721,7 +2721,7 @@ async function handleCallbackQuery(cb) {
         return;
       } else {
         await sendMessage(chatId, `Yuk klik tombol di bawah buat cari pelanggan bareng Monica lagi ya bang: 👇💋`, {
-          inline_keyboard: [[{ text: '🔍 Cari Pelanggan Bareng Monica ✨', callback_data: 'start_search' }]]
+          inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }]]
         });
         return;
       }

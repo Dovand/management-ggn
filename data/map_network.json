@@ -9,14 +9,6 @@
       "desa": "DESA KUTORENON"
     },
     {
-      "id": "odc_7",
-      "name": "ODC-SKD/03-02",
-      "lat": -8.102188113623345,
-      "lng": 113.2324490124109,
-      "kec": "DESA KUTORENON",
-      "desa": "DESA KUTORENON"
-    },
-    {
       "id": "odc_8",
       "name": "ODC-SKDN/01",
       "lat": -8.105220919362505,
@@ -218,25 +210,25 @@
     },
     {
       "id": "odp_5",
-      "name": "ODP-KT-SBJ-035/02",
-      "lat": -8.11903023447996,
-      "lng": 113.2566132642993,
+      "name": "ODP-KT-035/002",
+      "lat": -8.11903,
+      "lng": 113.256613,
       "kec": "DESA SUMBEREJO",
       "desa": "DESA SUMBEREJO"
     },
     {
       "id": "odp_6",
-      "name": "ODP-KT-SBJ-035/03",
-      "lat": -8.118623118246717,
-      "lng": 113.2573357974303,
+      "name": "ODP-KT-035/003",
+      "lat": -8.118623,
+      "lng": 113.257336,
       "kec": "DESA SUMBEREJO",
       "desa": "DESA SUMBEREJO"
     },
     {
       "id": "odp_7",
-      "name": "ODP-KT-SBJ-035/05",
-      "lat": -8.117618238995693,
-      "lng": 113.2568198851111,
+      "name": "ODP-KT-035/005",
+      "lat": -8.117618,
+      "lng": 113.25682,
       "kec": "DESA SUMBEREJO",
       "desa": "DESA SUMBEREJO"
     },
@@ -258,17 +250,17 @@
     },
     {
       "id": "odp_10",
-      "name": "ODP-KT-044/001",
-      "lat": -8.113602211117623,
-      "lng": 113.2283563343419,
+      "name": "ODP-KT-040/001",
+      "lat": -8.113602,
+      "lng": 113.228356,
       "kec": "KELURAHAN KEPUHARJO",
       "desa": "KELURAHAN KEPUHARJO"
     },
     {
       "id": "odp_11",
-      "name": "ODP-KT-099",
-      "lat": -8.118277192973233,
-      "lng": 113.2259698934488,
+      "name": "ODP-KT-040/003",
+      "lat": -8.118277,
+      "lng": 113.22597,
       "kec": "KELURAHAN KEPUHARJO",
       "desa": "KELURAHAN KEPUHARJO"
     },
@@ -290,9 +282,9 @@
     },
     {
       "id": "odp_14",
-      "name": "ODP-SBR-035/004",
-      "lat": -8.117652025176794,
-      "lng": 113.257765368819,
+      "name": "ODP-KT-035/004",
+      "lat": -8.117652,
+      "lng": 113.257765,
       "kec": "DESA SUMBEREJO",
       "desa": "DESA SUMBEREJO"
     },
@@ -317,14 +309,6 @@
       "name": "ODP-SKD-002/002",
       "lat": -8.106021707503087,
       "lng": 113.2355866818671,
-      "kec": "DESA KUTORENON",
-      "desa": "DESA KUTORENON"
-    },
-    {
-      "id": "odp_18",
-      "name": "ODP-SKD-003/002",
-      "lat": -8.104780358280275,
-      "lng": 113.2342798764089,
       "kec": "DESA KUTORENON",
       "desa": "DESA KUTORENON"
     },
@@ -1461,14 +1445,6 @@
       "name": "LMJ/KRJ 02/01/2026",
       "lat": -8.059824992761218,
       "lng": 113.2227458351936,
-      "kec": "DESA KRASAK",
-      "desa": "DESA KRASAK"
-    },
-    {
-      "id": "odp_162",
-      "name": "LMJ/KRJ 03/01/2026",
-      "lat": -8.05983059036536,
-      "lng": 113.2257936233898,
       "kec": "DESA KRASAK",
       "desa": "DESA KRASAK"
     },
@@ -2747,8 +2723,8 @@
     {
       "id": "odp_1796100198721_6",
       "name": "ODP-SKD 045/003",
-      "lat": -8.05983059036536,
-      "lng": 113.2257936233898,
+      "lat": -8.059873929714415,
+      "lng": 113.225878849855,
       "kec": "DESA KRASAK",
       "desa": "DESA KRASAK"
     },
@@ -3349,6 +3325,22 @@
       "desa": "DESA CURAHPETUNG",
       "sourceFileId": "kml_1796183166221_nrh6q",
       "sourceFileName": "KEDUNG JAJANG (1).kmz"
+    },
+    {
+      "id": "odc_7",
+      "name": "ODP-SKD/003-002",
+      "lat": -8.102188,
+      "lng": 113.232449,
+      "desa": "DESA KUTORENON",
+      "kec": "DESA KUTORENON"
+    },
+    {
+      "id": "odp_1796954773244",
+      "name": "ODP-KT-040/002",
+      "lat": -8.115608528435157,
+      "lng": 113.2275116445551,
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO"
     }
   ],
   "pelanggans": [
@@ -3497,10 +3489,10 @@
       "desa": "DESA KUTORENON"
     },
     {
-      "id": "238/RTL/WNJ-007/008",
-      "nama": "EDI",
-      "lat": -8.105816575463814,
-      "lng": 113.2391878259216,
+      "id": "1319/RTL/SKD-007/003",
+      "nama": "EDI WAHONO",
+      "lat": -8.105817,
+      "lng": 113.239188,
       "odp": "ODP-SKD/07-03",
       "kec": "DESA KUTORENON",
       "alamat": "DESA KUTORENON",
@@ -3557,10 +3549,10 @@
       "desa": "KELURAHAN KEPUHARJO"
     },
     {
-      "id": "46/RTL/WNJ-002/008",
+      "id": "1294/RTL/SKD-003/003",
       "nama": "FARIDA",
-      "lat": -8.103925889085021,
-      "lng": 113.2315650872892,
+      "lat": -8.103926,
+      "lng": 113.231565,
       "odp": "SKD-003/003",
       "kec": "DESA KUTORENON",
       "alamat": "DESA KUTORENON",
@@ -4133,18 +4125,6 @@
       "desa": "DESA SUMBEREJO"
     },
     {
-      "id": "",
-      "nama": "AINI PURWANTI",
-      "lat": -8.117588009377632,
-      "lng": 113.2568771467198,
-      "odp": "ODP-KT-SBJ-035/05",
-      "kec": "DESA SUMBEREJO",
-      "alamat": "DESA SUMBEREJO",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "DESA SUMBEREJO"
-    },
-    {
       "id": "AMIRUL/RTL/KT-035/001",
       "nama": "AMIRUL",
       "lat": -8.11941,
@@ -4289,11 +4269,11 @@
       "desa": "DESA SUMBEREJO"
     },
     {
-      "id": "1250/RTL/SBR-035/004",
-      "nama": "NUR HALIMA",
-      "lat": -8.117345516022022,
-      "lng": 113.2576502100047,
-      "odp": "ODP-SBR-035/004",
+      "id": "1524/RTL/KT-035/004",
+      "nama": "YOEL SIREGAR",
+      "lat": -8.117315,
+      "lng": 113.25763,
+      "odp": "ODP-KT-035/004",
       "kec": "DESA SUMBEREJO",
       "alamat": "DESA SUMBEREJO",
       "hasDropcore": true,
@@ -4493,18 +4473,6 @@
       "desa": "DESA SELOKBESUKI"
     },
     {
-      "id": "1272/RTL/KTSBR-035/005",
-      "nama": "AINI PURWATI",
-      "lat": -8.117545001214246,
-      "lng": 113.2569348514375,
-      "odp": "ODP-KT-SBJ-035/05",
-      "kec": "DESA SUMBEREJO",
-      "alamat": "DESA SUMBEREJO",
-      "hasDropcore": true,
-      "distToDropcore": 8,
-      "desa": "DESA SUMBEREJO"
-    },
-    {
       "id": "1514/RTL/CHSN-08/01",
       "nama": "RENDY LUGANDI",
       "lat": -8.102288879578492,
@@ -4536,8 +4504,8 @@
       "odp": "ODP-SKD/02-02",
       "kec": "DESA SELOKBESUKI",
       "alamat": "DESA SELOKBESUKI",
-      "hasDropcore": false,
-      "distToDropcore": 84,
+      "hasDropcore": true,
+      "distToDropcore": 106,
       "desa": "DESA SELOKBESUKI"
     },
     {
@@ -4591,8 +4559,8 @@
     {
       "id": "1459/RTL/WNJ-004/007",
       "nama": "MOH SYAHRONI",
-      "lat": -8.066147805071658,
-      "lng": 113.2257942335496,
+      "lat": -8.066258979040715,
+      "lng": 113.22550803993813,
       "odp": "ODP-WNJ-004/007",
       "kec": "DESA PANDANSARI",
       "alamat": "PANDANSARI",
@@ -4709,10 +4677,10 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "391/RTL/WNJ-003/015",
-      "nama": "ABDUL",
-      "lat": -8.06551758950304,
-      "lng": 113.2551273780218,
+      "id": "265/RTL/WNJ-007/011",
+      "nama": "ABDUL CURAHLENGKONG",
+      "lat": -8.065518,
+      "lng": 113.255127,
       "odp": "ODP-WNJ-007/011",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -4793,10 +4761,10 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "79/RTL/WNJ-002/016",
+      "id": "557/RTL/WNJ-007/001",
       "nama": "ANDIKA",
-      "lat": -8.079513962574431,
-      "lng": 113.2495381574587,
+      "lat": -8.079514,
+      "lng": 113.249538,
       "odp": "ODP-WNJ-007/001",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -4901,10 +4869,10 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "304/RTL/WNJ-004/001",
+      "id": "1041/RTL/WNJ-007/008",
       "nama": "BUDI",
-      "lat": -8.067645481520936,
-      "lng": 113.256007220039,
+      "lat": -8.067645,
+      "lng": 113.256007,
       "odp": "ODP-WNJ-007/008",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -4949,10 +4917,10 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "344/RTL/WNJ-003/001",
+      "id": "242/RTL/WNJ-007/011",
       "nama": "ERNA",
-      "lat": -8.065894717753745,
-      "lng": 113.2557694431891,
+      "lat": -8.065895,
+      "lng": 113.255769,
       "odp": "ODP-WNJ-007/011",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -6017,10 +5985,10 @@
       "desa": "DESA GROBOGAN"
     },
     {
-      "id": "688/RTL/WNJ-001/018",
+      "id": "110/RTL/GRB-01/07",
       "nama": "AGUS",
-      "lat": -8.036511160641654,
-      "lng": 113.2404778286178,
+      "lat": -8.036511,
+      "lng": 113.240478,
       "odp": "SKD ODP GRB-01/07",
       "kec": "DESA GROBOGAN",
       "alamat": "DESA GROBOGAN",
@@ -6413,11 +6381,11 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "489/RTL/WNJ-005/003",
+      "id": "705/RTL/WNJ-001/HTB",
       "nama": "AYU",
-      "lat": -8.07134569984973,
-      "lng": 113.2390623142058,
-      "odp": "ODP-WNJ-001/009",
+      "lat": -8.071346,
+      "lng": 113.239062,
+      "odp": "-",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
       "hasDropcore": true,
@@ -9353,18 +9321,6 @@
       "desa": "DESA KRASAK"
     },
     {
-      "id": "1372/RTL-RDG-034",
-      "nama": "SAIFUL",
-      "lat": -8.054511,
-      "lng": 113.213507,
-      "odp": "RANDUAGUNG",
-      "kec": "DESA KRASAK",
-      "alamat": "DESA KRASAK",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "DESA KRASAK"
-    },
-    {
       "id": "338/RTL/WNJ-012/008",
       "nama": "SAIFULLAH",
       "lat": -8.044085961454904,
@@ -9643,8 +9599,8 @@
     {
       "id": "320/RTL/WNJ-012/010",
       "nama": "SUSANTI",
-      "lat": -8.04055755553835,
-      "lng": 113.2111474800823,
+      "lat": -8.040633106941678,
+      "lng": 113.21188240455506,
       "odp": "ODP-WNJ-012/010",
       "kec": "DESA BENCE",
       "alamat": "DESA BENCE",
@@ -10133,30 +10089,6 @@
       "desa": "DESA PANDANSARI"
     },
     {
-      "id": "1224/RTL/WNJ-004/008",
-      "nama": "MARMUT",
-      "lat": -8.063717188774467,
-      "lng": 113.2289005182512,
-      "odp": "ODP-WNJ-004/008",
-      "kec": "DESA PANDANSARI",
-      "alamat": "DUSUN MRUTU RT 016 RW 008 PANDANSARI",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "DESA PANDANSARI"
-    },
-    {
-      "id": "1285/RTL/WNJ-004/008",
-      "nama": "MAULANA MALIK IBRAHIM",
-      "lat": -8.063668412098561,
-      "lng": 113.2287555703609,
-      "odp": "ODP-WNJ-004/008",
-      "kec": "DESA PANDANSARI",
-      "alamat": "DUSUN MRUTU RT 016 RW 008",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "DESA PANDANSARI"
-    },
-    {
       "id": "1058/RTL/WNJ-004/008",
       "nama": "MISDI",
       "lat": -8.06381603095763,
@@ -10512,18 +10444,6 @@
       "odp": "ODP-WNJ-005/001",
       "kec": "DESA PANDANSARI",
       "alamat": "DESA PANDANSARI",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "DESA PANDANSARI"
-    },
-    {
-      "id": "1238/RTL/WNJ-004/008",
-      "nama": "ZAINUL ABROL",
-      "lat": -8.063649000003812,
-      "lng": 113.2286531484794,
-      "odp": "ODP-WNJ-004/008",
-      "kec": "DESA PANDANSARI",
-      "alamat": "DUSUN MRUTU RT 016 RW 009 PANDANSARI",
       "hasDropcore": true,
       "distToDropcore": 0,
       "desa": "DESA PANDANSARI"
@@ -13049,18 +12969,6 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "284/RTL/WNJ-004/008",
-      "nama": "SAIFUL PANDANSARI",
-      "lat": -8.063404,
-      "lng": 113.229239,
-      "odp": "ODP-WNJ-004/008",
-      "kec": "DESA PANDANSARI",
-      "alamat": "DUSUN MRUTU RT 016 RW 008 PANDANSARI",
-      "hasDropcore": false,
-      "distToDropcore": 49,
-      "desa": "DESA PANDANSARI"
-    },
-    {
       "id": "310/RTL/WNJ-012/006",
       "nama": "RIZKY KRAJAN",
       "lat": -8.045112,
@@ -14309,10 +14217,10 @@
       "desa": "DESA KLANTING"
     },
     {
-      "id": "730/RTL/BJWR-028",
+      "id": "YUSUF/RTL/BJWR-028",
       "nama": "YUSUF SAMBIKEREP",
-      "lat": -8.119697756916624,
-      "lng": 113.2113816266149,
+      "lat": -8.119698,
+      "lng": 113.211382,
       "odp": "ODP AREA KECAMATAN SUKODONO",
       "kec": "DESA KARANGSARI",
       "alamat": "DESA KARANGSARI",
@@ -16911,10 +16819,10 @@
       "desa": "DESA SUMBEREJO"
     },
     {
-      "id": "",
+      "id": "238/RTL/WNJ-007/009",
       "nama": "EDI",
-      "lat": -8.068136662404953,
-      "lng": 113.258715343282,
+      "lat": -8.068137,
+      "lng": 113.258715,
       "odp": "ODP-WNJ-007/009",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -16995,10 +16903,10 @@
       "desa": "DESA GROBOGAN"
     },
     {
-      "id": "",
+      "id": "79/RTL/WNJ-002/016",
       "nama": "ANDIKA",
-      "lat": -8.052050683091721,
-      "lng": 113.2346862266808,
+      "lat": -8.052051,
+      "lng": 113.234686,
       "odp": "ODP-WNJ-002/016",
       "kec": "DESA KEDUNGJAJANG",
       "alamat": "DESA KEDUNGJAJANG",
@@ -17043,10 +16951,10 @@
       "desa": "DESA CURAHPETUNG"
     },
     {
-      "id": "",
+      "id": "80/RTL/WNJ-002/016",
       "nama": "BUDI",
-      "lat": -8.052069615067262,
-      "lng": 113.2348551688717,
+      "lat": -8.05207,
+      "lng": 113.234855,
       "odp": "ODP-WNJ-002/014",
       "kec": "DESA KEDUNGJAJANG",
       "alamat": "DESA KEDUNGJAJANG",
@@ -17179,7 +17087,7 @@
       "nama": "ABDUL",
       "lat": -8.049501643097122,
       "lng": 113.2152609153051,
-      "odp": "ODP-WNJ-012/001",
+      "odp": "ODP-SKD 047/002",
       "kec": "DESA KRASAK",
       "alamat": "KRASAK",
       "hasDropcore": true,
@@ -17191,7 +17099,7 @@
       "nama": "ABDUL",
       "lat": -8.0590215426422,
       "lng": 113.2258745600557,
-      "odp": "ODP-WNJ-003/015",
+      "odp": "ODP-SKD 045/003",
       "kec": "DESA KRASAK",
       "alamat": "DESA KRASAK",
       "hasDropcore": true,
@@ -17223,10 +17131,10 @@
       "desa": "DESA KRASAK"
     },
     {
-      "id": "",
+      "id": "344/RTL/WNJ-003/001",
       "nama": "ERNA",
-      "lat": -8.053721470124264,
-      "lng": 113.2143782937524,
+      "lat": -8.053721,
+      "lng": 113.214378,
       "odp": "ODP-WNJ-003/001",
       "kec": "DESA KRASAK",
       "alamat": "DESA KRASAK",
@@ -17355,10 +17263,10 @@
       "desa": "DESA PANDANSARI"
     },
     {
-      "id": "",
+      "id": "489/RTL/WNJ-005/003",
       "nama": "AYU",
-      "lat": -8.075659198411351,
-      "lng": 113.2273416907063,
+      "lat": -8.075659,
+      "lng": 113.227342,
       "odp": "ODP-WNJ-005/003",
       "kec": "DESA PANDANSARI",
       "alamat": "DESA PANDANSARI",
@@ -17379,10 +17287,10 @@
       "desa": "DESA PANDANSARI"
     },
     {
-      "id": "",
+      "id": "04/RTL/WNJ-004/001",
       "nama": "BUDI",
-      "lat": -8.059035708538358,
-      "lng": 113.2140852990015,
+      "lat": -8.059036,
+      "lng": 113.214085,
       "odp": "ODP-WNJ-004/001",
       "kec": "DESA PANDANSARI",
       "alamat": "DESA PANDANSARI",
@@ -17451,11 +17359,11 @@
       "desa": "DESA PANDANSARI"
     },
     {
-      "id": "",
+      "id": "284/RTL/WNJ-004/008",
       "nama": "SAIFUL",
-      "lat": -8.063872329767467,
-      "lng": 113.2292635595004,
-      "odp": "ODP-WNJ-004/008",
+      "lat": -8.063872,
+      "lng": 113.229264,
+      "odp": "ODP-SKD 048/006",
       "kec": "DESA PANDANSARI",
       "alamat": "DESA PANDANSARI",
       "hasDropcore": true,
@@ -17499,10 +17407,10 @@
       "desa": "DESA PANDANSARI"
     },
     {
-      "id": "",
+      "id": "688/RTL/WNJ-001/018",
       "nama": "AGUS",
-      "lat": -8.076589291916745,
-      "lng": 113.2446675686777,
+      "lat": -8.076589,
+      "lng": 113.244668,
       "odp": "ODP-WNJ-001/018",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -17619,10 +17527,10 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "",
+      "id": "684/RTL/WNJ-001/023",
       "nama": "SAIFUL",
-      "lat": -8.078544652689551,
-      "lng": 113.2430261846852,
+      "lat": -8.078545,
+      "lng": 113.243026,
       "odp": "ODP-WNJ-001/023",
       "kec": "DESA WONOREJO",
       "alamat": "DESA WONOREJO",
@@ -17751,18 +17659,6 @@
       "desa": "DESA KRASAK"
     },
     {
-      "id": "1032/RTL/WNJ-004/007",
-      "nama": "YULIANI PANDANSARI",
-      "lat": -8.063532,
-      "lng": 113.227308,
-      "odp": "LMJ/KDJ 07/01/2026",
-      "kec": "DESA PANDANSARI",
-      "alamat": "PANDANSARI",
-      "hasDropcore": false,
-      "distToDropcore": 50,
-      "desa": "DESA PANDANSARI"
-    },
-    {
       "id": "84/RTL/GRB-01/08",
       "nama": "ANDRE GROBOGAN",
       "lat": -8.020225,
@@ -17847,10 +17743,10 @@
       "desa": "DESA KEBONAGUNG"
     },
     {
-      "id": "",
-      "nama": "andika",
-      "lat": -8.130641609802742,
-      "lng": 113.1935243160324,
+      "id": "428/RTL/-BJWR-030/014",
+      "nama": "ANDIKA",
+      "lat": -8.130642,
+      "lng": 113.193524,
       "odp": "ODP-BJWR-030/014",
       "kec": "DESA BANJARWARU",
       "alamat": "DESA BANJARWARU",
@@ -17883,10 +17779,10 @@
       "desa": "DESA PETAHUNAN"
     },
     {
-      "id": "",
-      "nama": "edi",
-      "lat": -8.132174665438638,
-      "lng": 113.1956155837388,
+      "id": "427/RTL/BJWR-029/018",
+      "nama": "EDI",
+      "lat": -8.132175,
+      "lng": 113.195616,
       "odp": "ODC-BJWR-029/018",
       "kec": "DESA PETAHUNAN",
       "alamat": "DESA PETAHUNAN",
@@ -18027,10 +17923,10 @@
       "desa": "KELURAHAN JOGOYUDAN"
     },
     {
-      "id": "",
-      "nama": "andika",
-      "lat": -8.126855462466706,
-      "lng": 113.2391219079664,
+      "id": "755/RTL/KT-019/010",
+      "nama": "ANDIKA",
+      "lat": -8.126855,
+      "lng": 113.239122,
       "odp": "ODP-KT-019/010",
       "kec": "KELURAHAN ROGOTRUNAN",
       "alamat": "KELURAHAN ROGOTRUNAN",
@@ -18147,10 +18043,10 @@
       "desa": "DESA LEDOKTEMPURO"
     },
     {
-      "id": "",
-      "nama": "erna",
-      "lat": -8.050989698523876,
-      "lng": 113.2900943533988,
+      "id": "173/RTL/RDG-034",
+      "nama": "ERNA",
+      "lat": -8.05099,
+      "lng": 113.290094,
       "odp": "ODP AREA KECAMATAN RANDUAGUNG",
       "kec": "DESA LEDOKTEMPURO",
       "alamat": "DESA LEDOKTEMPURO",
@@ -18279,10 +18175,10 @@
       "desa": "DESA LEDOKTEMPURO"
     },
     {
-      "id": "",
-      "nama": "saiful",
-      "lat": -8.051079770729618,
-      "lng": 113.2908763447387,
+      "id": "1372/RTL-RDG-034",
+      "nama": "SAIFUL",
+      "lat": -8.05108,
+      "lng": 113.290876,
       "odp": "ODP AREA KECAMATAN RANDUAGUNG",
       "kec": "DESA LEDOKTEMPURO",
       "alamat": "DESA LEDOKTEMPURO",
@@ -18567,28 +18463,6 @@
       "hasDropcore": true
     },
     {
-      "id": "1145/RTL/WNJ-004/007",
-      "nama": "SAIFUL ROHMAN",
-      "lat": -8.064360695207293,
-      "lng": 113.22797291534229,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
-      "hasDropcore": false
-    },
-    {
-      "id": "291/RTL/WNJ-004/007",
-      "nama": "AHMAD JUNAEDI",
-      "lat": -8.064353958820236,
-      "lng": 113.22831400000001,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
-      "hasDropcore": false
-    },
-    {
       "id": "97/RTL/GRB-01/08",
       "nama": "MAIMUNAH",
       "lat": -8.020290163875917,
@@ -18633,50 +18507,6 @@
       "hasDropcore": false
     },
     {
-      "id": "1238/RTL/WNJ-004/008",
-      "nama": "ZAINUL ABROL",
-      "lat": -8.063205957704488,
-      "lng": 113.22857808465773,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
-      "hasDropcore": false
-    },
-    {
-      "id": "1285/RTL/WNJ-004/008",
-      "nama": "MAULANA MALIK IBRAHIM",
-      "lat": -8.063135239002959,
-      "lng": 113.228757,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
-      "hasDropcore": false
-    },
-    {
-      "id": "1058/RTL/WNJ-004/008",
-      "nama": "MISDI",
-      "lat": -8.062701466125123,
-      "lng": 113.22816762698656,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
-      "hasDropcore": false
-    },
-    {
-      "id": "1224/RTL/WNJ-004/008",
-      "nama": "MARMUT",
-      "lat": -8.063362466836937,
-      "lng": 113.2286300846577,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
-      "hasDropcore": false
-    },
-    {
       "id": "702/RTL/WNJ-012/013",
       "nama": "SUPAT",
       "lat": -8.046048187467699,
@@ -18686,17 +18516,6 @@
       "desa": "DESA KRASAK",
       "alamat": "DESA KRASAK",
       "hasDropcore": true
-    },
-    {
-      "id": "347/RTL/WNJ-003/002",
-      "nama": "SAIFUL",
-      "lat": -8.053970226732831,
-      "lng": 113.21357037301344,
-      "odp": "-",
-      "kec": "DESA KRASAK",
-      "desa": "DESA KRASAK",
-      "alamat": "DESA KRASAK",
-      "hasDropcore": false
     },
     {
       "id": "1474/RTL/KT-020/002",
@@ -18839,17 +18658,6 @@
       "kec": "DESA KRASAK",
       "desa": "DESA KRASAK",
       "alamat": "DESA KRASAK",
-      "hasDropcore": false
-    },
-    {
-      "id": "",
-      "nama": "ODP-WNJ-004/008",
-      "lat": -8.0633087302495,
-      "lng": 113.229447,
-      "odp": "-",
-      "kec": "DESA PANDANSARI",
-      "desa": "DESA PANDANSARI",
-      "alamat": "DESA PANDANSARI",
       "hasDropcore": false
     },
     {
@@ -19030,17 +18838,6 @@
     },
     {
       "id": "",
-      "nama": "ODP-SKD-02/02",
-      "lat": -8.102860646300266,
-      "lng": 113.23496669969386,
-      "odp": "ODC-SKDN/02",
-      "kec": "DESA SELOKBESUKI",
-      "desa": "DESA SELOKBESUKI",
-      "alamat": "DESA SELOKBESUKI",
-      "hasDropcore": true
-    },
-    {
-      "id": "",
       "nama": "SKD-ODP-GRB-01/04",
       "lat": -8.028912956832835,
       "lng": 113.23828845767115,
@@ -19100,17 +18897,6 @@
       "lat": -8.04668746525416,
       "lng": 113.21807234325999,
       "odp": "ODP-SKD 047/013",
-      "kec": "DESA KRASAK",
-      "desa": "DESA KRASAK",
-      "alamat": "DESA KRASAK",
-      "hasDropcore": true
-    },
-    {
-      "id": "",
-      "nama": "ODP-WNJ-003/002",
-      "lat": -8.054468,
-      "lng": 113.213746,
-      "odp": "ODP-SKD 046/001",
       "kec": "DESA KRASAK",
       "desa": "DESA KRASAK",
       "alamat": "DESA KRASAK",
@@ -19426,18 +19212,6 @@
     },
     {
       "id": "",
-      "nama": "RAKAS",
-      "lat": -8.036721494564034,
-      "lng": 113.2404398964554,
-      "odp": "-",
-      "kec": "DESA GROBOGAN",
-      "desa": "DESA GROBOGAN",
-      "alamat": "DESA GROBOGAN",
-      "hasDropcore": false,
-      "sourceFileName": "export_2026_12_02-15_53_56.kmz"
-    },
-    {
-      "id": "",
       "nama": "tutik",
       "lat": -8.071332689151234,
       "lng": 113.2389940425224,
@@ -19449,10 +19223,10 @@
       "sourceFileName": "export_2026_12_02-15_53_56.kmz"
     },
     {
-      "id": "",
-      "nama": "erna",
-      "lat": -8.064204845272712,
-      "lng": 113.2382559070728,
+      "id": "629/RTL/WNJ-009/001",
+      "nama": "ERNA",
+      "lat": -8.064205,
+      "lng": 113.238256,
       "odp": "ODP-WNJ-009/001",
       "kec": "DESA CURAHPETUNG",
       "desa": "DESA CURAHPETUNG",
@@ -20032,6 +19806,163 @@
       "desa": "KELURAHAN LUMAJANG",
       "kec": "KELURAHAN LUMAJANG",
       "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "347/RTL/WNJ-003/002",
+      "nama": "SAIFUL",
+      "lat": -8.054511,
+      "lng": 113.213507,
+      "odp": "ODP-SKD 046/006",
+      "kec": "DESA KRASAK",
+      "alamat": "DESA KRASAK",
+      "hasDropcore": true,
+      "distToDropcore": 0,
+      "desa": "DESA KRASAK"
+    },
+    {
+      "id": "1285/RTL/WNJ-004/008",
+      "nama": "MAULANA MALIK IBRAHIM",
+      "lat": -8.063668412098561,
+      "lng": 113.2287555703609,
+      "odp": "ODP-WNJ-004/008",
+      "kec": "DESA PANDANSARI",
+      "alamat": "DUSUN MRUTU RT 016 RW 008",
+      "hasDropcore": true,
+      "distToDropcore": 0,
+      "desa": "DESA PANDANSARI"
+    },
+    {
+      "id": "1238/RTL/WNJ-004/008",
+      "nama": "ZAINUL ABROL",
+      "lat": -8.063649000003812,
+      "lng": 113.2286531484794,
+      "odp": "ODP-WNJ-004/008",
+      "kec": "DESA PANDANSARI",
+      "alamat": "DUSUN MRUTU RT 016 RW 009 PANDANSARI",
+      "hasDropcore": true,
+      "distToDropcore": 0,
+      "desa": "DESA PANDANSARI"
+    },
+    {
+      "id": "",
+      "nama": "ODP-WNJ-003/002",
+      "lat": -8.054468,
+      "lng": 113.213746,
+      "odp": "ODP-WNJ-003/002",
+      "kec": "DESA KRASAK",
+      "desa": "DESA KRASAK",
+      "alamat": "DESA KRASAK",
+      "hasDropcore": true
+    },
+    {
+      "id": "1518/RTL/SKD-002/003",
+      "nama": "BAMBANG WINOKO",
+      "lat": -8.10075,
+      "lng": 113.233064,
+      "odp": "ODP-SKD-003/002",
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO",
+      "alamat": "DESA SUKODONO",
+      "hasDropcore": true
+    },
+    {
+      "id": "1519/RTL/KT-055/003",
+      "nama": "WIDANINGSIH",
+      "lat": -8.14105,
+      "lng": 113.224162,
+      "odp": "ODP-KT-055/003",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "1520/RTL/CHNS/02/01",
+      "nama": "ROZY ANDY SADHANA",
+      "lat": -8.102943596828021,
+      "lng": 113.23955409241664,
+      "odp": "ODP-LMJ/CHNS/02/01/26",
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO",
+      "alamat": "DESA SUKODONO",
+      "hasDropcore": true
+    },
+    {
+      "id": "1521/RTL/CHNS/12/01",
+      "nama": "HEFNI",
+      "lat": -8.102631324691176,
+      "lng": 113.23863510029788,
+      "odp": "ODP-LMJ/CHNS/12/01/26",
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO",
+      "alamat": "DESA SUKODONO",
+      "hasDropcore": true
+    },
+    {
+      "id": "plg_1796613720976",
+      "nama": "MARWOTO",
+      "lat": -8.100814158968072,
+      "lng": 113.23365657094043,
+      "odp": "ODP-SKD/003-002",
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO",
+      "alamat": "DESA SUKODONO",
+      "hasDropcore": true
+    },
+    {
+      "id": "1522/RTL/SBR-035/004",
+      "nama": "MUANI",
+      "lat": -8.118252,
+      "lng": 113.258507,
+      "odp": "ODP-SBR-035/004",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KRAJAN 2 RT 012 RW 004 URANGGANTUNG",
+      "hasDropcore": true
+    },
+    {
+      "id": "1502/RTL/KT-034/004",
+      "nama": "MUHAMMAD HARIYANTO",
+      "lat": -8.133833333333333,
+      "lng": 113.21383333333334,
+      "odp": "ODP-KT-034/004",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "1513/RTL/KT-035/005",
+      "nama": "AINI PURWATI",
+      "lat": -8.11796,
+      "lng": 113.256851,
+      "odp": "ODP-KT-SBJ-035/05",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "1525/RTL/KBN-038",
+      "nama": "MUHAMMAD ISROL",
+      "lat": 80108.9,
+      "lng": 1131442.1,
+      "odp": "ODP 03",
+      "desa": "KEBONAN",
+      "kec": "KEBONAN",
+      "alamat": "DUSUN KRAJAN I RT 001 RW 001 KEBONAN",
+      "hasDropcore": true
+    },
+    {
+      "id": "1525/RTL/KBN-038",
+      "nama": "MUHAMMAD ISROL",
+      "lat": -8.01913888888889,
+      "lng": 113.24502777777778,
+      "odp": "SKD ODP GRB-01/08",
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO",
+      "alamat": "DESA SUKODONO",
       "hasDropcore": true
     }
   ],
@@ -23526,346 +23457,6 @@
       ]
     },
     {
-      "id": "line_40",
-      "name": "LINE HC 24C-A MH",
-      "coords": [
-        [
-          -8.10375805556966,
-          113.2406563754875
-        ],
-        [
-          -8.103746639308277,
-          113.2406214588512
-        ],
-        [
-          -8.10361316193658,
-          113.2406773247986
-        ],
-        [
-          -8.103529339610402,
-          113.2405555125708
-        ],
-        [
-          -8.103377126329136,
-          113.2406084650389
-        ],
-        [
-          -8.103277192889895,
-          113.2402823503072
-        ],
-        [
-          -8.103147357590409,
-          113.239840066344
-        ],
-        [
-          -8.103082001115823,
-          113.2395661615153
-        ],
-        [
-          -8.102720716648868,
-          113.2396588835009
-        ],
-        [
-          -8.102780877363049,
-          113.2395170326245
-        ],
-        [
-          -8.102911523687252,
-          113.2394434401239
-        ],
-        [
-          -8.102844192846439,
-          113.2392265535233
-        ],
-        [
-          -8.102842741234424,
-          113.239149791894
-        ],
-        [
-          -8.102776461048196,
-          113.239167052047
-        ],
-        [
-          -8.102839116543267,
-          113.2391330547447
-        ],
-        [
-          -8.102805976415175,
-          113.2390613988834
-        ],
-        [
-          -8.102774337898735,
-          113.2390058067069
-        ],
-        [
-          -8.102754618985484,
-          113.2389589600201
-        ],
-        [
-          -8.102756978111847,
-          113.2389000606723
-        ],
-        [
-          -8.102727697403177,
-          113.2388903118698
-        ],
-        [
-          -8.102671700476225,
-          113.2388990826704
-        ],
-        [
-          -8.102619374844132,
-          113.2389265374703
-        ],
-        [
-          -8.102317652595467,
-          113.2389942926958
-        ]
-      ]
-    },
-    {
-      "id": "line_41",
-      "name": "LINE HC 24C-B MH",
-      "coords": [
-        [
-          -8.103767192417788,
-          113.2406580403003
-        ],
-        [
-          -8.1037532647805,
-          113.2406107623336
-        ],
-        [
-          -8.103651964035299,
-          113.240651737307
-        ],
-        [
-          -8.103634736891548,
-          113.2405966448632
-        ],
-        [
-          -8.103569895676321,
-          113.2404842131428
-        ],
-        [
-          -8.103414532132428,
-          113.2405194361257
-        ],
-        [
-          -8.103342472450294,
-          113.2402817711495
-        ],
-        [
-          -8.103296931659278,
-          113.2401034842073
-        ],
-        [
-          -8.10322682104075,
-          113.2398348279706
-        ],
-        [
-          -8.103141864065927,
-          113.2395257754269
-        ],
-        [
-          -8.10306351211233,
-          113.239246360145
-        ]
-      ]
-    },
-    {
-      "id": "line_42",
-      "name": "LINE HC 24C-C MH",
-      "coords": [
-        [
-          -8.103775956241057,
-          113.2406550403443
-        ],
-        [
-          -8.103762095889271,
-          113.2406035027788
-        ],
-        [
-          -8.10365780825991,
-          113.2406418510622
-        ],
-        [
-          -8.10364317000446,
-          113.2405920472398
-        ],
-        [
-          -8.10375607453644,
-          113.2405587514327
-        ],
-        [
-          -8.103938169127861,
-          113.2404916049211
-        ],
-        [
-          -8.104139389948093,
-          113.2404131571247
-        ],
-        [
-          -8.104063775808907,
-          113.2401720986546
-        ],
-        [
-          -8.104035453999561,
-          113.2401085285678
-        ],
-        [
-          -8.10392620774717,
-          113.2398055107131
-        ],
-        [
-          -8.103826957852823,
-          113.2395188578994
-        ],
-        [
-          -8.10387515439478,
-          113.2395022807354
-        ],
-        [
-          -8.103975979046368,
-          113.2397889839962
-        ],
-        [
-          -8.10408915631216,
-          113.2401040357672
-        ],
-        [
-          -8.104303240936403,
-          113.2400381330308
-        ],
-        [
-          -8.104201084834171,
-          113.239704281723
-        ],
-        [
-          -8.104104696202079,
-          113.2394362066945
-        ],
-        [
-          -8.104141026064763,
-          113.2394199846305
-        ],
-        [
-          -8.104234759025253,
-          113.2396972968404
-        ],
-        [
-          -8.104348827467984,
-          113.2400208559936
-        ],
-        [
-          -8.104567596525108,
-          113.2399434278959
-        ],
-        [
-          -8.104466283563545,
-          113.2396491999736
-        ]
-      ]
-    },
-    {
-      "id": "line_43",
-      "name": "LINE HC 24C-D MH",
-      "coords": [
-        [
-          -8.103781154087594,
-          113.2406462893233
-        ],
-        [
-          -8.103769078955711,
-          113.2405957859021
-        ],
-        [
-          -8.103661705415039,
-          113.240636025782
-        ],
-        [
-          -8.10364897826647,
-          113.2405958207263
-        ],
-        [
-          -8.103739553196515,
-          113.2405695551635
-        ],
-        [
-          -8.10392505800674,
-          113.2405026947026
-        ],
-        [
-          -8.104144051128392,
-          113.2404188216746
-        ],
-        [
-          -8.104195801392963,
-          113.2403992302357
-        ],
-        [
-          -8.104108370674354,
-          113.2401521980648
-        ],
-        [
-          -8.1047193739133,
-          113.2399351316075
-        ],
-        [
-          -8.104703918638892,
-          113.2399004305208
-        ],
-        [
-          -8.104594414126879,
-          113.2399368224049
-        ],
-        [
-          -8.104484393623535,
-          113.2396117926962
-        ],
-        [
-          -8.104392800269645,
-          113.2393357233106
-        ],
-        [
-          -8.1044885462282,
-          113.2392925725884
-        ],
-        [
-          -8.104484757437742,
-          113.2392585055526
-        ],
-        [
-          -8.10411933037343,
-          113.2393754607199
-        ],
-        [
-          -8.10382367517572,
-          113.2394619995759
-        ],
-        [
-          -8.10358979695411,
-          113.2395434067385
-        ],
-        [
-          -8.103609276627164,
-          113.2395902870866
-        ],
-        [
-          -8.103707791646736,
-          113.2398715505787
-        ],
-        [
-          -8.103814466992459,
-          113.2401984215022
-        ],
-        [
-          -8.103661363120093,
-          113.2402580195391
-        ]
-      ]
-    },
-    {
       "id": "line_44",
       "name": "KABEL 24 CORE",
       "coords": [
@@ -25094,20 +24685,6 @@
         [
           -8.126529529444618,
           113.2288306399136
-        ]
-      ]
-    },
-    {
-      "id": "line_55",
-      "name": "Marker 140",
-      "coords": [
-        [
-          -8.106188642494711,
-          113.2309676910786
-        ],
-        [
-          -8.10399994754728,
-          113.2319714678694
         ]
       ]
     },
@@ -28734,20 +28311,6 @@
       ]
     },
     {
-      "id": "line_121",
-      "name": "Marker 75",
-      "coords": [
-        [
-          -8.036308338541717,
-          113.2407585266281
-        ],
-        [
-          -8.03361925033606,
-          113.2409538891436
-        ]
-      ]
-    },
-    {
       "id": "line_122",
       "name": "Marker 25",
       "coords": [
@@ -28830,20 +28393,6 @@
         [
           -8.059662421428833,
           113.2201760574618
-        ]
-      ]
-    },
-    {
-      "id": "line_127",
-      "name": "DC SUSANTI",
-      "coords": [
-        [
-          -8.040465818529581,
-          113.2111671010965
-        ],
-        [
-          -8.043727981053781,
-          113.2111079223363
         ]
       ]
     },
@@ -29748,8 +29297,8 @@
           113.2270619391394
         ],
         [
-          -8.073297647404248,
-          113.2264086673726
+          -8.07329150099905,
+          113.2264027621983
         ]
       ]
     },
@@ -30410,8 +29959,8 @@
           113.225707208793
         ],
         [
-          -8.059875958264374,
-          113.2258790365098
+          -8.059873929714415,
+          113.225878849855
         ]
       ]
     },
@@ -30758,8 +30307,8 @@
           113.214019660705
         ],
         [
-          -8.054506660264469,
-          113.2136517092501
+          -8.054508701850624,
+          113.2136304104104
         ]
       ]
     },
@@ -31849,6 +31398,560 @@
           113.2185797177947
         ]
       ]
+    },
+    {
+      "id": "line_409",
+      "name": "LINK 4",
+      "coords": [
+        [
+          -8.103084709978871,
+          113.2330234842401
+        ],
+        [
+          -8.102158621812636,
+          113.2332423368866
+        ],
+        [
+          -8.102126044002128,
+          113.2330502581691
+        ],
+        [
+          -8.10202868369959,
+          113.2326033871916
+        ],
+        [
+          -8.102187279583147,
+          113.2324499159154
+        ]
+      ]
+    },
+    {
+      "id": "line_408",
+      "name": "LINK 3",
+      "coords": [
+        [
+          -8.103090768068741,
+          113.2330287259395
+        ],
+        [
+          -8.102989625815916,
+          113.2330502959689
+        ],
+        [
+          -8.103106925064512,
+          113.2335140011358
+        ],
+        [
+          -8.103230673336588,
+          113.2339792248742
+        ],
+        [
+          -8.103428834034876,
+          113.2347486814451
+        ],
+        [
+          -8.103380595728272,
+          113.23484994889
+        ],
+        [
+          -8.102911067431181,
+          113.2349588927293
+        ]
+      ]
+    },
+    {
+      "id": "line_203",
+      "name": "Marker 83",
+      "coords": [
+        [
+          -8.10399994754728,
+          113.2319714678694
+        ],
+        [
+          -8.102188113623345,
+          113.2324490124109
+        ]
+      ]
+    },
+    {
+      "id": "line_400",
+      "name": "LINE HC 4C-A8 MH",
+      "coords": [
+        [
+          -8.10232354473963,
+          113.2389953912049
+        ],
+        [
+          -8.10262055374096,
+          113.2389184523592
+        ],
+        [
+          -8.102564054312687,
+          113.2386327445867
+        ],
+        [
+          -8.102489429096655,
+          113.2383537456966
+        ],
+        [
+          -8.102472933199932,
+          113.238316282994
+        ],
+        [
+          -8.1025047639006,
+          113.2383127306403
+        ],
+        [
+          -8.102574104638538,
+          113.2385485173602
+        ]
+      ]
+    },
+    {
+      "id": "line_398",
+      "name": "LINE HC 4C-A6 MH",
+      "coords": [
+        [
+          -8.102324847901976,
+          113.2389944298395
+        ],
+        [
+          -8.102440110801338,
+          113.2389780711284
+        ],
+        [
+          -8.102448359299787,
+          113.2390120278598
+        ],
+        [
+          -8.10253903607158,
+          113.2393006731837
+        ]
+      ]
+    },
+    {
+      "id": "line_40",
+      "name": "LINE HC 24C-A MH",
+      "coords": [
+        [
+          -8.10375805556966,
+          113.2406563754875
+        ],
+        [
+          -8.103746639308277,
+          113.2406214588512
+        ],
+        [
+          -8.10361316193658,
+          113.2406773247986
+        ],
+        [
+          -8.103529339610402,
+          113.2405555125708
+        ],
+        [
+          -8.103377126329136,
+          113.2406084650389
+        ],
+        [
+          -8.103277192889895,
+          113.2402823503072
+        ],
+        [
+          -8.103147357590409,
+          113.239840066344
+        ],
+        [
+          -8.103082001115823,
+          113.2395661615153
+        ],
+        [
+          -8.102720716648868,
+          113.2396588835009
+        ],
+        [
+          -8.102780877363049,
+          113.2395170326245
+        ],
+        [
+          -8.102911523687252,
+          113.2394434401239
+        ],
+        [
+          -8.102844192846439,
+          113.2392265535233
+        ],
+        [
+          -8.102842741234424,
+          113.239149791894
+        ],
+        [
+          -8.102776461048196,
+          113.239167052047
+        ],
+        [
+          -8.102839116543267,
+          113.2391330547447
+        ],
+        [
+          -8.102805976415175,
+          113.2390613988834
+        ],
+        [
+          -8.102774337898735,
+          113.2390058067069
+        ],
+        [
+          -8.102754618985484,
+          113.2389589600201
+        ],
+        [
+          -8.102756978111847,
+          113.2389000606723
+        ],
+        [
+          -8.102727697403177,
+          113.2388903118698
+        ],
+        [
+          -8.102671700476225,
+          113.2388990826704
+        ],
+        [
+          -8.102619374844132,
+          113.2389265374703
+        ],
+        [
+          -8.102317652595467,
+          113.2389942926958
+        ]
+      ]
+    },
+    {
+      "id": "line_41",
+      "name": "LINE HC 24C-B MH",
+      "coords": [
+        [
+          -8.103767192417788,
+          113.2406580403003
+        ],
+        [
+          -8.1037532647805,
+          113.2406107623336
+        ],
+        [
+          -8.103651964035299,
+          113.240651737307
+        ],
+        [
+          -8.103634736891548,
+          113.2405966448632
+        ],
+        [
+          -8.103569895676321,
+          113.2404842131428
+        ],
+        [
+          -8.103414532132428,
+          113.2405194361257
+        ],
+        [
+          -8.103342472450294,
+          113.2402817711495
+        ],
+        [
+          -8.103296931659278,
+          113.2401034842073
+        ],
+        [
+          -8.10322682104075,
+          113.2398348279706
+        ],
+        [
+          -8.103141864065927,
+          113.2395257754269
+        ],
+        [
+          -8.10306351211233,
+          113.239246360145
+        ]
+      ]
+    },
+    {
+      "id": "line_43",
+      "name": "LINE HC 24C-D MH",
+      "coords": [
+        [
+          -8.103781154087594,
+          113.2406462893233
+        ],
+        [
+          -8.103769078955711,
+          113.2405957859021
+        ],
+        [
+          -8.103661705415039,
+          113.240636025782
+        ],
+        [
+          -8.10364897826647,
+          113.2405958207263
+        ],
+        [
+          -8.103739553196515,
+          113.2405695551635
+        ],
+        [
+          -8.10392505800674,
+          113.2405026947026
+        ],
+        [
+          -8.104144051128392,
+          113.2404188216746
+        ],
+        [
+          -8.104195801392963,
+          113.2403992302357
+        ],
+        [
+          -8.104108370674354,
+          113.2401521980648
+        ],
+        [
+          -8.1047193739133,
+          113.2399351316075
+        ],
+        [
+          -8.104703918638892,
+          113.2399004305208
+        ],
+        [
+          -8.104594414126879,
+          113.2399368224049
+        ],
+        [
+          -8.104484393623535,
+          113.2396117926962
+        ],
+        [
+          -8.104392800269645,
+          113.2393357233106
+        ],
+        [
+          -8.1044885462282,
+          113.2392925725884
+        ],
+        [
+          -8.104484757437742,
+          113.2392585055526
+        ],
+        [
+          -8.10411933037343,
+          113.2393754607199
+        ],
+        [
+          -8.10382367517572,
+          113.2394619995759
+        ],
+        [
+          -8.10358979695411,
+          113.2395434067385
+        ],
+        [
+          -8.103609276627164,
+          113.2395902870866
+        ],
+        [
+          -8.103707791646736,
+          113.2398715505787
+        ],
+        [
+          -8.103814466992459,
+          113.2401984215022
+        ],
+        [
+          -8.103661363120093,
+          113.2402580195391
+        ]
+      ]
+    },
+    {
+      "id": "line_42",
+      "name": "LINE HC 24C-C MH",
+      "coords": [
+        [
+          -8.103775956241057,
+          113.2406550403443
+        ],
+        [
+          -8.103762095889271,
+          113.2406035027788
+        ],
+        [
+          -8.10365780825991,
+          113.2406418510622
+        ],
+        [
+          -8.10364317000446,
+          113.2405920472398
+        ],
+        [
+          -8.10375607453644,
+          113.2405587514327
+        ],
+        [
+          -8.103938169127861,
+          113.2404916049211
+        ],
+        [
+          -8.104139389948093,
+          113.2404131571247
+        ],
+        [
+          -8.104063775808907,
+          113.2401720986546
+        ],
+        [
+          -8.104035453999561,
+          113.2401085285678
+        ],
+        [
+          -8.10392620774717,
+          113.2398055107131
+        ],
+        [
+          -8.103826957852823,
+          113.2395188578994
+        ],
+        [
+          -8.10387515439478,
+          113.2395022807354
+        ],
+        [
+          -8.103975979046368,
+          113.2397889839962
+        ],
+        [
+          -8.10408915631216,
+          113.2401040357672
+        ],
+        [
+          -8.104303240936403,
+          113.2400381330308
+        ],
+        [
+          -8.104201084834171,
+          113.239704281723
+        ],
+        [
+          -8.104104696202079,
+          113.2394362066945
+        ],
+        [
+          -8.104141026064763,
+          113.2394199846305
+        ],
+        [
+          -8.104234759025253,
+          113.2396972968404
+        ],
+        [
+          -8.104348827467984,
+          113.2400208559936
+        ],
+        [
+          -8.104567596525108,
+          113.2399434278959
+        ],
+        [
+          -8.104466283563545,
+          113.2396491999736
+        ]
+      ]
+    },
+    {
+      "id": "line_405",
+      "name": "LINE HS 4C-A1 MH",
+      "coords": [
+        [
+          -8.102735726796958,
+          113.2396180870445
+        ],
+        [
+          -8.102705716227707,
+          113.2396635105347
+        ],
+        [
+          -8.102760543935585,
+          113.2398763977541
+        ],
+        [
+          -8.102420208726823,
+          113.2399615776639
+        ]
+      ]
+    },
+    {
+      "id": "line_396",
+      "name": "LINE HC 4C-A4 MH",
+      "coords": [
+        [
+          -8.102393413980142,
+          113.239673798565
+        ],
+        [
+          -8.102632305798707,
+          113.2396113996422
+        ],
+        [
+          -8.10269387292402,
+          113.2396012118414
+        ],
+        [
+          -8.102747208417542,
+          113.2396149641161
+        ]
+      ]
+    },
+    {
+      "id": "line_395",
+      "name": "LINE HC 4C-A3 MH",
+      "coords": [
+        [
+          -8.102738444107935,
+          113.2396141236355
+        ],
+        [
+          -8.102673263030063,
+          113.2396506326833
+        ],
+        [
+          -8.102458038993742,
+          113.2396917185596
+        ]
+      ]
+    },
+    {
+      "id": "line_399",
+      "name": "LINE HC 4C-A7 MH",
+      "coords": [
+        [
+          -8.102733864638328,
+          113.2396241678107
+        ],
+        [
+          -8.102720462523227,
+          113.2396722467749
+        ],
+        [
+          -8.102789849451229,
+          113.2399302409224
+        ],
+        [
+          -8.102919185283593,
+          113.2399022397909
+        ]
+      ]
     }
   ],
   "dropLines": [
@@ -32241,20 +32344,6 @@
         [
           -8.102906248801022,
           113.232540635367
-        ]
-      ]
-    },
-    {
-      "id": "line_203",
-      "name": "Marker 83",
-      "coords": [
-        [
-          -8.10399994754728,
-          113.2319714678694
-        ],
-        [
-          -8.102188113623345,
-          113.2324490124109
         ]
       ]
     },
@@ -35179,46 +35268,6 @@
       ]
     },
     {
-      "id": "line_395",
-      "name": "LINE HC 4C-A3 MH",
-      "coords": [
-        [
-          -8.102738444107935,
-          113.2396141236355
-        ],
-        [
-          -8.102673263030063,
-          113.2396506326833
-        ],
-        [
-          -8.102458038993742,
-          113.2396917185596
-        ]
-      ]
-    },
-    {
-      "id": "line_396",
-      "name": "LINE HC 4C-A4 MH",
-      "coords": [
-        [
-          -8.102393413980142,
-          113.239673798565
-        ],
-        [
-          -8.102632305798707,
-          113.2396113996422
-        ],
-        [
-          -8.10269387292402,
-          113.2396012118414
-        ],
-        [
-          -8.102747208417542,
-          113.2396149641161
-        ]
-      ]
-    },
-    {
       "id": "line_397",
       "name": "LINE HC 4C-A5 MH",
       "coords": [
@@ -35237,84 +35286,6 @@
         [
           -8.10230274964717,
           113.2390517637005
-        ]
-      ]
-    },
-    {
-      "id": "line_398",
-      "name": "LINE HC 4C-A6 MH",
-      "coords": [
-        [
-          -8.102324847901976,
-          113.2389944298395
-        ],
-        [
-          -8.102440110801338,
-          113.2389780711284
-        ],
-        [
-          -8.102448359299787,
-          113.2390120278598
-        ],
-        [
-          -8.10253903607158,
-          113.2393006731837
-        ]
-      ]
-    },
-    {
-      "id": "line_399",
-      "name": "LINE HC 4C-A7 MH",
-      "coords": [
-        [
-          -8.102733864638328,
-          113.2396241678107
-        ],
-        [
-          -8.102720462523227,
-          113.2396722467749
-        ],
-        [
-          -8.102789849451229,
-          113.2399302409224
-        ],
-        [
-          -8.102919185283593,
-          113.2399022397909
-        ]
-      ]
-    },
-    {
-      "id": "line_400",
-      "name": "LINE HC 4C-A8 MH",
-      "coords": [
-        [
-          -8.10232354473963,
-          113.2389953912049
-        ],
-        [
-          -8.10262055374096,
-          113.2389184523592
-        ],
-        [
-          -8.102564054312687,
-          113.2386327445867
-        ],
-        [
-          -8.102489429096655,
-          113.2383537456966
-        ],
-        [
-          -8.102472933199932,
-          113.238316282994
-        ],
-        [
-          -8.1025047639006,
-          113.2383127306403
-        ],
-        [
-          -8.102574104638538,
-          113.2385485173602
         ]
       ]
     },
@@ -35391,28 +35362,6 @@
       ]
     },
     {
-      "id": "line_405",
-      "name": "LINE HS 4C-A1 MH",
-      "coords": [
-        [
-          -8.102735726796958,
-          113.2396180870445
-        ],
-        [
-          -8.102705716227707,
-          113.2396635105347
-        ],
-        [
-          -8.102760543935585,
-          113.2398763977541
-        ],
-        [
-          -8.102420208726823,
-          113.2399615776639
-        ]
-      ]
-    },
-    {
       "id": "line_407",
       "name": "Marker 37",
       "coords": [
@@ -35423,66 +35372,6 @@
         [
           -8.117618238995693,
           113.2568198851111
-        ]
-      ]
-    },
-    {
-      "id": "line_408",
-      "name": "LINK 3",
-      "coords": [
-        [
-          -8.103090768068741,
-          113.2330287259395
-        ],
-        [
-          -8.102989625815916,
-          113.2330502959689
-        ],
-        [
-          -8.103106925064512,
-          113.2335140011358
-        ],
-        [
-          -8.103230673336588,
-          113.2339792248742
-        ],
-        [
-          -8.103428834034876,
-          113.2347486814451
-        ],
-        [
-          -8.103380595728272,
-          113.23484994889
-        ],
-        [
-          -8.102911067431181,
-          113.2349588927293
-        ]
-      ]
-    },
-    {
-      "id": "line_409",
-      "name": "LINK 4",
-      "coords": [
-        [
-          -8.103084709978871,
-          113.2330234842401
-        ],
-        [
-          -8.102158621812636,
-          113.2332423368866
-        ],
-        [
-          -8.102126044002128,
-          113.2330502581691
-        ],
-        [
-          -8.10202868369959,
-          113.2326033871916
-        ],
-        [
-          -8.102187279583147,
-          113.2324499159154
         ]
       ]
     },
@@ -41535,8 +41424,8 @@
       "name": "Marker 119",
       "coords": [
         [
-          -8.054499533304199,
-          113.2136117583805
+          -8.054508701850624,
+          113.2136304104104
         ],
         [
           -8.054510963999068,
@@ -41707,8 +41596,8 @@
           113.2152609153051
         ],
         [
-          -8.049041171051142,
-          113.2155236010674
+          -8.049063257790364,
+          113.2155978606599
         ]
       ]
     },
@@ -42083,8 +41972,8 @@
           113.2261295871182
         ],
         [
-          -8.05984019133549,
-          113.2257960484989
+          -8.059873929714415,
+          113.225878849855
         ]
       ]
     },
@@ -42199,8 +42088,8 @@
           113.2258745600557
         ],
         [
-          -8.059821717056115,
-          113.2258876145322
+          -8.059873929714415,
+          113.225878849855
         ]
       ]
     },
@@ -43473,8 +43362,8 @@
           113.2292635595004
         ],
         [
-          -8.063861399283432,
-          113.2294434180266
+          -8.06379798695974,
+          113.2294040692152
         ]
       ]
     },
@@ -44459,8 +44348,8 @@
       "name": "Marker 10",
       "coords": [
         [
-          -8.117345516022022,
-          113.2576502100047
+          -8.11731543317736,
+          113.25763000299081
         ],
         [
           -8.117652025176794,
@@ -44521,20 +44410,6 @@
         [
           -8.119102661745586,
           113.2568572586597
-        ]
-      ]
-    },
-    {
-      "id": "line_1049",
-      "name": "Marker 18",
-      "coords": [
-        [
-          -8.117588009377632,
-          113.2568771467198
-        ],
-        [
-          -8.117618238995693,
-          113.2568198851111
         ]
       ]
     },
@@ -50415,84 +50290,6 @@
       ]
     },
     {
-      "id": "line_1796100198724_43",
-      "name": "NEW LINE 4C A1",
-      "coords": [
-        [
-          -8.060197542600227,
-          113.2213798092436
-        ],
-        [
-          -8.060328939792925,
-          113.2217443109037
-        ],
-        [
-          -8.060440149176273,
-          113.2221205723431
-        ],
-        [
-          -8.060586835580906,
-          113.2225295676364
-        ],
-        [
-          -8.06069547829097,
-          113.2228764660412
-        ],
-        [
-          -8.060801833312796,
-          113.2232582052518
-        ],
-        [
-          -8.060879261685539,
-          113.2237040857829
-        ],
-        [
-          -8.060491252489033,
-          113.2238147890555
-        ],
-        [
-          -8.060632275469498,
-          113.2237922472888
-        ],
-        [
-          -8.060885447820901,
-          113.2237481232552
-        ],
-        [
-          -8.061044937062155,
-          113.2243097236563
-        ],
-        [
-          -8.061188860298007,
-          113.2248854554564
-        ],
-        [
-          -8.061366368245887,
-          113.2252980252741
-        ],
-        [
-          -8.061360956492539,
-          113.2253491215424
-        ],
-        [
-          -8.061126090360231,
-          113.2254349919506
-        ],
-        [
-          -8.060885613765324,
-          113.2255381886805
-        ],
-        [
-          -8.060290744638829,
-          113.225707208793
-        ],
-        [
-          -8.059875958264374,
-          113.2258790365098
-        ]
-      ]
-    },
-    {
       "id": "line_1796100198724_44",
       "name": "NEW LINE 4C A2",
       "coords": [
@@ -50795,44 +50592,6 @@
         [
           -8.053711866548044,
           113.2192054925215
-        ]
-      ]
-    },
-    {
-      "id": "line_1796100198724_49",
-      "name": "NEW LINE 4C B2",
-      "coords": [
-        [
-          -8.053673301512601,
-          113.2173083443832
-        ],
-        [
-          -8.053240528263974,
-          113.2155347599185
-        ],
-        [
-          -8.054047638759776,
-          113.215375406453
-        ],
-        [
-          -8.05393965729994,
-          113.2147579861215
-        ],
-        [
-          -8.054063936997428,
-          113.2144176061702
-        ],
-        [
-          -8.053980535161415,
-          113.2142144199522
-        ],
-        [
-          -8.054361119864518,
-          113.214019660705
-        ],
-        [
-          -8.054506660264469,
-          113.2136517092501
         ]
       ]
     },
@@ -51191,186 +50950,6 @@
         [
           -8.069339094840814,
           113.2365053045475
-        ]
-      ],
-      "sourceFileId": "kml_1796183166221_nrh6q",
-      "sourceFileName": "KEDUNG JAJANG (1).kmz"
-    },
-    {
-      "id": "line_1796183166226_40",
-      "name": "NEW LINE 6C A2",
-      "coords": [
-        [
-          -8.069331950187179,
-          113.2364938801861
-        ],
-        [
-          -8.069648715599447,
-          113.2364355218835
-        ],
-        [
-          -8.069944847763175,
-          113.2363654300086
-        ],
-        [
-          -8.070064047398127,
-          113.2363385884066
-        ],
-        [
-          -8.070189326186933,
-          113.2362897327912
-        ],
-        [
-          -8.070464802034213,
-          113.2361980285083
-        ],
-        [
-          -8.070682427233326,
-          113.2361654229669
-        ],
-        [
-          -8.070934231884152,
-          113.236101793094
-        ],
-        [
-          -8.071359412914429,
-          113.2359722372144
-        ],
-        [
-          -8.071648539173738,
-          113.2359142174272
-        ],
-        [
-          -8.071989840969287,
-          113.2359588231736
-        ],
-        [
-          -8.071829293265091,
-          113.2355672368667
-        ],
-        [
-          -8.071747150574254,
-          113.235276950062
-        ],
-        [
-          -8.071648090885885,
-          113.2348754532288
-        ],
-        [
-          -8.0715381762551,
-          113.2344802526128
-        ],
-        [
-          -8.071429165405238,
-          113.2340816800227
-        ],
-        [
-          -8.071322897222826,
-          113.2336998175702
-        ],
-        [
-          -8.071222122232873,
-          113.2332492383586
-        ],
-        [
-          -8.071086858576278,
-          113.2329183711217
-        ],
-        [
-          -8.071009648414229,
-          113.2325036322137
-        ],
-        [
-          -8.071110901784778,
-          113.2323933145908
-        ],
-        [
-          -8.071419893628766,
-          113.2323276659592
-        ],
-        [
-          -8.071794118050027,
-          113.2322284745972
-        ],
-        [
-          -8.072201605218076,
-          113.2321569568165
-        ],
-        [
-          -8.072661275452678,
-          113.2320348975829
-        ],
-        [
-          -8.072575011179023,
-          113.2317103557562
-        ],
-        [
-          -8.072553810960505,
-          113.2313974701021
-        ],
-        [
-          -8.072502214394687,
-          113.2309550575781
-        ],
-        [
-          -8.07244463391871,
-          113.2306349541696
-        ],
-        [
-          -8.07265082791914,
-          113.2304846926197
-        ],
-        [
-          -8.072770074575134,
-          113.2301495175651
-        ],
-        [
-          -8.072877972917528,
-          113.2298805395214
-        ],
-        [
-          -8.07295347938635,
-          113.2296073269944
-        ],
-        [
-          -8.07303369069094,
-          113.2293196747942
-        ],
-        [
-          -8.07310781931955,
-          113.2290674171727
-        ],
-        [
-          -8.07326020254661,
-          113.2287611409635
-        ],
-        [
-          -8.073392264322734,
-          113.2285511644971
-        ],
-        [
-          -8.073510700914861,
-          113.2282869955388
-        ],
-        [
-          -8.073606633764944,
-          113.2280817309736
-        ],
-        [
-          -8.073645134762248,
-          113.2277761593471
-        ],
-        [
-          -8.073493927627458,
-          113.2273952221127
-        ],
-        [
-          -8.073456491828654,
-          113.2270619391394
-        ],
-        [
-          -8.073297647404248,
-          113.2264086673726
         ]
       ],
       "sourceFileId": "kml_1796183166221_nrh6q",
@@ -52183,16 +51762,304 @@
       ]
     },
     {
-      "id": "drop_1796357081215",
-      "name": "PRASADA UNTUNG SURYADI -> ODP-KT-017/002",
+      "id": "drop_1796444011460",
+      "name": "BAMBANG WINOKO -> ODP-SKD/08-02",
       "coords": [
         [
-          -8.136841114746975,
-          113.23834009999997
+          -8.100749905974935,
+          113.2330643
         ],
         [
-          -8.137165115003235,
-          113.2380604371428
+          -8.102188113623345,
+          113.2324490124109
+        ]
+      ]
+    },
+    {
+      "id": "line_127",
+      "name": "DC SUSANTI",
+      "coords": [
+        [
+          -8.040633106941678,
+          113.21188240455506
+        ],
+        [
+          -8.043727981053781,
+          113.2111079223363
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796460437646",
+      "name": "RIDHO IMAGINE -> ODP-SKD/02-02",
+      "coords": [
+        [
+          -8.103859,
+          113.23502
+        ],
+        [
+          -8.102911708008635,
+          113.2349590665949
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796521291186",
+      "name": "WIDANINGSIH -> ODP-KT-055/003",
+      "coords": [
+        [
+          -8.141049671844993,
+          113.22416195036828
+        ],
+        [
+          -8.13983,
+          113.22341
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796609374530",
+      "name": "ROZY ANDY SADHANA -> ODP-LMJ/CHNS/02/01/26",
+      "coords": [
+        [
+          -8.102943596828021,
+          113.23955409241664
+        ],
+        [
+          -8.102749042347853,
+          113.2396164752054
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796611062517",
+      "name": "HEFNI -> ODP-LMJ/CHNS/12/01/26",
+      "coords": [
+        [
+          -8.102631324691176,
+          113.23863510029788
+        ],
+        [
+          -8.102566076990344,
+          113.2386300800648
+        ]
+      ]
+    },
+    {
+      "id": "line_1796613651866",
+      "name": "Jalur Baru",
+      "coords": [
+        [
+          -8.10078974982557,
+          113.23363645762247
+        ],
+        [
+          -8.10078974982557,
+          113.23363645762247
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796613720976",
+      "name": "marwoto -> ODP-SKD/003-002",
+      "coords": [
+        [
+          -8.100814158968072,
+          113.23365657094043
+        ],
+        [
+          -8.100874429082424,
+          113.23330253450695
+        ],
+        [
+          -8.100781645300222,
+          113.23297530911564
+        ],
+        [
+          -8.102188,
+          113.232449
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796621447618",
+      "name": "WIDANINGSIH -> ODP-KT-055/003",
+      "coords": [
+        [
+          -8.14105,
+          113.224162
+        ],
+        [
+          -8.13983,
+          113.22341
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796621798208",
+      "name": "WIDININGSIH -> ODP-KT-055/003",
+      "coords": [
+        [
+          -8.14105,
+          113.224162
+        ],
+        [
+          -8.13983,
+          113.22341
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796623623097",
+      "name": "MUANI -> ODP-SBR-035/004",
+      "coords": [
+        [
+          -8.118252,
+          113.258507
+        ],
+        [
+          -8.117652025176794,
+          113.257765368819
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796626209673",
+      "name": "BAMBANG WINOKO -> ODP-SKD/003-002",
+      "coords": [
+        [
+          -8.10075,
+          113.233064
+        ],
+        [
+          -8.102188,
+          113.232449
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796628526490",
+      "name": "ROZY ANDY SADHANA -> ODP-LMJ/CHNS/02/01/26",
+      "coords": [
+        [
+          -8.102751,
+          113.239401
+        ],
+        [
+          -8.102749042347853,
+          113.2396164752054
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796696346425",
+      "name": "MUHAMMAD HARIYANTO -> ODP-KT-034/004",
+      "coords": [
+        [
+          -8.133833333333333,
+          113.21383333333334
+        ],
+        [
+          -8.135215,
+          113.214615
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796705602190",
+      "name": "MUANI -> ODP-SBR-035/004",
+      "coords": [
+        [
+          -8.118252,
+          113.258507
+        ],
+        [
+          -8.117652025176794,
+          113.257765368819
+        ]
+      ]
+    },
+    {
+      "id": "drop_1796709314687",
+      "name": "AINI PURWATI -> ODP-KT-SBJ-035/05",
+      "coords": [
+        [
+          -8.117960317408166,
+          113.2568509904832
+        ],
+        [
+          -8.117618238995693,
+          113.2568198851111
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796709913658",
+      "name": "WIDININGSIH -> ODP-KT-055/003",
+      "coords": [
+        [
+          -8.14105,
+          113.224162
+        ],
+        [
+          -8.13983,
+          113.22341
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796713906756",
+      "name": "YOEL SIREGAR -> ODP-KT-035/004",
+      "coords": [
+        [
+          -8.117315,
+          113.25763
+        ],
+        [
+          -8.117652,
+          113.257765
+        ]
+      ]
+    },
+    {
+      "id": "line_55",
+      "name": "Marker 140",
+      "coords": [
+        [
+          -8.106188642494711,
+          113.2309676910786
+        ],
+        [
+          -8.10399994754728,
+          113.2319714678694
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1796723789699",
+      "name": "YOEL SIREGAR -> ODP-KT-035/004",
+      "coords": [
+        [
+          -8.117315,
+          113.25763
+        ],
+        [
+          -8.117652,
+          113.257765
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1797040780708",
+      "name": "MUHAMMAD ISROL -> ODP 03",
+      "coords": [
+        [
+          80108.9,
+          1131442.1
+        ],
+        [
+          -8.176703562107638,
+          113.2858387085817
         ]
       ]
     }
