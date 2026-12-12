@@ -1,7 +1,7 @@
 // bot_service.js - Telegram Bot Service untuk NOC Mahawira
 const { createClient } = require('@supabase/supabase-js');
 
-const BOT_TOKEN = '9117120164:AAGfhWEG_W5QnwJxoLnnsg9NrY6axkHmK1I';
+const BOT_TOKEN = '9085653624:AAEpSEeGYHDDggU6oX8LNkkw9KvC-U7OXGc';
 const SUPABASE_URL = 'https://hmshfssjxudjllfgohal.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhtc2hmc3NqeHVkamxsZmdvaGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0Njc3NjEsImV4cCI6MjEwMDA0Mzc2MX0.4lt3iRVD9ktBUiatDk6DCJlSV1FAwQ1p5qPCwex31PM';
 const WEB_BASE_URL = 'https://dovand.github.io/management-ggn/form-psb.html';
