@@ -1,7 +1,19 @@
 // bot_service.js - Telegram Bot Service untuk NOC Mahawira
 const { createClient } = require('@supabase/supabase-js');
 
-const BOT_TOKEN = '9085653624:AAEpSEeGYHDDggU6oX8LNkkw9KvC-U7OXGc';
+const fs = require('fs');
+const path = require('path');
+try {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, 'utf8').split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+    });
+  }
+} catch (_) { }
+
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const SUPABASE_URL = 'https://hmshfssjxudjllfgohal.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhtc2hmc3NqeHVkamxsZmdvaGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0Njc3NjEsImV4cCI6MjEwMDA0Mzc2MX0.4lt3iRVD9ktBUiatDk6DCJlSV1FAwQ1p5qPCwex31PM';
 const WEB_BASE_URL = 'https://dovand.github.io/management-ggn/form-psb.html';

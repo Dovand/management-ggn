@@ -34,7 +34,22 @@ lockServer.listen(LOCK_PORT, '127.0.0.1', () => {
   console.log(`[LOCK] Single instance lock aktif pada port ${LOCK_PORT}.`);
 });
 
-const BOT_TOKEN = '9085653624:AAEpSEeGYHDDggU6oX8LNkkw9KvC-U7OXGc';
+// Load .env if present (without external dotenv dependency)
+try {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    fs.readFileSync(envPath, 'utf8').split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+    });
+  }
+} catch (_) { }
+
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
+if (!BOT_TOKEN) {
+  console.error('❌ BOT_TOKEN tidak ditemukan di .env atau environment variable!');
+  process.exit(1);
+}
 let GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 try {
   const gKeyPath = path.join(__dirname, 'data', 'gemini_key.json');
