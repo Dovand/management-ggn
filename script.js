@@ -21000,7 +21000,7 @@ function renderModemTable() {
             } else {
                 rxHtml = `<span style="background:#fee2e2;color:#b91c1c;padding:4px 9px;border-radius:6px;font-weight:800;font-size:12px;display:inline-block;" title="${tsLabel}">🔴 ${opt.rx_power}</span>`;
             }
-        } else if (opt && opt.status && opt.status !== 'OK') {
+        } else if (opt && opt.status && opt.status !== 'OK' && opt.status !== 'Belum Dicek' && opt.status !== 'Online (MikroTik)') {
             rxHtml = `<span style="color:#dc2626;font-size:11px;font-weight:700;">⚠️ ${opt.status}</span>`;
         } else {
             rxHtml = '<span style="color:#64748b;font-size:11px;font-style:italic;" title="Redaman belum terbaca dari modem">- (Belum dicek)</span>';
