@@ -355,10 +355,11 @@
 
 <body>
 
-    <!-- LOGIN PAGE (LUXURY ENTERPRISE CHRISTMAS & NEW YEAR 2027) -->
+    <!-- LOGIN PAGE (3D CHRISTMAS & NEW YEAR 2027 BACKGROUND) -->
     <style>
         #loginPage {
-            background: radial-gradient(circle at 50% 25%, #0d2838 0%, #061727 40%, #05111c 70%, #02070d 100%) !important;
+            background: url('bg-natal.png') no-repeat center center fixed !important;
+            background-size: cover !important;
             position: fixed;
             inset: 0;
             overflow: hidden;
@@ -368,60 +369,21 @@
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
-        /* Soft Aurora Background Lights */
-        .xmas-aurora {
+        /* Dark Overlay Tipis untuk Kejelasan Kontras */
+        .login-bg-overlay {
             position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
+            inset: 0;
+            background: rgba(4, 10, 22, 0.35);
             pointer-events: none;
-            opacity: 0.55;
-            animation: auroraPulse 10s ease-in-out infinite alternate;
-        }
-        .xmas-aurora.a1 {
-            width: 600px; height: 350px;
-            top: -100px; left: 15%;
-            background: radial-gradient(ellipse, rgba(16, 185, 129, 0.35), transparent 70%);
-        }
-        .xmas-aurora.a2 {
-            width: 550px; height: 320px;
-            top: -80px; right: 15%;
-            background: radial-gradient(ellipse, rgba(234, 179, 8, 0.28), transparent 70%);
-            animation-delay: -4s;
-        }
-        @keyframes auroraPulse {
-            0% { transform: scale(1) translateY(0); opacity: 0.45; }
-            100% { transform: scale(1.12) translateY(20px); opacity: 0.65; }
+            z-index: 1;
         }
 
-        /* SVG Fairy Lights String at Top */
-        .fairy-lights-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 60px;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        /* Layered Pine & Snow Hill Silhouette at Bottom */
-        .xmas-silhouette-bottom {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 180px;
-            pointer-events: none;
-            z-index: 2;
-            opacity: 0.85;
-        }
-
-        /* Canvas for Snow & Fireworks */
+        /* Canvas for Snow & Gold Sparkle Particles */
         #xmasCanvas {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            z-index: 1;
+            z-index: 2;
         }
 
         /* Premium Glassmorphism Login Card */
@@ -447,7 +409,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(16, 185, 129, 0.16));
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.18), rgba(16, 185, 129, 0.18));
             border: 1px solid rgba(251, 191, 36, 0.45);
             color: #fef08a;
             font-size: 11.5px;
@@ -563,42 +525,11 @@
     </style>
 
     <div class="login-page" id="loginPage">
-        <!-- Aurora Background -->
-        <div class="xmas-aurora a1" aria-hidden="true"></div>
-        <div class="xmas-aurora a2" aria-hidden="true"></div>
+        <!-- Dark Overlay Tipis -->
+        <div class="login-bg-overlay" aria-hidden="true"></div>
 
-        <!-- HTML5 Canvas (Snow & Fireworks) -->
+        <!-- HTML5 Canvas (Snow & Gold Sparkle Particles) -->
         <canvas id="xmasCanvas"></canvas>
-
-        <!-- SVG Fairy Lights at Top -->
-        <div class="fairy-lights-container" aria-hidden="true">
-            <svg width="100%" height="60" preserveAspectRatio="none" viewBox="0 0 1200 60">
-                <path d="M0,15 Q300,45 600,15 T1200,15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
-                <!-- Lights -->
-                <circle cx="100" cy="27" r="4" fill="#fbbf24" style="filter:drop-shadow(0 0 6px #fbbf24)" />
-                <circle cx="200" cy="34" r="4" fill="#10b981" style="filter:drop-shadow(0 0 6px #10b981)" />
-                <circle cx="300" cy="35" r="4" fill="#f43f5e" style="filter:drop-shadow(0 0 6px #f43f5e)" />
-                <circle cx="400" cy="30" r="4" fill="#38bdf8" style="filter:drop-shadow(0 0 6px #38bdf8)" />
-                <circle cx="500" cy="22" r="4" fill="#fbbf24" style="filter:drop-shadow(0 0 6px #fbbf24)" />
-                <circle cx="600" cy="18" r="4" fill="#10b981" style="filter:drop-shadow(0 0 6px #10b981)" />
-                <circle cx="700" cy="22" r="4" fill="#f43f5e" style="filter:drop-shadow(0 0 6px #f43f5e)" />
-                <circle cx="800" cy="30" r="4" fill="#fbbf24" style="filter:drop-shadow(0 0 6px #fbbf24)" />
-                <circle cx="900" cy="35" r="4" fill="#38bdf8" style="filter:drop-shadow(0 0 6px #38bdf8)" />
-                <circle cx="1000" cy="34" r="4" fill="#10b981" style="filter:drop-shadow(0 0 6px #10b981)" />
-                <circle cx="1100" cy="27" r="4" fill="#f43f5e" style="filter:drop-shadow(0 0 6px #f43f5e)" />
-            </svg>
-        </div>
-
-        <!-- Layered Pine & Snow Hill Silhouette SVG at Bottom -->
-        <div class="xmas-silhouette-bottom" aria-hidden="true">
-            <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 1440 180">
-                <!-- Background Pines -->
-                <path d="M0,180 L0,110 L30,140 L60,105 L90,145 L130,95 L170,150 L220,100 L270,155 L320,115 L380,160 L440,90 L500,155 L560,110 L620,165 L680,100 L740,150 L800,95 L860,155 L920,105 L980,160 L1040,90 L1100,150 L1160,100 L1220,155 L1280,110 L1340,160 L1400,95 L1440,130 L1440,180 Z" fill="#041421" opacity="0.6"/>
-                <!-- Foreground Pines & Snowy Hill -->
-                <path d="M0,180 L0,135 L45,160 L90,125 L140,165 L190,120 L250,170 L310,130 L370,165 L430,115 L500,170 L570,125 L640,175 L710,120 L780,165 L850,115 L920,170 L990,125 L1060,165 L1130,120 L1200,170 L1270,130 L1340,165 L1400,125 L1440,150 L1440,180 Z" fill="#020912"/>
-                <path d="M0,180 Q360,140 720,165 T1440,150 L1440,180 Z" fill="rgba(15, 23, 42, 0.8)"/>
-            </svg>
-        </div>
 
         <!-- Glassmorphism Login Container -->
         <div class="login-container">
@@ -642,7 +573,7 @@
         </div>
     </div>
 
-    <!-- HTML5 Canvas Script (Soft Snow & Faint Fireworks) -->
+    <!-- HTML5 Canvas Script (Soft Snow & Moving Gold Sparkles) -->
     <script>
         (function() {
             const canvas = document.getElementById('xmasCanvas');
@@ -657,49 +588,40 @@
                 height = canvas.height = window.innerHeight;
             });
 
-            // Snowflakes
+            // Snowflakes Particles
             const flakes = [];
-            const flakeCount = Math.min(Math.floor(width / 18), 75);
+            const flakeCount = Math.min(Math.floor(width / 16), 80);
             for (let i = 0; i < flakeCount; i++) {
                 flakes.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    r: Math.random() * 2.5 + 1,
-                    d: Math.random() * 1 + 0.3,
+                    r: Math.random() * 2.2 + 0.8,
+                    d: Math.random() * 0.8 + 0.3,
                     opacity: Math.random() * 0.7 + 0.3
                 });
             }
 
-            // Fireworks Particles
-            const particles = [];
-            function createFirework() {
-                const targetX = Math.random() * (width * 0.7) + (width * 0.15);
-                const targetY = Math.random() * (height * 0.35) + (height * 0.1);
-                const colors = ['#fde047', '#10b981', '#38bdf8', '#f43f5e', '#fb923c'];
-                const color = colors[Math.floor(Math.random() * colors.length)];
-
-                for (let i = 0; i < 35; i++) {
-                    const angle = (Math.PI * 2 / 35) * i;
-                    const speed = Math.random() * 2 + 1;
-                    particles.push({
-                        x: targetX,
-                        y: targetY,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        alpha: 1,
-                        color: color,
-                        decay: Math.random() * 0.015 + 0.01
-                    });
-                }
+            // Gold Sparkles Particles
+            const sparkles = [];
+            const sparkleCount = Math.min(Math.floor(width / 25), 45);
+            for (let i = 0; i < sparkleCount; i++) {
+                sparkles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2 + 1,
+                    vy: -(Math.random() * 0.4 + 0.1),
+                    vx: (Math.random() - 0.5) * 0.3,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    pulse: Math.random() * 0.03 + 0.01,
+                    growing: Math.random() > 0.5
+                });
             }
-
-            setInterval(createFirework, 2800);
 
             function loop() {
                 ctx.clearRect(0, 0, width, height);
 
-                // Draw Snow
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                // Draw Snow (White)
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
                 ctx.beginPath();
                 for (let i = 0; i < flakes.length; i++) {
                     const f = flakes[i];
@@ -707,7 +629,7 @@
                     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
 
                     f.y += f.d;
-                    f.x += Math.sin(f.y / 30) * 0.5;
+                    f.x += Math.sin(f.y / 25) * 0.4;
 
                     if (f.y > height) {
                         flakes[i] = { x: Math.random() * width, y: -10, r: f.r, d: f.d, opacity: f.opacity };
@@ -715,26 +637,40 @@
                 }
                 ctx.fill();
 
-                // Draw Fireworks
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    const p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += 0.02; // gravity
-                    p.alpha -= p.decay;
+                // Draw Moving Gold Sparkles
+                for (let i = 0; i < sparkles.length; i++) {
+                    const s = sparkles[i];
+                    s.y += s.vy;
+                    s.x += s.vx;
 
-                    if (p.alpha <= 0) {
-                        particles.splice(i, 1);
-                        continue;
+                    if (s.growing) {
+                        s.alpha += s.pulse;
+                        if (s.alpha >= 0.9) s.growing = false;
+                    } else {
+                        s.alpha -= s.pulse;
+                        if (s.alpha <= 0.15) s.growing = true;
+                    }
+
+                    if (s.y < -10 || s.x < -10 || s.x > width + 10) {
+                        sparkles[i] = {
+                            x: Math.random() * width,
+                            y: height + 10,
+                            r: Math.random() * 2 + 1,
+                            vy: -(Math.random() * 0.4 + 0.1),
+                            vx: (Math.random() - 0.5) * 0.3,
+                            alpha: 0.2,
+                            pulse: Math.random() * 0.03 + 0.01,
+                            growing: true
+                        };
                     }
 
                     ctx.save();
-                    ctx.globalAlpha = p.alpha;
-                    ctx.fillStyle = p.color;
-                    ctx.shadowBlur = 6;
-                    ctx.shadowColor = p.color;
+                    ctx.globalAlpha = s.alpha;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#facc15';
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 }
