@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -8,6 +8,7 @@
             if (localStorage.getItem('user_session')) {
                 document.documentElement.style.visibility = 'hidden';
             }
+            // Dihapus agar halaman tidak blank putih saat loading
             // Cegah reload otomatis dari Live Server WebSocket (misal file background/json berubah)
             if ('WebSocket' in window) {
                 const OrigWebSocket = window.WebSocket;
@@ -358,8 +359,7 @@
     <!-- LOGIN PAGE (3D CHRISTMAS & NEW YEAR 2027 BACKGROUND) -->
     <style>
         #loginPage {
-            background: url('bg-natal.png') no-repeat center center fixed !important;
-            background-size: cover !important;
+            background: transparent !important;
             position: fixed;
             inset: 0;
             z-index: 99999;
@@ -370,16 +370,19 @@
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
-        /* Dark Overlay Tipis untuk Kejelasan Kontras */
+        /* Lapisan Bokeh & Radial Glow Mewah (Solid 100% di bawahnya) */
         .login-bg-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(4, 10, 22, 0.35);
+            background:
+                radial-gradient(circle at 18% 22%, rgba(251, 191, 36, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 82% 20%, rgba(239, 68, 68, 0.18) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.14) 0%, transparent 48%);
             pointer-events: none;
             z-index: 1;
         }
 
-        /* Canvas for Snow & Gold Sparkle Particles */
+        /* Canvas for 2027 Gold-Red Fireworks & Christmas Bokeh */
         #xmasCanvas {
             position: absolute;
             inset: 0;
@@ -387,21 +390,27 @@
             z-index: 2;
         }
 
-        /* Premium Glassmorphism Login Card */
+        /* Luxury Pearl White & Champagne Gold 3D Login Card */
         #loginPage .login-container {
             position: relative;
             z-index: 5;
             width: 100%;
             max-width: 430px;
-            background: rgba(10, 20, 35, 0.65) !important;
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
-            border: 1px solid rgba(251, 191, 36, 0.35) !important;
+            background: linear-gradient(145deg, #ffffff 0%, #fdfbf7 55%, #f7f1e3 100%) !important;
+            border: 2px solid transparent !important;
+            background-clip: padding-box !important;
             border-radius: 24px !important;
-            padding: 42px 38px !important;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 45px rgba(234, 179, 8, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
-            color: #f8fafc !important;
+            padding: 40px 36px !important;
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.55),
+                0 12px 28px rgba(74, 14, 23, 0.35),
+                0 0 0 2px #d4af37,
+                0 0 36px rgba(212, 175, 55, 0.28),
+                inset 0 2px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -3px 10px rgba(212, 175, 55, 0.14) !important;
+            color: #1e293b !important;
             overflow: hidden;
+            transform: perspective(1000px) translateZ(0);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -410,17 +419,16 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(135deg, rgba(234, 179, 8, 0.18), rgba(16, 185, 129, 0.18));
-            border: 1px solid rgba(251, 191, 36, 0.45);
-            color: #fef08a;
+            background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+            border: 1px solid #d4af37;
+            color: #7f1d1d;
             font-size: 11.5px;
             font-weight: 700;
             padding: 6px 16px;
             border-radius: 999px;
             margin-bottom: 20px;
             letter-spacing: 0.4px;
-            text-shadow: 0 0 10px rgba(234, 179, 8, 0.4);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.22);
         }
 
         /* Logo Circle Ring */
@@ -429,21 +437,22 @@
             height: 64px;
             margin: 0 auto 14px auto;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.25), rgba(234, 179, 8, 0.15));
-            border: 1.5px solid rgba(251, 191, 36, 0.5);
-            box-shadow: 0 0 20px rgba(234, 179, 8, 0.3), inset 0 0 12px rgba(16, 185, 129, 0.3);
+            background: radial-gradient(circle, #ffffff 30%, #fef3c7 100%);
+            border: 2px solid #d4af37;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.9);
             display: flex;
             align-items: center;
             justify-content: center;
         }
+
         .logo-glow-ring img {
             width: 36px;
             height: 36px;
-            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
         }
 
         #loginPage .logo h1 {
-            background: linear-gradient(135deg, #ffffff 0%, #fef08a 55%, #eab308 100%);
+            background: linear-gradient(135deg, #4a0e17 0%, #881337 45%, #1e293b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-size: 26px !important;
@@ -451,54 +460,61 @@
             letter-spacing: 0.6px;
             margin: 0 0 4px 0;
         }
+
         #loginPage .logo p {
-            color: #94a3b8 !important;
+            color: #475569 !important;
             font-size: 13px !important;
-            font-weight: 500;
+            font-weight: 600;
             margin: 0 0 24px 0;
         }
 
         #loginPage .form-group label {
-            color: #cbd5e1 !important;
+            color: #334155 !important;
             font-weight: 600;
             font-size: 13px;
             margin-bottom: 6px;
             display: block;
             text-align: left;
         }
+
         #loginPage .form-group input {
-            background: rgba(15, 23, 42, 0.75) !important;
-            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+            background: #ffffff !important;
+            border: 1.5px solid rgba(212, 175, 55, 0.55) !important;
             border-radius: 12px !important;
-            color: #ffffff !important;
+            color: #0f172a !important;
             font-size: 14px !important;
             padding: 12px 16px !important;
+            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06) !important;
             transition: all 0.25s ease !important;
         }
+
         #loginPage .form-group input::placeholder {
-            color: #64748b;
-        }
-        #loginPage .form-group input:focus {
-            background: rgba(15, 23, 42, 0.9) !important;
-            border-color: #facc15 !important;
-            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.18) !important;
+            color: #94a3b8;
         }
 
-        /* Shimmer Button */
+        #loginPage .form-group input:focus {
+            background: #ffffff !important;
+            border-color: #b48811 !important;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.22) !important;
+            outline: none;
+        }
+
+        /* Emerald & Metallic Gold Shimmer Button */
         #loginPage .btn-login {
             position: relative;
-            background: linear-gradient(135deg, #059669 0%, #10b981 40%, #d97706 100%) !important;
-            border: 1px solid rgba(253, 224, 71, 0.4) !important;
+            background: linear-gradient(135deg, #047857 0%, #059669 45%, #b45309 88%, #d97706 100%) !important;
+            border: 1px solid #d4af37 !important;
             border-radius: 12px !important;
             color: #ffffff !important;
             font-size: 15px !important;
             font-weight: 700 !important;
             padding: 13px !important;
-            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35) !important;
+            box-shadow: 0 10px 24px rgba(4, 120, 87, 0.32), 0 4px 12px rgba(212, 175, 55, 0.25) !important;
             transition: all 0.25s ease !important;
             margin-top: 10px;
             overflow: hidden;
         }
+
         #loginPage .btn-login::before {
             content: '';
             position: absolute;
@@ -506,37 +522,229 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.28), transparent);
             transform: rotate(30deg) translateX(-100%);
             transition: transform 0.6s ease;
         }
+
         #loginPage .btn-login:hover::before {
             transform: rotate(30deg) translateX(100%);
         }
+
         #loginPage .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 32px rgba(250, 204, 21, 0.4) !important;
+            box-shadow: 0 14px 30px rgba(4, 120, 87, 0.4), 0 0 18px rgba(212, 175, 55, 0.35) !important;
         }
 
         #loginPage .footer-text {
-            color: #94a3b8 !important;
+            color: #475569 !important;
             font-size: 12px;
             margin-top: 22px;
         }
+
+        /* === LUXURY PEARL WHITE & CHAMPAGNE GOLD LOGIN OVERRIDE === */
+        #loginPage {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            opacity: 1 !important;
+            z-index: 99999 !important;
+            background-color: #0b162c !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 16px !important;
+            overflow: hidden !important;
+        }
+
+        #loginPage .login-bg-overlay {
+            background: rgba(11, 22, 44, 0.12) !important;
+            background: transparent !important;
+            pointer-events: none;
+        }
+
+        #loginPage .login-container {
+            position: relative !important;
+            width: 100% !important;
+            max-width: 380px !important;
+            background: rgba(255, 255, 255, 0.90) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+            border: 2px solid #d4af37 !important;
+            border-radius: 22px !important;
+            padding: 32px 28px 26px !important;
+            box-shadow: 0 24px 60px rgba(11, 22, 44, 0.45), 0 0 28px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+            color: #1e293b !important;
+            z-index: 100000 !important;
+            pointer-events: auto !important;
+        }
+
+        .login-page::before,
+        .login-page::after,
+        #loginPage .login-page::before,
+        #loginPage .login-page::after {
+            pointer-events: none !important;
+        }
+
+        #loginPage .xmas-badge-pill {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+            color: #92400e !important;
+            border: 1px solid rgba(212, 175, 55, 0.6) !important;
+            font-weight: 700 !important;
+        }
+
+        #loginPage .logo h1 {
+            color: #0f172a !important;
+            text-shadow: none !important;
+        }
+
+        #loginPage .logo p {
+            color: #475569 !important;
+        }
+
+        #loginPage .form-group label {
+            color: #1e293b !important;
+            font-weight: 600 !important;
+        }
+
+        #loginPage .form-group input {
+            background: rgba(255, 255, 255, 0.95) !important;
+            color: #0f172a !important;
+            border: 1.5px solid #cbd5e1 !important;
+        }
+
+        #loginPage .form-group input:focus {
+            border-color: #d4af37 !important;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important;
+        }
+
+        #loginPage .btn-login {
+            background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #b45309 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid #f59e0b !important;
+            box-shadow: 0 10px 24px rgba(185, 28, 28, 0.38), 0 0 14px rgba(212, 175, 55, 0.35) !important;
+            font-weight: 700 !important;
+        }
+
+        #loginPage .btn-login:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 14px 30px rgba(185, 28, 28, 0.48), 0 0 20px rgba(245, 158, 11, 0.5) !important;
+        }
+
+        /* Santa Waving Arm SVG */
+        .santa-wave-arm {
+            position: absolute;
+            left: -58px;
+            top: 52px;
+            width: 72px;
+            height: 72px;
+            z-index: 3;
+            pointer-events: none;
+            transform-origin: 58px 54px;
+            animation: waveSanta 2.6s ease-in-out infinite;
+            filter: drop-shadow(0 6px 10px rgba(11, 22, 44, 0.3));
+        }
+
+        @keyframes waveSanta {
+
+            0%,
+            100% {
+                transform: rotate(-12deg);
+            }
+
+            50% {
+                transform: rotate(12deg);
+            }
+        }
+
+        /* Lightweight CSS Snowfall */
+        .login-snow-wrap {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .login-snowflake {
+            position: absolute;
+            top: -12px;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            animation: loginSnowFall linear infinite;
+        }
+
+        @keyframes loginSnowFall {
+            0% {
+                transform: translateY(-10px) translateX(0);
+                opacity: 0;
+            }
+
+            15% {
+                opacity: 0.9;
+            }
+
+            85% {
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(105vh) translateX(22px);
+                opacity: 0;
+            }
+        }
     </style>
 
-    <div class="login-page" id="loginPage">
-        <!-- Dark Overlay Tipis -->
-        <div class="login-bg-overlay" aria-hidden="true"></div>
-
-        <!-- HTML5 Canvas (Snow & Gold Sparkle Particles) -->
-        <canvas id="xmasCanvas"></canvas>
+    <div class="login-page" id="loginPage"
+        style="display: flex; position: fixed; inset: 0; z-index: 99999; background: transparent;">
+        <video id="loginBgVideo" autoplay loop muted playsinline preload="auto" aria-hidden="true"
+            src="images/bg-santa-2027.mp4"
+            style="position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;transform:scale(1.08);z-index:1;pointer-events:none;"></video>
+        <script>
+            (function () {
+                var lp = document.getElementById('loginPage');
+                var vid = document.getElementById('loginBgVideo');
+                var key = 'login_bg_santa_poster_v1';
+                try {
+                    var cached = localStorage.getItem(key);
+                    if (cached && lp) {
+                        lp.style.background = 'url(' + cached + ') center center / cover no-repeat';
+                    }
+                    if (cached && vid) {
+                        vid.poster = cached;
+                    }
+                } catch (e) { }
+                if (vid) {
+                    vid.addEventListener('loadeddata', function () {
+                        try {
+                            if (localStorage.getItem(key)) return;
+                            var c = document.createElement('canvas');
+                            c.width = vid.videoWidth || 1280;
+                            c.height = vid.videoHeight || 720;
+                            var ctx = c.getContext('2d');
+                            ctx.drawImage(vid, 0, 0, c.width, c.height);
+                            var dataUrl = c.toDataURL('image/jpeg', 0.8);
+                            localStorage.setItem(key, dataUrl);
+                            if (lp) lp.style.background = 'url(' + dataUrl + ') center center / cover no-repeat';
+                        } catch (e) { }
+                    }, { once: true });
+                }
+            })();
+        </script>
 
         <!-- Glassmorphism Login Container -->
-        <div class="login-container">
+        <div class="login-container" style="position: relative; z-index: 100000; pointer-events: auto;">
             <div class="logo">
                 <div class="xmas-badge-pill">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
                     Season's Greetings &amp; Happy New Year 2027
                 </div>
                 <div class="logo-glow-ring">
@@ -545,7 +753,7 @@
                 <h1>NOC MAHAWIRA</h1>
                 <p>Network Operations Center</p>
             </div>
-            <div class="error-msg" id="loginError">⚠️ Username atau password salah!</div>
+            <div class="error-msg" id="loginError" style="display: none;">⚠️ Username atau password salah!</div>
             <div class="form-group">
                 <label>👤 Username</label>
                 <input type="text" id="loginUsername" placeholder="Masukkan username" value="" autocomplete="username">
@@ -556,27 +764,27 @@
                     <input type="password" id="loginPassword" placeholder="Masukkan password" value=""
                         autocomplete="current-password" style="width:100%; padding-right:44px;">
                     <button type="button" id="togglePassword" onclick="togglePasswordVisibility()"
-                        style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#94a3b8; font-size:16px; padding:4px; display:flex; align-items:center; justify-content:center;"
+                        style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#64748b; font-size:16px; padding:4px; display:flex; align-items:center; justify-content:center;"
                         title="Tampilkan password">
                         <i class="fas fa-eye" id="togglePasswordIcon"></i>
                     </button>
                 </div>
             </div>
-            <button class="btn-login" onclick="handleLogin()">
+            <button id="loginBtn" type="button" class="btn-login" onclick="handleLogin()">
                 <i class="fas fa-sign-in-alt"></i> Masuk Sistem NOC
             </button>
             <div class="footer-text">
                 <i class="fas fa-shield-alt" style="color:#10b981;"></i> Sistem NOC Mahawira
             </div>
-            <div style="text-align:center; margin-top:8px; font-size:12px; color:#64748b; font-weight:500;">
-                by <strong style="color:#fef08a;">Masdov</strong>
+            <div style="text-align:center; margin-top:8px; font-size:12px; color:#475569; font-weight:500;">
+                by <strong style="color:#881337;">Masdov</strong>
             </div>
         </div>
     </div>
 
     <!-- HTML5 Canvas Script (Soft Snow & Moving Gold Sparkles) -->
     <script>
-        (function() {
+        (function () {
             const canvas = document.getElementById('xmasCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -5457,7 +5665,8 @@
                             <div>
                                 <label
                                     style="display:block; font-size:12px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
-                                    <i class="fas fa-id-card" style="color:#64748b; margin-right:6px; font-size:11px;"></i> Alamat
+                                    <i class="fas fa-id-card"
+                                        style="color:#64748b; margin-right:6px; font-size:11px;"></i> Alamat
                                     Sesuai KTP
                                 </label>
                                 <textarea id="alamatPelanggan" placeholder="Alamat sesuai KTP pelanggan..."
@@ -5468,10 +5677,13 @@
                             <div>
                                 <label
                                     style="display:block; font-size:12px; font-weight:700; color:#0369a1; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
-                                    <i class="fas fa-home" style="color:#0891b2; margin-right:6px; font-size:11px;"></i> Alamat
-                                    Pasang <span style="color:#0891b2;font-weight:600;font-size:10px;">(Tampil di Bot)</span>
+                                    <i class="fas fa-home" style="color:#0891b2; margin-right:6px; font-size:11px;"></i>
+                                    Alamat
+                                    Pasang <span style="color:#0891b2;font-weight:600;font-size:10px;">(Tampil di
+                                        Bot)</span>
                                 </label>
-                                <textarea id="alamatPasangPelanggan" placeholder="Alamat lokasi pemasangan (ditampilkan di Bot Telegram)..."
+                                <textarea id="alamatPasangPelanggan"
+                                    placeholder="Alamat lokasi pemasangan (ditampilkan di Bot Telegram)..."
                                     style="width:100%; padding:12px 16px; border:2px solid #bae6fd; border-radius:14px; font-size:14px; background:#f0f9ff; outline:none; min-height:70px; resize:vertical; font-family:inherit; color:#0b1a33; line-height:1.5;"
                                     onfocus="this.style.borderColor='#0284c7'; this.style.background='#ffffff'"
                                     onblur="this.style.borderColor='#bae6fd'; this.style.background='#f0f9ff'"></textarea>

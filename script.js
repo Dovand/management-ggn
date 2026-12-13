@@ -1,4 +1,4 @@
-
+﻿
 let techs = [];
 let tickets = [];
 let timerInterval = null;
@@ -2066,13 +2066,15 @@ async function handleLogin() {
 
         if (data) {
             err.style.display = 'none';
-            document.getElementById('loginPage').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('loginPage').style.setProperty('display', 'none', 'important');
+            document.getElementById('mainApp').style.setProperty('display', 'block', 'important');
             localStorage.setItem('user_session', JSON.stringify({
                 username: data.username,
                 role: data.role || 'user'
             }));
-            location.reload();
+            document.body.style.background = '#eef2f6';
+            if (typeof loadTechniciansCache === 'function') loadTechniciansCache();
+            if (typeof setupRealtime === 'function') setupRealtime();
         } else {
             err.style.display = 'block';
             err.textContent = '⚠️ Username atau password salah!';
@@ -2158,32 +2160,18 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     if (!userSession) {
         if (mainApp) mainApp.style.display = 'none';
-        if (loginPage) loginPage.style.display = 'flex';
+        if (loginPage) loginPage.style.setProperty('display', 'flex', 'important');
         return;
     }
 
-    try {
-        const { data } = await sb.auth.getSession();
-        if (data && data.session) {
-            if (loginPage) loginPage.style.display = 'none';
-            if (mainApp) mainApp.style.display = 'block';
-            document.body.style.background = '#eef2f6';
-            resetLogoutTimer();
-            setTimeout(function () {
-                loadTechniciansCache();
-                setupRealtime();
-            }, 300);
-        } else {
-            // Jika sesi Supabase habis / ter-logout
-            localStorage.removeItem('user_session');
-            if (mainApp) mainApp.style.display = 'none';
-            if (loginPage) loginPage.style.display = 'flex';
-        }
-    } catch (e) {
-        console.error('Session check error:', e);
-        if (mainApp) mainApp.style.display = 'none';
-        if (loginPage) loginPage.style.display = 'flex';
-    }
+    if (loginPage) loginPage.style.setProperty('display', 'none', 'important');
+    if (mainApp) mainApp.style.display = 'block';
+    document.body.style.background = '#eef2f6';
+    resetLogoutTimer();
+    setTimeout(function () {
+        loadTechniciansCache();
+        setupRealtime();
+    }, 300);
 });
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -2218,7 +2206,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Tombol login
     const loginBtn = document.getElementById('loginBtn');
     if (loginBtn) {
-        loginBtn.addEventListener('click', handleLogin);
+        // onclick="handleLogin()" sudah ada di index.html
     }
 
     // Enter key
@@ -2313,8 +2301,8 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const sessionData = JSON.parse(session);
             if (sessionData.username) {
-                document.getElementById('loginPage').style.display = 'none';
-                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('loginPage').style.setProperty('display', 'none', 'important');
+                document.getElementById('mainApp').style.setProperty('display', 'block', 'important');
                 document.body.style.background = '#eef2f6';
                 setTimeout(function () {
                     loadTechniciansCache();
@@ -2452,7 +2440,10 @@ function renderDashboard() {
     document.getElementById('dashGaulTickets').textContent = gaulCount;
 
     // UPDATE CARD
-    document.getElementById('dashTotalTickets').textContent = totalTickets;
+    const displayTotalTickets = (filteredTickets.length === tickets.length && typeof window.totalTicketsExactCount === 'number')
+        ? window.totalTicketsExactCount
+        : totalTickets;
+    document.getElementById('dashTotalTickets').textContent = displayTotalTickets;
     document.getElementById('dashOpenTickets').textContent = openCount;
     document.getElementById('dashClosedTickets').textContent = closeCount;
     document.getElementById('dashGamasTickets').textContent = gamasCount;
@@ -14752,6 +14743,11 @@ function refreshCurrentView() {
 }
 
 async function setupRealtime() {
+    if (!localStorage.getItem('user_session')) {
+        console.log('⏸️ Belum login, tunda fetch tiket');
+        return;
+    }
+
     // ✅ LOAD SETTINGS DULU — BIAR SLA & TEMPLATE LANGSUNG KEPAKE
     await loadAppSettings();
 
@@ -14770,33 +14766,57 @@ async function setupRealtime() {
     const today = new Date().toDateString();
 
     // 1. TAMPILKAN CACHE LANGSUNG (STALE-WHILE-REVALIDATE) AGAR SAAT BARU LOGIN LAYAR TIDAK KOSONG
+    const cachedTotal = localStorage.getItem('tickets_total_count');
+    if (cachedTotal !== null && !Number.isNaN(Number(cachedTotal))) {
+        window.totalTicketsExactCount = Number(cachedTotal);
+    }
+
     const cachedData = localStorage.getItem('tickets_data');
+    let hasValidCache = false;
     if (cachedData) {
         try {
             const parsed = JSON.parse(cachedData);
             if (Array.isArray(parsed) && parsed.length > 0) {
                 tickets = parsed;
+                hasValidCache = true;
                 console.log('📦 Pakai cache tiket:', tickets.length);
                 refreshCurrentView();
             }
         } catch (e) { }
     }
 
+    const lastFetchTs = Number(localStorage.getItem('tickets_last_fetch_ts') || 0);
+    if (hasValidCache && (Date.now() - lastFetchTs) < 5 * 60 * 1000) {
+        console.log('⚡ Cache tiket masih segar (< 5 menit), skip fetch Supabase');
+        loadTechniciansCache();
+        return;
+    }
+
     // 2. AMBIL DATA TERBARU DARI SUPABASE
     try {
-        const { data, error } = await sb
-            .from('tickets')
-            .select('*')
-            .order('createdAt', { ascending: false })
-            .limit(500);
+        const [{ data, error }, { count: exactTotalCount, error: countError }] = await Promise.all([
+            sb
+                .from('tickets')
+                .select('*')
+                .order('createdAt', { ascending: false })
+                .limit(500),
+            sb
+                .from('tickets')
+                .select('*', { count: 'exact', head: true })
+        ]);
 
         if (error) throw error;
 
         const newData = data || [];
         tickets = newData;
+        if (!countError && typeof exactTotalCount === 'number') {
+            window.totalTicketsExactCount = exactTotalCount;
+            localStorage.setItem('tickets_total_count', String(exactTotalCount));
+        }
         localStorage.setItem('tickets_data', JSON.stringify(tickets));
         localStorage.setItem('tickets_last_fetch', today);
-        console.log('✅ Supabase data loaded:', tickets.length, 'tickets');
+        localStorage.setItem('tickets_last_fetch_ts', String(Date.now()));
+        console.log('✅ Supabase data loaded:', tickets.length, 'tickets (total:', window.totalTicketsExactCount ?? tickets.length, ')');
         refreshCurrentView();
 
     } catch (e) {
@@ -16169,6 +16189,10 @@ if (reportNav2) {
     console.log('🔥 FORCE REALTIME...');
 
     function forceRealtime() {
+        if (!localStorage.getItem('user_session')) {
+            console.log('⏸️ Belum login, tunda FORCE REALTIME');
+            return;
+        }
         if (!window.sb) {
             console.log('⏳ Tunggu sb...');
             setTimeout(forceRealtime, 500);
@@ -22407,3 +22431,6 @@ window.closeModemDiagnoseModal = closeModemDiagnoseModal;
 window.refreshModemDiagnose = refreshModemDiagnose;
 window.toggleLiveTrafficStream = toggleLiveTrafficStream;
 window.initLiveTrafficChart = initLiveTrafficChart;
+
+
+
