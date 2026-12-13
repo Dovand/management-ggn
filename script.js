@@ -20707,10 +20707,38 @@ document.addEventListener('DOMContentLoaded', initFotoKtpAutoCropListener);
 // ============================================================
 // Otomatis deteksi akses dari HP / GitHub Pages (HTTPS) via Tailscale Funnel publik,
 // atau via direct port 7878 jika dibuka langsung di browser PC lokal.
-const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const MODEM_API_BASE = isLocal
-    ? 'http://127.0.0.1:7878'
-    : 'https://noc-mahawira.tail6b7a38.ts.net';
+const isLocal = window.location.protocol === 'file:' || 
+                window.location.hostname === 'localhost' || 
+                window.location.hostname === '127.0.0.1' || 
+                window.location.hostname === '' || 
+                window.location.hostname.startsWith('192.168.') || 
+                window.location.hostname.startsWith('10.') || 
+                window.location.hostname.startsWith('172.') || 
+                window.location.hostname.endsWith('.local');
+
+const MODEM_API_BASE = (window.location.protocol === 'https:')
+    ? 'https://noc-mahawira.tail6b7a38.ts.net'
+    : (isLocal ? `http://${window.location.hostname || '127.0.0.1'}:7878` : 'https://noc-mahawira.tail6b7a38.ts.net');
+
+async function fetchModemApi(path, options = {}) {
+    const isHttps = window.location.protocol === 'https:';
+    const candidates = [MODEM_API_BASE];
+    if (!isHttps) {
+        if (!candidates.includes('http://127.0.0.1:7878')) candidates.push('http://127.0.0.1:7878');
+        if (!candidates.includes('https://noc-mahawira.tail6b7a38.ts.net')) candidates.push('https://noc-mahawira.tail6b7a38.ts.net');
+    }
+    let lastErr;
+    for (const base of candidates) {
+        try {
+            const res = await fetch(`${base}${path}`, options);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res;
+        } catch (err) {
+            lastErr = err;
+        }
+    }
+    throw lastErr || new Error('Gagal menghubungi service API');
+}
 let allModemList = [];
 let filteredModemList = [];
 let modemCurrentPage = 1;
@@ -20722,7 +20750,7 @@ async function checkModemServiceHealth() {
     const statusEl = document.getElementById('modemServiceStatus');
     const isCloud = MODEM_API_BASE.includes('tail6b7a38.ts.net');
     try {
-        const res = await fetch(`${MODEM_API_BASE}/api/modem/ping`, { method: 'GET', signal: AbortSignal.timeout(3500) });
+        const res = await fetchModemApi(`/api/modem/ping`, { method: 'GET', signal: AbortSignal.timeout(3500) });
         const data = await res.json();
         if (data.status === 'ok') {
             if (statusEl) {
@@ -20786,7 +20814,7 @@ async function loadModemClients(forceRefresh = false) {
 
     try {
         const refreshParam = `&refresh=1&_t=${Date.now()}`;
-        const res = await fetch(`${MODEM_API_BASE}/api/modem/clients?router=all${refreshParam}`);
+        const res = await fetchModemApi(`/api/modem/clients?router=all${refreshParam}`);
         const json = await res.json();
 
         if (json.success && Array.isArray(json.data)) {
