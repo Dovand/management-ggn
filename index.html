@@ -355,204 +355,156 @@
 
 <body>
 
-    <!-- LOGIN PAGE (NATAL & TAHUN BARU ELEGANT CELEBRATION) -->
+    <!-- LOGIN PAGE (LUXURY ENTERPRISE CHRISTMAS & NEW YEAR 2027) -->
     <style>
         #loginPage {
-            background: radial-gradient(circle at 50% 30%, #064e3b 0%, #022c22 35%, #0f172a 70%, #020617 100%) !important;
+            background: radial-gradient(circle at 50% 25%, #0d2838 0%, #061727 40%, #05111c 70%, #02070d 100%) !important;
             position: fixed;
             inset: 0;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
-        /* Ambient Bokeh Glows */
-        .xmas-bokeh {
+        /* Soft Aurora Background Lights */
+        .xmas-aurora {
             position: absolute;
             border-radius: 50%;
-            filter: blur(60px);
+            filter: blur(80px);
             pointer-events: none;
-            opacity: 0.6;
-            animation: bokehFloat 8s ease-in-out infinite alternate;
+            opacity: 0.55;
+            animation: auroraPulse 10s ease-in-out infinite alternate;
         }
-        .xmas-bokeh.b1 {
-            width: 450px; height: 450px;
-            top: -100px; left: -100px;
-            background: radial-gradient(circle, rgba(234, 179, 8, 0.35), transparent 70%);
+        .xmas-aurora.a1 {
+            width: 600px; height: 350px;
+            top: -100px; left: 15%;
+            background: radial-gradient(ellipse, rgba(16, 185, 129, 0.35), transparent 70%);
         }
-        .xmas-bokeh.b2 {
-            width: 500px; height: 500px;
-            bottom: -120px; right: -120px;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.4), transparent 70%);
-            animation-delay: -3s;
+        .xmas-aurora.a2 {
+            width: 550px; height: 320px;
+            top: -80px; right: 15%;
+            background: radial-gradient(ellipse, rgba(234, 179, 8, 0.28), transparent 70%);
+            animation-delay: -4s;
         }
-        .xmas-bokeh.b3 {
-            width: 380px; height: 380px;
-            top: 20%; right: 15%;
-            background: radial-gradient(circle, rgba(225, 29, 72, 0.3), transparent 70%);
-            animation-delay: -5s;
-        }
-        @keyframes bokehFloat {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(30px, -20px) scale(1.1); }
+        @keyframes auroraPulse {
+            0% { transform: scale(1) translateY(0); opacity: 0.45; }
+            100% { transform: scale(1.12) translateY(20px); opacity: 0.65; }
         }
 
-        /* Subtle Glowing Snowflakes */
-        .xmas-snow-layer {
+        /* SVG Fairy Lights String at Top */
+        .fairy-lights-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Layered Pine & Snow Hill Silhouette at Bottom */
+        .xmas-silhouette-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.85;
+        }
+
+        /* Canvas for Snow & Fireworks */
+        #xmasCanvas {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            overflow: hidden;
             z-index: 1;
         }
-        .xmas-flake {
-            position: absolute;
-            top: -30px;
-            color: rgba(255, 255, 255, 0.85);
-            user-select: none;
-            animation: xmasFall linear infinite;
-            text-shadow: 0 0 10px rgba(254, 240, 138, 0.8);
-        }
-        @keyframes xmasFall {
-            0% { transform: translateY(-30px) translateX(0) rotate(0deg); opacity: 0; }
-            15% { opacity: 0.9; }
-            85% { opacity: 0.85; }
-            100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
-        }
 
-        /* Faint Celebratory Fireworks in the distance */
-        .xmas-firework {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            z-index: 1;
-            pointer-events: none;
-            animation: fwBurst 3.2s ease-out infinite;
-        }
-        .xmas-firework.fw1 { top: 12%; left: 18%; animation-delay: 0s; }
-        .xmas-firework.fw2 { top: 16%; right: 20%; animation-delay: 1.4s; }
-        .xmas-firework.fw3 { top: 8%; left: 60%; animation-delay: 2.2s; }
-        @keyframes fwBurst {
-            0% {
-                transform: scale(0.2);
-                opacity: 1;
-                box-shadow: 0 0 0 #fde047, 0 0 0 #f43f5e, 0 0 0 #38bdf8, 0 0 0 #4ade80, 0 0 0 #fb923c, 0 0 0 #e879f9;
-            }
-            60% {
-                transform: scale(1.1);
-                opacity: 0.9;
-                box-shadow:
-                    -50px -50px 0 2px #fde047, 50px -50px 0 2px #f43f5e,
-                    -60px 20px 0 2px #38bdf8, 60px 20px 0 2px #4ade80,
-                    0 -70px 0 2px #fb923c, 0 65px 0 2px #e879f9;
-            }
-            100% {
-                transform: scale(1.4);
-                opacity: 0;
-                box-shadow:
-                    -75px -75px 0 0 #fde047, 75px -75px 0 0 #f43f5e,
-                    -85px 30px 0 0 #38bdf8, 85px 30px 0 0 #4ade80,
-                    0 -90px 0 0 #fb923c, 0 85px 0 0 #e879f9;
-            }
-        }
-
-        /* Delicate Pine Ornaments Along Outer Borders */
-        .pine-border-top-left {
-            position: absolute;
-            top: -10px;
-            left: -10px;
-            font-size: 54px;
-            z-index: 2;
-            pointer-events: none;
-            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.4));
-            transform: rotate(-15deg);
-        }
-        .pine-border-top-right {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            font-size: 54px;
-            z-index: 2;
-            pointer-events: none;
-            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.4));
-            transform: rotate(15deg) scaleX(-1);
-        }
-        .pine-border-bottom-left {
-            position: absolute;
-            bottom: -5px;
-            left: -5px;
-            font-size: 50px;
-            z-index: 2;
-            pointer-events: none;
-            filter: drop-shadow(0 -5px 12px rgba(0, 0, 0, 0.4));
-        }
-        .pine-border-bottom-right {
-            position: absolute;
-            bottom: -5px;
-            right: -5px;
-            font-size: 50px;
-            z-index: 2;
-            pointer-events: none;
-            filter: drop-shadow(0 -5px 12px rgba(0, 0, 0, 0.4));
-        }
-
-        /* Sleek Modern Dark-Frosted Glassmorphism Login Card */
+        /* Premium Glassmorphism Login Card */
         #loginPage .login-container {
             position: relative;
-            z-index: 4;
+            z-index: 5;
             width: 100%;
-            max-width: 420px;
-            background: rgba(15, 23, 42, 0.65) !important;
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(254, 240, 138, 0.25) !important;
+            max-width: 430px;
+            background: rgba(10, 20, 35, 0.65) !important;
+            backdrop-filter: blur(24px) saturate(190%);
+            -webkit-backdrop-filter: blur(24px) saturate(190%);
+            border: 1px solid rgba(251, 191, 36, 0.35) !important;
             border-radius: 24px !important;
-            padding: 40px 36px !important;
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 40px rgba(16, 185, 129, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+            padding: 42px 38px !important;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 45px rgba(234, 179, 8, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
             color: #f8fafc !important;
-            transition: all 0.3s ease;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .xmas-header-tag {
+        /* Season's Greeting Badge Pill */
+        .xmas-badge-pill {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, rgba(234, 179, 8, 0.18), rgba(16, 185, 129, 0.18));
-            border: 1px solid rgba(253, 224, 71, 0.4);
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(16, 185, 129, 0.16));
+            border: 1px solid rgba(251, 191, 36, 0.45);
             color: #fef08a;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
-            padding: 5px 14px;
+            padding: 6px 16px;
             border-radius: 999px;
-            margin-bottom: 16px;
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
+            margin-bottom: 20px;
+            letter-spacing: 0.4px;
+            text-shadow: 0 0 10px rgba(234, 179, 8, 0.4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Logo Circle Ring */
+        .logo-glow-ring {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.25), rgba(234, 179, 8, 0.15));
+            border: 1.5px solid rgba(251, 191, 36, 0.5);
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.3), inset 0 0 12px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-glow-ring img {
+            width: 36px;
+            height: 36px;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
         }
 
         #loginPage .logo h1 {
-            background: linear-gradient(135deg, #ffffff 0%, #fef08a 50%, #eab308 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #fef08a 55%, #eab308 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-size: 26px !important;
             font-weight: 800 !important;
-            letter-spacing: 0.5px;
-            margin-top: 6px;
+            letter-spacing: 0.6px;
+            margin: 0 0 4px 0;
         }
         #loginPage .logo p {
             color: #94a3b8 !important;
             font-size: 13px !important;
             font-weight: 500;
+            margin: 0 0 24px 0;
         }
 
         #loginPage .form-group label {
             color: #cbd5e1 !important;
             font-weight: 600;
             font-size: 13px;
+            margin-bottom: 6px;
+            display: block;
+            text-align: left;
         }
         #loginPage .form-group input {
-            background: rgba(30, 41, 59, 0.7) !important;
+            background: rgba(15, 23, 42, 0.75) !important;
             border: 1px solid rgba(148, 163, 184, 0.25) !important;
             border-radius: 12px !important;
             color: #ffffff !important;
@@ -564,69 +516,100 @@
             color: #64748b;
         }
         #loginPage .form-group input:focus {
-            background: rgba(30, 41, 59, 0.9) !important;
+            background: rgba(15, 23, 42, 0.9) !important;
             border-color: #facc15 !important;
-            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.15) !important;
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.18) !important;
         }
 
+        /* Shimmer Button */
         #loginPage .btn-login {
-            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #d97706 100%) !important;
-            border: 1px solid rgba(253, 224, 71, 0.3) !important;
+            position: relative;
+            background: linear-gradient(135deg, #059669 0%, #10b981 40%, #d97706 100%) !important;
+            border: 1px solid rgba(253, 224, 71, 0.4) !important;
             border-radius: 12px !important;
             color: #ffffff !important;
             font-size: 15px !important;
             font-weight: 700 !important;
             padding: 13px !important;
-            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3) !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-            margin-top: 8px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35) !important;
+            transition: all 0.25s ease !important;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        #loginPage .btn-login::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(30deg) translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        #loginPage .btn-login:hover::before {
+            transform: rotate(30deg) translateX(100%);
         }
         #loginPage .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 30px rgba(250, 204, 21, 0.35) !important;
+            box-shadow: 0 14px 32px rgba(250, 204, 21, 0.4) !important;
         }
 
         #loginPage .footer-text {
             color: #94a3b8 !important;
             font-size: 12px;
-            margin-top: 20px;
+            margin-top: 22px;
         }
     </style>
+
     <div class="login-page" id="loginPage">
-        <!-- Ambient Bokeh Glows -->
-        <div class="xmas-bokeh b1" aria-hidden="true"></div>
-        <div class="xmas-bokeh b2" aria-hidden="true"></div>
-        <div class="xmas-bokeh b3" aria-hidden="true"></div>
+        <!-- Aurora Background -->
+        <div class="xmas-aurora a1" aria-hidden="true"></div>
+        <div class="xmas-aurora a2" aria-hidden="true"></div>
 
-        <!-- Faint Fireworks in Distance -->
-        <div class="xmas-firework fw1" aria-hidden="true"></div>
-        <div class="xmas-firework fw2" aria-hidden="true"></div>
-        <div class="xmas-firework fw3" aria-hidden="true"></div>
+        <!-- HTML5 Canvas (Snow & Fireworks) -->
+        <canvas id="xmasCanvas"></canvas>
 
-        <!-- Glowing Snowflakes -->
-        <div class="xmas-snow-layer" aria-hidden="true">
-            <span class="xmas-flake" style="left:8%;font-size:16px;animation-duration:9s;animation-delay:0s;">❄</span>
-            <span class="xmas-flake" style="left:18%;font-size:12px;animation-duration:12s;animation-delay:2s;">✦</span>
-            <span class="xmas-flake" style="left:28%;font-size:18px;animation-duration:10s;animation-delay:1s;">❄</span>
-            <span class="xmas-flake" style="left:40%;font-size:14px;animation-duration:13s;animation-delay:3s;">❅</span>
-            <span class="xmas-flake" style="left:52%;font-size:12px;animation-duration:8.5s;animation-delay:0.5s;">✦</span>
-            <span class="xmas-flake" style="left:64%;font-size:17px;animation-duration:11s;animation-delay:2.5s;">❄</span>
-            <span class="xmas-flake" style="left:76%;font-size:14px;animation-duration:9.5s;animation-delay:1.5s;">❅</span>
-            <span class="xmas-flake" style="left:88%;font-size:19px;animation-duration:12.5s;animation-delay:0.8s;">❄</span>
+        <!-- SVG Fairy Lights at Top -->
+        <div class="fairy-lights-container" aria-hidden="true">
+            <svg width="100%" height="60" preserveAspectRatio="none" viewBox="0 0 1200 60">
+                <path d="M0,15 Q300,45 600,15 T1200,15" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                <!-- Lights -->
+                <circle cx="100" cy="27" r="4" fill="#fbbf24" style="filter:drop-shadow(0 0 6px #fbbf24)" />
+                <circle cx="200" cy="34" r="4" fill="#10b981" style="filter:drop-shadow(0 0 6px #10b981)" />
+                <circle cx="300" cy="35" r="4" fill="#f43f5e" style="filter:drop-shadow(0 0 6px #f43f5e)" />
+                <circle cx="400" cy="30" r="4" fill="#38bdf8" style="filter:drop-shadow(0 0 6px #38bdf8)" />
+                <circle cx="500" cy="22" r="4" fill="#fbbf24" style="filter:drop-shadow(0 0 6px #fbbf24)" />
+                <circle cx="600" cy="18" r="4" fill="#10b981" style="filter:drop-shadow(0 0 6px #10b981)" />
+                <circle cx="700" cy="22" r="4" fill="#f43f5e" style="filter:drop-shadow(0 0 6px #f43f5e)" />
+                <circle cx="800" cy="30" r="4" fill="#fbbf24" style="filter:drop-shadow(0 0 6px #fbbf24)" />
+                <circle cx="900" cy="35" r="4" fill="#38bdf8" style="filter:drop-shadow(0 0 6px #38bdf8)" />
+                <circle cx="1000" cy="34" r="4" fill="#10b981" style="filter:drop-shadow(0 0 6px #10b981)" />
+                <circle cx="1100" cy="27" r="4" fill="#f43f5e" style="filter:drop-shadow(0 0 6px #f43f5e)" />
+            </svg>
         </div>
 
-        <!-- Delicate Pine Ornaments Along Outer Borders -->
-        <div class="pine-border-top-left" aria-hidden="true">🌲🔔✨</div>
-        <div class="pine-border-top-right" aria-hidden="true">🌲🔔✨</div>
-        <div class="pine-border-bottom-left" aria-hidden="true">🎁🌲</div>
-        <div class="pine-border-bottom-right" aria-hidden="true">🌲🎁</div>
+        <!-- Layered Pine & Snow Hill Silhouette SVG at Bottom -->
+        <div class="xmas-silhouette-bottom" aria-hidden="true">
+            <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 1440 180">
+                <!-- Background Pines -->
+                <path d="M0,180 L0,110 L30,140 L60,105 L90,145 L130,95 L170,150 L220,100 L270,155 L320,115 L380,160 L440,90 L500,155 L560,110 L620,165 L680,100 L740,150 L800,95 L860,155 L920,105 L980,160 L1040,90 L1100,150 L1160,100 L1220,155 L1280,110 L1340,160 L1400,95 L1440,130 L1440,180 Z" fill="#041421" opacity="0.6"/>
+                <!-- Foreground Pines & Snowy Hill -->
+                <path d="M0,180 L0,135 L45,160 L90,125 L140,165 L190,120 L250,170 L310,130 L370,165 L430,115 L500,170 L570,125 L640,175 L710,120 L780,165 L850,115 L920,170 L990,125 L1060,165 L1130,120 L1200,170 L1270,130 L1340,165 L1400,125 L1440,150 L1440,180 Z" fill="#020912"/>
+                <path d="M0,180 Q360,140 720,165 T1440,150 L1440,180 Z" fill="rgba(15, 23, 42, 0.8)"/>
+            </svg>
+        </div>
 
-        <!-- Minimalist Dark-Frosted Glassmorphism Login Card -->
+        <!-- Glassmorphism Login Container -->
         <div class="login-container">
             <div class="logo">
-                <div class="xmas-header-tag">✨ Happy Holidays &amp; New Year 2027 🎆</div>
-                <br>
-                <img src="https://img.icons8.com/color/48/headset.png" alt="NOC">
+                <div class="xmas-badge-pill">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    Season's Greetings &amp; Happy New Year 2027
+                </div>
+                <div class="logo-glow-ring">
+                    <img src="https://img.icons8.com/color/48/headset.png" alt="NOC">
+                </div>
                 <h1>NOC MAHAWIRA</h1>
                 <p>Network Operations Center</p>
             </div>
@@ -658,6 +641,110 @@
             </div>
         </div>
     </div>
+
+    <!-- HTML5 Canvas Script (Soft Snow & Faint Fireworks) -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('xmasCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            // Snowflakes
+            const flakes = [];
+            const flakeCount = Math.min(Math.floor(width / 18), 75);
+            for (let i = 0; i < flakeCount; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.5 + 1,
+                    d: Math.random() * 1 + 0.3,
+                    opacity: Math.random() * 0.7 + 0.3
+                });
+            }
+
+            // Fireworks Particles
+            const particles = [];
+            function createFirework() {
+                const targetX = Math.random() * (width * 0.7) + (width * 0.15);
+                const targetY = Math.random() * (height * 0.35) + (height * 0.1);
+                const colors = ['#fde047', '#10b981', '#38bdf8', '#f43f5e', '#fb923c'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                for (let i = 0; i < 35; i++) {
+                    const angle = (Math.PI * 2 / 35) * i;
+                    const speed = Math.random() * 2 + 1;
+                    particles.push({
+                        x: targetX,
+                        y: targetY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        color: color,
+                        decay: Math.random() * 0.015 + 0.01
+                    });
+                }
+            }
+
+            setInterval(createFirework, 2800);
+
+            function loop() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Draw Snow
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+
+                    f.y += f.d;
+                    f.x += Math.sin(f.y / 30) * 0.5;
+
+                    if (f.y > height) {
+                        flakes[i] = { x: Math.random() * width, y: -10, r: f.r, d: f.d, opacity: f.opacity };
+                    }
+                }
+                ctx.fill();
+
+                // Draw Fireworks
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.02; // gravity
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            loop();
+        })();
+    </script>
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
