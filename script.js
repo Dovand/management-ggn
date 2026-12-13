@@ -2150,13 +2150,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-// AUTO LOGIN - CEK SESSION SUPABASE AUTH
+// AUTO LOGIN - CEK SESSION SUPABASE AUTH & LOCALSTORAGE
 document.addEventListener('DOMContentLoaded', async function () {
+    const loginPage = document.getElementById('loginPage');
+    const mainApp = document.getElementById('mainApp');
+    const userSession = localStorage.getItem('user_session');
+
+    if (!userSession) {
+        if (mainApp) mainApp.style.display = 'none';
+        if (loginPage) loginPage.style.display = 'flex';
+        return;
+    }
+
     try {
         const { data } = await sb.auth.getSession();
         if (data && data.session) {
-            var loginPage = document.getElementById('loginPage');
-            var mainApp = document.getElementById('mainApp');
             if (loginPage) loginPage.style.display = 'none';
             if (mainApp) mainApp.style.display = 'block';
             document.body.style.background = '#eef2f6';
@@ -2165,9 +2173,16 @@ document.addEventListener('DOMContentLoaded', async function () {
                 loadTechniciansCache();
                 setupRealtime();
             }, 300);
+        } else {
+            // Jika sesi Supabase habis / ter-logout
+            localStorage.removeItem('user_session');
+            if (mainApp) mainApp.style.display = 'none';
+            if (loginPage) loginPage.style.display = 'flex';
         }
     } catch (e) {
         console.error('Session check error:', e);
+        if (mainApp) mainApp.style.display = 'none';
+        if (loginPage) loginPage.style.display = 'flex';
     }
 });
 
@@ -2191,6 +2206,10 @@ async function handleLogout() {
         console.error('Sign out error:', e);
     }
     localStorage.removeItem('user_session');
+    const loginPage = document.getElementById('loginPage');
+    const mainApp = document.getElementById('mainApp');
+    if (mainApp) mainApp.style.display = 'none';
+    if (loginPage) loginPage.style.display = 'flex';
     location.reload();
 }
 
