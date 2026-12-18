@@ -2095,12 +2095,12 @@ async function loadTicketAndInit() {
                       (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || 
                       '';
 
-    // Cek juga dari initData & tgWebAppData di hash jika start_param berada di dalamnya
+    // Cek juga dari tgWebAppData di hash jika start_param berada di dalamnya
     if (!rawTicketId) {
       try {
-        const initDataRaw = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || hp.get('tgWebAppData') || '';
-        if (initDataRaw) {
-          const dataParams = new URLSearchParams(initDataRaw);
+        const tgWebAppData = hp.get('tgWebAppData');
+        if (tgWebAppData) {
+          const dataParams = new URLSearchParams(tgWebAppData);
           const sp = dataParams.get('start_param');
           if (sp) rawTicketId = sp;
         }
@@ -2110,34 +2110,25 @@ async function loadTicketAndInit() {
     let ticket = null;
 
     if (!rawTicketId) {
-      // Jika Telegram tidak mengirim start_param/id (mis. dibuka dari Menu Button atau Main Mini App belum aktif di BotFather),
-      // HANYA boleh memuat tiket PSB OPEN milik teknisi yang sedang membuka (JANGAN pernah fallback ke tiket milik teknisi lain!)
+      // Jika tidak ada parameter ID tiket, ambil tiket PSB status OPEN terbaru dari database Supabase
       const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) || null;
-      let tgUserId = String(p.get('tg_id') || tgUser?.id || '').trim();
-      if (!tgUserId) {
-        try {
-          const initDataRaw = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || hp.get('tgWebAppData') || '';
-          if (initDataRaw) {
-            const uStr = new URLSearchParams(initDataRaw).get('user');
-            if (uStr) tgUserId = String(JSON.parse(uStr)?.id || '').trim();
-          }
-        } catch(e) {}
-      }
+      const tgUserId = String(p.get('tg_id') || tgUser?.id || '').trim();
 
       if (tgUserId) {
         try {
           const { data: setRow } = await window.sb.from('app_settings').select('setting_value').eq('setting_key', 'tech_chat_ids').maybeSingle();
-          const matchedNames = [];
+          let techName = null;
           if (setRow && setRow.setting_value) {
             const map = typeof setRow.setting_value === 'string' ? JSON.parse(setRow.setting_value) : setRow.setting_value;
             for (const [tName, cId] of Object.entries(map)) {
               if (String(cId).trim() === tgUserId) {
-                matchedNames.push(tName.trim().toLowerCase());
+                techName = tName;
+                break;
               }
             }
           }
 
-          if (matchedNames.length > 0) {
+          if (techName) {
             const { data: techTickets } = await window.sb
               .from('tickets')
               .select('*')
@@ -2146,46 +2137,32 @@ async function loadTicketAndInit() {
               .order('createdAt', { ascending: false })
               .limit(20);
 
-            const myTickets = (techTickets || []).filter(t => {
-              let techs = t.technicians || [];
-              if (typeof techs === 'string') {
-                try { techs = JSON.parse(techs || '[]'); } catch(e) { techs = [techs]; }
-              }
-              if (!Array.isArray(techs)) techs = [];
-              return techs.some(tn => matchedNames.includes(String(tn).trim().toLowerCase()));
-            });
-
-            if (myTickets.length === 1) {
-              ticket = myTickets[0];
-            } else if (myTickets.length > 1) {
-              const inputOptions = {};
-              myTickets.forEach((t, idx) => {
-                inputOptions[idx] = `${t.ticketid} - ${t.customer || 'Pelanggan'}`;
-              });
-              const { value: pickedIdx } = await Swal.fire({
-                title: 'Pilih Tiket PSB Anda',
-                input: 'select',
-                inputOptions,
-                confirmButtonText: 'Buka Formulir',
-                allowOutsideClick: false
-              });
-              ticket = myTickets[Number(pickedIdx) || 0];
+            if (techTickets && techTickets.length > 0) {
+              ticket = techTickets.find(t => {
+                const techs = Array.isArray(t.technicians) ? t.technicians : (typeof t.technicians === 'string' ? JSON.parse(t.technicians || '[]') : []);
+                return techs.includes(techName);
+              }) || techTickets[0];
             }
           }
         } catch(e) {}
       }
 
       if (!ticket) {
-        await Swal.fire({
-          icon: 'error',
-          title: '⛔ Akses Ditolak / Parameter Tiket Kosong',
-          html: 'Kode tiket tidak terbawa saat membuka Mini App dan akun Telegram Anda tidak memiliki penugasan tiket PSB aktif.<br><br><small style="color:#64748b">Pastikan <b>Main Mini App</b> sudah diaktifkan di @BotFather agar tombol order grup mengirim kode tiket yang sesuai, atau buka melalui tombol di chat pribadi bot.</small>',
-          confirmButtonText: 'Tutup',
-          confirmButtonColor: '#dc2626',
-          allowOutsideClick: false
-        });
-        disableAllInputs();
-        return;
+        const { data: latestOpen } = await window.sb
+          .from('tickets')
+          .select('*')
+          .eq('jenistiket', 'PSB')
+          .eq('status', 'open')
+          .order('createdAt', { ascending: false })
+          .limit(1);
+
+        if (latestOpen && latestOpen.length > 0) {
+          ticket = latestOpen[0];
+        }
+      }
+
+      if (!ticket) {
+        throw new Error('Tidak ada tiket PSB berstatus OPEN yang aktif di database.');
       }
     } else {
       // 2. Cari di Supabase persis berdasarkan ID tiket (UUID atau kode tiket)
