@@ -13,7 +13,7 @@ try {
   }
 } catch (_) { }
 
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
+let BOT_TOKEN = process.env.WORK_ORDER_BOT_TOKEN || '';
 const SUPABASE_URL = 'https://hmshfssjxudjllfgohal.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhtc2hmc3NqeHVkamxsZmdvaGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0Njc3NjEsImV4cCI6MjEwMDA0Mzc2MX0.4lt3iRVD9ktBUiatDk6DCJlSV1FAwQ1p5qPCwex31PM';
 const WEB_BASE_URL = 'https://dovand.github.io/management-ggn/form-psb.html';
@@ -229,5 +229,30 @@ async function pollUpdates() {
   }
 }
 
-console.log('🚀 Service Bot Telegram NOC Mahawira Berjalan...');
-pollUpdates();
+async function startBot() {
+  if (!BOT_TOKEN) {
+    try {
+      const { data } = await sb
+        .from('app_settings')
+        .select('setting_value')
+        .eq('setting_key', 'telegram_bot_token')
+        .maybeSingle();
+      if (data && data.setting_value) {
+        BOT_TOKEN = String(data.setting_value).trim();
+      }
+    } catch (err) {
+      console.error('Gagal mengambil telegram_bot_token dari Supabase:', err.message);
+    }
+  }
+  if (!BOT_TOKEN) {
+    BOT_TOKEN = process.env.BOT_TOKEN || '';
+  }
+  if (!BOT_TOKEN) {
+    console.error('❌ Token bot Work Order tidak ditemukan.');
+    process.exit(1);
+  }
+  console.log('🚀 Service Bot Telegram NOC Mahawira Berjalan...');
+  pollUpdates();
+}
+
+startBot();

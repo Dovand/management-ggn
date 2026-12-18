@@ -17460,7 +17460,7 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
                 inline_keyboard: [
                     [{
                         text: `📝 Buka Formulir PSB a.n ${custName}`,
-                        url: `https://t.me/Work_Order_Teknisi_bot?startapp=${ticketParam}`
+                        url: `https://t.me/Work_Order_Teknisi_bot?start=${ticketParam}`
                     }],
                     [{
                         text: `📍 Lihat Map Pelanggan`,
