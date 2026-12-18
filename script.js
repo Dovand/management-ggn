@@ -13128,6 +13128,7 @@ function addTicketTech(ticketid) {
             if (idx !== -1) {
                 tickets[idx].technicians = newTechs;
             }
+            ticket.technicians = newTechs;
 
             // 🔥 SEMENTARA HANYA TIKET PSB YANG DIKIRIM KE TELEGRAM!
             if (ticket.jenistiket === 'PSB' && newTechs.length > 0) {
@@ -17447,13 +17448,14 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
         };
 
         // Kirim ke Telegram
-        const baseFormUrl = `https://dovand.github.io/management-ggn/form-psb.html?id=${encodeURIComponent(ticketData.id || ticketData.ticketid)}`;
+        const uniqueTicketKey = ticketData.ticketid || ticketData.id || '';
+        const baseFormUrl = `https://dovand.github.io/management-ggn/form-psb.html?id=${encodeURIComponent(uniqueTicketKey)}`;
         const custName = ticketData.customer || 'Pelanggan';
         const mapMiniAppUrl = buildPsbMiniAppMapUrl();
         let groupReplyMarkup = null;
 
         if (jenisTiket === 'PSB') {
-            const ticketParam = (ticketData.ticketid || ticketData.id || '').replace(/[^a-zA-Z0-9_]/g, '_');
+            const ticketParam = uniqueTicketKey.replace(/[^a-zA-Z0-9_]/g, '_');
             groupReplyMarkup = {
                 inline_keyboard: [
                     [{

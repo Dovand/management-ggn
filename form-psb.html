@@ -1109,9 +1109,10 @@ async function verifyTechnicianAccess(ticket) {
   }
   if (!detectedUserId) {
     try {
+      const initDataRaw = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
       const hash = window.location.hash.substring(1);
       const hashParams = new URLSearchParams(hash);
-      const tgWebAppData = hashParams.get('tgWebAppData');
+      const tgWebAppData = initDataRaw || hashParams.get('tgWebAppData') || '';
       if (tgWebAppData) {
         const dataParams = new URLSearchParams(tgWebAppData);
         const userStr = dataParams.get('user');
@@ -1130,10 +1131,19 @@ async function verifyTechnicianAccess(ticket) {
   }
 
   // 2. Cek apakah ID Telegram sesuai dengan teknisi yang dipilih di tiket
+  const techChatMapLower = {};
+  for (const [k, v] of Object.entries(techChatMap || {})) {
+    const cleanKey = String(k || '').trim().toLowerCase();
+    if (cleanKey && v !== undefined && v !== null && String(v).trim()) {
+      techChatMapLower[cleanKey] = String(v).trim();
+    }
+  }
+
   let matchedTech = null;
   if (detectedUserId) {
     for (const tName of assignedTechs) {
-      const regId = String(techChatMap[tName] || techChatMap[tName.trim()] || '').trim();
+      const cleanTech = String(tName || '').trim();
+      const regId = String(techChatMap[tName] || techChatMap[cleanTech] || techChatMapLower[cleanTech.toLowerCase()] || '').trim();
       if (regId && regId === detectedUserId) {
         matchedTech = tName;
         break;
@@ -2086,49 +2096,67 @@ async function loadTicketAndInit() {
     const p = new URLSearchParams(window.location.search);
     const hp = new URLSearchParams(window.location.hash.replace(/^#/, ''));
 
-    let rawTicketId = p.get('id') || 
-                      p.get('startapp') || 
-                      p.get('tgWebAppStartParam') || 
-                      hp.get('tgWebAppStartParam') || 
-                      hp.get('startapp') || 
+    let rawTicketId = p.get('tgWebAppStartParam') ||
+                      p.get('startapp') ||
+                      p.get('start_param') ||
+                      p.get('id') ||
+                      p.get('tiket') ||
+                      hp.get('tgWebAppStartParam') ||
+                      hp.get('startapp') ||
                       hp.get('start_param') ||
-                      (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || 
+                      hp.get('id') ||
+                      hp.get('tiket') ||
+                      (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) ||
                       '';
 
-    // Cek juga dari tgWebAppData di hash jika start_param berada di dalamnya
+    // Cek juga dari initData & tgWebAppData di hash jika start_param berada di dalamnya
     if (!rawTicketId) {
       try {
-        const tgWebAppData = hp.get('tgWebAppData');
-        if (tgWebAppData) {
-          const dataParams = new URLSearchParams(tgWebAppData);
+        const initDataRaw = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || hp.get('tgWebAppData') || '';
+        if (initDataRaw) {
+          const dataParams = new URLSearchParams(initDataRaw);
           const sp = dataParams.get('start_param');
           if (sp) rawTicketId = sp;
         }
       } catch(e) {}
     }
 
+    // Safe decode jika parameter ter-URL-encode
+    if (rawTicketId) {
+      try { rawTicketId = decodeURIComponent(rawTicketId); } catch(e) {}
+      rawTicketId = String(rawTicketId).trim();
+    }
+
     let ticket = null;
 
     if (!rawTicketId) {
-      // Jika tidak ada parameter ID tiket, ambil tiket PSB status OPEN terbaru dari database Supabase
+      // Tanpa kode tiket, hanya muat tiket PSB OPEN milik teknisi yang sedang membuka (tidak boleh mengambil tiket milik teknisi lain)
       const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) || null;
-      const tgUserId = String(p.get('tg_id') || tgUser?.id || '').trim();
+      let tgUserId = String(p.get('tg_id') || tgUser?.id || '').trim();
+      if (!tgUserId) {
+        try {
+          const initDataRaw = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || hp.get('tgWebAppData') || '';
+          if (initDataRaw) {
+            const uStr = new URLSearchParams(initDataRaw).get('user');
+            if (uStr) tgUserId = String(JSON.parse(uStr)?.id || '').trim();
+          }
+        } catch(e) {}
+      }
 
       if (tgUserId) {
         try {
           const { data: setRow } = await window.sb.from('app_settings').select('setting_value').eq('setting_key', 'tech_chat_ids').maybeSingle();
-          let techName = null;
+          const matchedNames = [];
           if (setRow && setRow.setting_value) {
             const map = typeof setRow.setting_value === 'string' ? JSON.parse(setRow.setting_value) : setRow.setting_value;
             for (const [tName, cId] of Object.entries(map)) {
               if (String(cId).trim() === tgUserId) {
-                techName = tName;
-                break;
+                matchedNames.push(tName.trim().toLowerCase());
               }
             }
           }
 
-          if (techName) {
+          if (matchedNames.length > 0) {
             const { data: techTickets } = await window.sb
               .from('tickets')
               .select('*')
@@ -2139,33 +2167,23 @@ async function loadTicketAndInit() {
 
             if (techTickets && techTickets.length > 0) {
               ticket = techTickets.find(t => {
-                const techs = Array.isArray(t.technicians) ? t.technicians : (typeof t.technicians === 'string' ? JSON.parse(t.technicians || '[]') : []);
-                return techs.includes(techName);
-              }) || techTickets[0];
+                let techs = t.technicians || [];
+                if (typeof techs === 'string') {
+                  try { techs = JSON.parse(techs || '[]'); } catch(e) { techs = [techs]; }
+                }
+                if (!Array.isArray(techs)) techs = [];
+                return techs.some(tn => matchedNames.includes(String(tn).trim().toLowerCase()));
+              }) || null;
             }
           }
         } catch(e) {}
       }
 
       if (!ticket) {
-        const { data: latestOpen } = await window.sb
-          .from('tickets')
-          .select('*')
-          .eq('jenistiket', 'PSB')
-          .eq('status', 'open')
-          .order('createdAt', { ascending: false })
-          .limit(1);
-
-        if (latestOpen && latestOpen.length > 0) {
-          ticket = latestOpen[0];
-        }
-      }
-
-      if (!ticket) {
-        throw new Error('Tidak ada tiket PSB berstatus OPEN yang aktif di database.');
+        throw new Error('Kode tiket tidak ditemukan pada link yang dibuka. Silakan buka langsung melalui tombol order tiket PSB.');
       }
     } else {
-      // 2. Cari di Supabase persis berdasarkan ID tiket (UUID atau kode tiket)
+      // 2. Cari di Supabase persis berdasarkan ID tiket unik (UUID atau kode tiket)
       const cleanId = String(rawTicketId).trim();
       const withDashes = cleanId.replace(/_/g, '-');
       const withUnderscores = cleanId.replace(/[-\/]/g, '_');
@@ -2188,14 +2206,15 @@ async function loadTicketAndInit() {
         ticket = rows[0];
       }
 
-      if (!ticket) {
-        const { data: fuzzyRows } = await window.sb
+      // Fallback hanya pola exact-length (tanpa wildcard % di depan/belakang agar tidak tertukar tiket lain)
+      if (!ticket && !isUUID) {
+        const { data: exactPatternRows } = await window.sb
           .from('tickets')
           .select('*')
-          .ilike('ticketid', `%${cleanId}%`)
+          .ilike('ticketid', cleanId)
           .limit(1);
-        if (fuzzyRows && fuzzyRows.length > 0) {
-          ticket = fuzzyRows[0];
+        if (exactPatternRows && exactPatternRows.length > 0) {
+          ticket = exactPatternRows[0];
         }
       }
 

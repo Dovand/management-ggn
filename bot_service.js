@@ -84,22 +84,33 @@ async function handleMessage(msg) {
     const ticketIdSlash = param.replace(/_/g, '/');
     console.log(`User ${fromName} (${fromId}) requesting ticket: ${param}`);
 
-    // Ambil data tiket dari Supabase
+    // Ambil data tiket dari Supabase (prioritaskan exact match berdasarkan ID unik terlebih dahulu)
     let ticket = null;
     const isUUID = /^[0-9a-f]{8}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{4}[-_][0-9a-f]{12}$/i.test(param);
-    let orFilter = `ticketid.eq.${param},ticketid.eq.${ticketIdNorm},ticketid.eq.${ticketIdSlash},ticketid.ilike.%${param}%,ticketid.ilike.%${ticketIdNorm}%,ticketid.ilike.%${ticketIdSlash}%`;
+    let exactFilter = `ticketid.eq.${param},ticketid.eq.${ticketIdNorm},ticketid.eq.${ticketIdSlash}`;
     if (isUUID) {
-      orFilter += `,id.eq.${param.replace(/_/g, '-')}`;
+      exactFilter += `,id.eq.${param.replace(/_/g, '-')}`;
     }
 
-    const { data: ticketsData, error: tErr } = await sb
+    const { data: ticketsData } = await sb
       .from('tickets')
       .select('*')
-      .or(orFilter)
+      .or(exactFilter)
       .limit(1);
 
     if (ticketsData && ticketsData.length > 0) {
       ticket = ticketsData[0];
+    }
+
+    if (!ticket && !isUUID) {
+      const { data: patternData } = await sb
+        .from('tickets')
+        .select('*')
+        .ilike('ticketid', param)
+        .limit(1);
+      if (patternData && patternData.length > 0) {
+        ticket = patternData[0];
+      }
     }
 
     if (!ticket) {
@@ -139,10 +150,18 @@ async function handleMessage(msg) {
       techChatMap = typeof setRow.setting_value === 'string' ? JSON.parse(setRow.setting_value) : setRow.setting_value;
     }
 
-    // Verifikasi apakah fromId adalah salah satu teknisi tiket ini
+    // Verifikasi apakah fromId adalah salah satu teknisi tiket ini (case-insensitive)
+    const techChatMapLower = {};
+    for (const [k, v] of Object.entries(techChatMap || {})) {
+      const cleanKey = String(k || '').trim().toLowerCase();
+      if (cleanKey && v !== undefined && v !== null && String(v).trim()) {
+        techChatMapLower[cleanKey] = String(v).trim();
+      }
+    }
     let matchedTech = null;
     for (const tName of assignedTechs) {
-      const regId = String(techChatMap[tName] || techChatMap[tName.trim()] || '').trim();
+      const cleanTech = String(tName || '').trim();
+      const regId = String(techChatMap[tName] || techChatMap[cleanTech] || techChatMapLower[cleanTech.toLowerCase()] || '').trim();
       if (regId && regId === fromId) {
         matchedTech = tName;
         break;
