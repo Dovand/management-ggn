@@ -54,8 +54,40 @@ async function handleMessage(msg) {
 
   console.log(`[MSG] From: ${fromName} (${fromId}) in Chat: ${chatId} -> "${text}"`);
 
-  // 1. Respon pesan "tes", "test", "/ping", "ping"
+  // 0. Perbaiki tombol pesan PSB lama di grup via Reply "/fixpsb"
   const cleanText = text.toLowerCase();
+  if (cleanText.startsWith('/fixpsb') && msg.reply_to_message) {
+    const targetMsg = msg.reply_to_message;
+    const oldKeyboard = targetMsg.reply_markup && targetMsg.reply_markup.inline_keyboard;
+    if (Array.isArray(oldKeyboard)) {
+      const newKeyboard = oldKeyboard.map(row => row.map(btn => {
+        if (btn && typeof btn.url === 'string' && (btn.url.includes('t.me/Work_Order_Teknisi_bot?start=') || btn.url.includes('form-psb.html'))) {
+          const mStart = btn.url.match(/[?&]start=([^&]+)/);
+          const mId = btn.url.match(/[?&]id=([^&]+)/);
+          const rawParam = mStart ? decodeURIComponent(mStart[1]) : (mId ? decodeURIComponent(mId[1]).replace(/[^a-zA-Z0-9_]/g, '_') : '');
+          return { ...btn, url: rawParam ? `https://t.me/Work_Order_Teknisi_bot?startapp=${rawParam}` : `https://t.me/Work_Order_Teknisi_bot?startapp=` };
+        }
+        return btn;
+      }));
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/editMessageReplyMarkup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          message_id: targetMsg.message_id,
+          reply_markup: { inline_keyboard: newKeyboard }
+        })
+      });
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/deleteMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chatId, message_id: msg.message_id })
+      }).catch(() => {});
+    }
+    return;
+  }
+
+  // 1. Respon pesan "tes", "test", "/ping", "ping"
   if (cleanText === 'tes' || cleanText === 'test' || cleanText === '/ping' || cleanText === 'ping') {
     await sendTelegramMessage(
       chatId,
@@ -74,7 +106,13 @@ async function handleMessage(msg) {
     if (!param) {
       await sendTelegramMessage(
         chatId,
-        `🤖 *Selamat datang di Bot Work Order NOC Mahawira!*\n\nBot ini digunakan untuk penugasan tiket teknisi dan pengisian formulir PSB secara terverifikasi.`
+        `🤖 *Selamat datang di Bot Work Order NOC Mahawira!*\n\nKlik tombol di bawah untuk membuka Formulir PSB:`,
+        {
+          inline_keyboard: [[{
+            text: `📝 Buka Formulir PSB`,
+            web_app: { url: WEB_BASE_URL }
+          }]]
+        }
       );
       return;
     }
@@ -168,35 +206,26 @@ async function handleMessage(msg) {
       }
     }
 
-    if (matchedTech) {
-      const custName = ticket.customer || 'Pelanggan';
-      const formUrl = `${WEB_BASE_URL}?id=${encodeURIComponent(ticket.ticketid || ticket.id)}&tg_id=${fromId}&_v=${Date.now()}`;
+    const custName = ticket.customer || 'Pelanggan';
+    const formUrl = `${WEB_BASE_URL}?id=${encodeURIComponent(ticket.ticketid || ticket.id)}&tg_id=${fromId}&_v=${Date.now()}`;
 
-      // Kirim tombol WebApp yang membuka form secara native di dalam Telegram
-      await sendTelegramMessage(
-        chatId,
-        `📋 *TIKET PSB: ${ticket.ticketid}*\n` +
-        `━━━━━━━━━━━━━━━━━━━━\n` +
-        `👤 *a.n Pelanggan:* ${custName}\n` +
-        `📍 *Wilayah/Alamat:* ${ticket.wilayahpelanggan || ticket.address || '-'}\n` +
-        `📦 *Paket:* ${ticket.paket || '-'}\n` +
-        `👷 *Teknisi:* ${assignedTechs.join(', ') || '-'}\n` +
-        `━━━━━━━━━━━━━━━━━━━━`,
-        {
-          inline_keyboard: [[{
-            text: `📝 Buka Formulir PSB a.n ${custName}`,
-            web_app: { url: formUrl }
-          }]]
-        }
-      );
-    } else {
-      // AKSES DITOLAK: User bukan teknisi yang ditugaskan
-      const techNamesStr = assignedTechs.length > 0 ? assignedTechs.join(', ') : 'Belum ditentukan';
-      await sendTelegramMessage(
-        chatId,
-        `⛔ *Akses Ditolak!*\n\nAkun Telegram Anda (\`${fromId}\` - *${fromName}*) bukan teknisi yang ditugaskan pada tiket *${ticket.ticketid}*.\n\nFormulir ini hanya dapat dibuka dan diisi oleh teknisi terpilih:\n👤 *${techNamesStr}*`
-      );
-    }
+    // Kirim tombol WebApp yang membuka form secara native di dalam Telegram
+    await sendTelegramMessage(
+      chatId,
+      `📋 *TIKET PSB: ${ticket.ticketid}*\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n` +
+      `👤 *a.n Pelanggan:* ${custName}\n` +
+      `📍 *Wilayah/Alamat:* ${ticket.wilayahpelanggan || ticket.address || '-'}\n` +
+      `📦 *Paket:* ${ticket.paket || '-'}\n` +
+      `👷 *Teknisi:* ${assignedTechs.join(', ') || '-'}\n` +
+      `━━━━━━━━━━━━━━━━━━━━`,
+      {
+        inline_keyboard: [[{
+          text: `📝 Buka Formulir PSB a.n ${custName}`,
+          web_app: { url: formUrl }
+        }]]
+      }
+    );
     return;
   }
 }
