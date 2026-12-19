@@ -2122,9 +2122,14 @@ async function loadTicketAndInit() {
     }
 
     // Safe decode jika parameter ter-URL-encode
+    let isMapRedirect = false;
     if (rawTicketId) {
       try { rawTicketId = decodeURIComponent(rawTicketId); } catch(e) {}
       rawTicketId = String(rawTicketId).trim();
+      if (/^MAP_/i.test(rawTicketId)) {
+        isMapRedirect = true;
+        rawTicketId = rawTicketId.replace(/^MAP_/i, '').trim();
+      }
     }
 
     let ticket = null;
@@ -2221,6 +2226,22 @@ async function loadTicketAndInit() {
       if (!ticket) {
         throw new Error(`Tiket dengan kode/ID "${rawTicketId}" tidak ditemukan di database.`);
       }
+    }
+
+    if (isMapRedirect) {
+      const rawLoc = String(ticket.taging_lokasi || '').trim();
+      const clean = rawLoc.replace(/[^\d.,\- ]/g, '').trim();
+      const parts = clean.split(/[,\s]+/).map(Number).filter(n => !isNaN(n));
+      const dispId = ticket.ticketid || ticket.id || '';
+      const dispName = ticket.customer || 'Pelanggan';
+      let mapUrl = `index.html?view=map&search=${encodeURIComponent(dispName || dispId)}`;
+      if (parts.length >= 2) {
+        let pLat = parts[0], pLng = parts[1];
+        if (pLat > 90 && pLng < 0) { const tmp = pLat; pLat = pLng; pLng = tmp; }
+        mapUrl = `index.html?view=map&lat=${pLat}&lng=${pLng}&id=${encodeURIComponent(dispId)}&name=${encodeURIComponent(dispName)}`;
+      }
+      window.location.replace(mapUrl);
+      return;
     }
 
     globalTicket = ticket;

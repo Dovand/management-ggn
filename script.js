@@ -17490,7 +17490,7 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
                     }],
                     [{
                         text: `📍 Lihat Map Pelanggan`,
-                        url: mapMiniAppUrl
+                        url: `https://t.me/Work_Order_Teknisi_bot?startapp=MAP_${ticketParam}`
                     }]
                 ]
             };
@@ -22459,6 +22459,499 @@ window.closeModemDiagnoseModal = closeModemDiagnoseModal;
 window.refreshModemDiagnose = refreshModemDiagnose;
 window.toggleLiveTrafficStream = toggleLiveTrafficStream;
 window.initLiveTrafficChart = initLiveTrafficChart;
+
+// ============================================================================
+// IMPORT & AUTO-DIFF LIST GANGGUAN WA
+// ============================================================================
+let _waParsedRows = [];
+let _waPelangganCache = null;
+
+const WA_WILAYAH_ALIASES = {
+    'kbg': 'KBG',
+    'kebonagung': 'KBG',
+    'kebon agung': 'KBG',
+    'wnj': 'WNJ',
+    'wonorejo': 'WNJ',
+    'rdg': 'RDG',
+    'randuagung': 'RDG',
+    'pdsari': 'PDSARI',
+    'pandansari': 'PDSARI',
+    'pandan sari': 'PDSARI',
+    'kebonan': 'KEBONAN',
+    'psb': 'PSB'
+};
+
+function normalizeWaText(str) {
+    return String(str || '')
+        .toLowerCase()
+        .replace(/[*_`~]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function normalizeWaName(str) {
+    return normalizeWaText(str).replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeWaWilayah(raw) {
+    const clean = normalizeWaText(raw).replace(/[:\-]/g, '').trim();
+    if (!clean) return '-';
+    return WA_WILAYAH_ALIASES[clean] || clean.toUpperCase();
+}
+
+function parseWaLineItem(rawItem) {
+    let text = String(rawItem || '').trim();
+    const notes = [];
+    text = text.replace(/\(([^)]+)\)/g, (_, inner) => {
+        const t = inner.trim();
+        if (t) notes.push(t);
+        return ' ';
+    }).replace(/\s+/g, ' ').trim();
+
+    const kwRegex = /\b(jaringan|wifi|wi-fi|tidak\s+bisa|ga\s+bisa|gak\s+bisa|gk\s+bisa|tdk\s+bisa|off|mati|lemot|lambat|tidak\s+stabil|ga\s+stabil|putus|los|merah|kalo|kalau|minta|konfirmasi|mau\s+cabut|cabut|kabel|modem|router|ont|reset|ganti)\b/i;
+    const match = text.match(kwRegex);
+
+    let nama = text;
+    let keluhanParts = [];
+    if (match && match.index > 0) {
+        nama = text.slice(0, match.index).trim();
+        const rest = text.slice(match.index).trim();
+        if (rest) keluhanParts.push(rest);
+    }
+
+    if (notes.length > 0) {
+        keluhanParts.push(notes.join(', '));
+    }
+
+    nama = nama.replace(/^[\-\–\—\.\s]+|[\-\–\—\.\s]+$/g, '').trim();
+    const keluhan = keluhanParts.length > 0 ? keluhanParts.join(' - ') : 'Belum ada keterangan';
+    return { nama, keluhan };
+}
+
+async function ensureWaPelangganCache(forceRefresh = false) {
+    if (_waPelangganCache !== null && !forceRefresh) return _waPelangganCache;
+    const allRows = [];
+    try {
+        if (window.sb) {
+            let from = 0;
+            const pageSize = 1000;
+            while (true) {
+                const { data, error } = await window.sb
+                    .from('pelanggan')
+                    .select('id_pelanggan, nama, no_hp, alamat, odp, taging_lokasi')
+                    .range(from, from + pageSize - 1);
+                if (error) throw error;
+                if (!data || data.length === 0) break;
+                for (const p of data) {
+                    allRows.push({
+                        ...p,
+                        cleanNama: extractCustomerName(p.nama, p.id_pelanggan),
+                        cleanId: extractCustomerId(p.id_pelanggan, p.nama)
+                    });
+                }
+                if (data.length < pageSize) break;
+                from += pageSize;
+            }
+        }
+    } catch (e) {
+        console.warn('Gagal load cache pelanggan untuk WA import:', e);
+    }
+    _waPelangganCache = allRows;
+    return _waPelangganCache;
+}
+
+function findWaPelangganCandidates(nama, wilayah, pelList) {
+    const target = normalizeWaName(nama);
+    if (!target || !pelList || pelList.length === 0) {
+        return { exact: null, candidates: [] };
+    }
+
+    // 1. Exact full-name match
+    const exactMatches = pelList.filter(p => normalizeWaName(p.cleanNama) === target);
+    if (exactMatches.length === 1) {
+        return { exact: exactMatches[0], candidates: exactMatches };
+    }
+    if (exactMatches.length > 1) {
+        const wNorm = normalizeWaText(wilayah);
+        const byWilayah = exactMatches.find(p =>
+            normalizeWaText(p.alamat).includes(wNorm) || normalizeWaText(p.odp).includes(wNorm)
+        );
+        return { exact: byWilayah || null, candidates: exactMatches };
+    }
+
+    // 2. Word-boundary match (jangan cocokkan "hari" ke "suhari")
+    const targetWords = target.split(' ').filter(w => w.length >= 3);
+    if (targetWords.length === 0) {
+        return { exact: null, candidates: [] };
+    }
+
+    const wordMatches = pelList.filter(p => {
+        const pWords = normalizeWaName(p.cleanNama).split(' ');
+        return targetWords.every(tw => pWords.includes(tw));
+    }).slice(0, 15);
+
+    return { exact: null, candidates: wordMatches };
+}
+
+function findExistingWaTicket(nama, kodePelanggan, activeTickets) {
+    const targetName = normalizeWaName(nama);
+    const list = activeTickets || tickets || [];
+
+    return list.find(t => {
+        const st = String(t.status || '').toLowerCase();
+        if (st !== 'open' && st !== 'pending') return false;
+
+        const tKode = extractCustomerId(t.kodePelanggan, t.customer);
+        if (kodePelanggan && kodePelanggan !== '-' && tKode !== '-' && tKode === String(kodePelanggan).trim()) {
+            return true;
+        }
+        const tName = normalizeWaName(extractCustomerName(t.customer, t.kodePelanggan));
+        return Boolean(tName && targetName && tName === targetName);
+    }) || null;
+}
+
+async function fetchActiveTicketsForDiff() {
+    try {
+        if (window.sb) {
+            const { data, error } = await window.sb
+                .from('tickets')
+                .select('ticketid, customer, kodePelanggan, jenisgangguan, status, createdAt')
+                .in('status', ['open', 'pending']);
+            if (!error && Array.isArray(data)) {
+                return data;
+            }
+        }
+    } catch (e) {
+        console.warn('Gagal fetch tiket aktif untuk diff, fallback ke memori:', e);
+    }
+    return tickets || [];
+}
+
+async function openWaImportModal() {
+    const modal = document.getElementById('waImportModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    document.getElementById('waPreviewWrap').style.display = 'none';
+    document.getElementById('btnSaveWaImport').style.display = 'none';
+    document.getElementById('waParseSummary').textContent = '';
+    ensureWaPelangganCache(true);
+}
+
+function closeWaImportModal() {
+    const modal = document.getElementById('waImportModal');
+    if (modal) modal.style.display = 'none';
+}
+
+async function parseWaChatInput() {
+    const raw = (document.getElementById('waRawInput')?.value || '').trim();
+    if (!raw) {
+        notif('Paste chat WA terlebih dahulu', 'warning');
+        return;
+    }
+
+    const summaryEl = document.getElementById('waParseSummary');
+    if (summaryEl) summaryEl.textContent = 'Memuat data DB & menganalisis...';
+
+    const [pelList, activeTickets] = await Promise.all([
+        ensureWaPelangganCache(),
+        fetchActiveTicketsForDiff()
+    ]);
+
+    const lines = raw.split(/\r?\n/);
+    let currentWilayah = '-';
+    let currentJenis = 'GGN';
+    const parsed = [];
+    const seenInBatch = new Set();
+
+    for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        if (/^(list\s+gangguan|update\s+list|gangguan\s+baru|daftar\s+gangguan|nb\s*:|catatan\s*:)/i.test(line)) {
+            continue;
+        }
+
+        // Hanya proses baris bernomor/bullet yang jelas bagian dari list
+        const itemMatch = line.match(/^(?:\d+[\.\)]\s*|[\-\•]\s+)(.+)$/);
+        if (itemMatch) {
+            const { nama, keluhan } = parseWaLineItem(itemMatch[1]);
+            const normN = normalizeWaName(nama);
+            if (!normN || normN.length < 2) continue;
+
+            // Cegah duplikat di dalam paste yang sama
+            const batchKey = currentJenis + '|' + normN;
+            if (seenInBatch.has(batchKey)) continue;
+            seenInBatch.add(batchKey);
+
+            const { exact, candidates } = findWaPelangganCandidates(nama, currentWilayah, pelList);
+            const pel = exact;
+            const kodePel = pel && pel.cleanId && pel.cleanId !== '-' ? pel.cleanId : '-';
+            const existing = findExistingWaTicket(nama, kodePel, activeTickets);
+
+            let diffStatus = 'BARU';
+            let checked = true;
+            if (existing) {
+                const oldDesc = normalizeWaText(existing.jenisgangguan);
+                const newDesc = normalizeWaText(keluhan);
+                const isOldEmpty = !oldDesc || oldDesc === '-' || oldDesc === 'belum ada keterangan';
+                const isNewReal = newDesc && newDesc !== 'belum ada keterangan';
+                if (isOldEmpty && isNewReal) {
+                    diffStatus = 'UPDATE';
+                    checked = true;
+                } else {
+                    diffStatus = 'SUDAH ADA';
+                    checked = false;
+                }
+            }
+
+            parsed.push({
+                checked,
+                diffStatus,
+                existingTicketId: existing ? existing.ticketid : null,
+                jenisTiket: currentJenis,
+                wilayah: currentWilayah,
+                nama: nama,
+                keluhan,
+                kodePelanggan: kodePel,
+                odp: pel && pel.odp && pel.odp !== '-' ? pel.odp : currentWilayah,
+                noHp: pel && pel.no_hp ? pel.no_hp : '-',
+                alamat: pel && pel.alamat ? pel.alamat : null,
+                tagingLokasi: pel && pel.taging_lokasi ? pel.taging_lokasi : '-',
+                matchedPel: Boolean(pel),
+                candidates: candidates || []
+            });
+            continue;
+        }
+
+        // Header wilayah (*Kbg*, *Wnj*, *PSB*, atau baris pendek non-kalimat)
+        const starMatch = line.match(/^\*(.+)\*$/);
+        const headerText = starMatch ? starMatch[1] : (line.length <= 20 && !/[.,!?]/.test(line) ? line : '');
+        if (headerText) {
+            const normW = normalizeWaWilayah(headerText);
+            if (normW === 'PSB') {
+                currentJenis = 'PSB';
+                currentWilayah = 'PSB';
+            } else {
+                currentJenis = 'GGN';
+                currentWilayah = normW;
+            }
+        }
+    }
+
+    _waParsedRows = parsed;
+    _waActiveTicketsCache = activeTickets;
+    renderWaPreviewTable();
+}
+
+let _waActiveTicketsCache = [];
+
+function onWaCandidateSelect(rowIdx, candIdxStr) {
+    const row = _waParsedRows[rowIdx];
+    if (!row) return;
+    if (candIdxStr === '') {
+        row.kodePelanggan = '-';
+        row.odp = row.wilayah;
+        row.noHp = '-';
+        row.alamat = null;
+        row.tagingLokasi = '-';
+        row.matchedPel = false;
+    } else {
+        const cand = row.candidates[parseInt(candIdxStr, 10)];
+        if (cand) {
+            row.kodePelanggan = cand.cleanId || '-';
+            row.odp = cand.odp && cand.odp !== '-' ? cand.odp : row.wilayah;
+            row.noHp = cand.no_hp || '-';
+            row.alamat = cand.alamat || null;
+            row.tagingLokasi = cand.taging_lokasi || '-';
+            row.matchedPel = true;
+        }
+    }
+    // Re-cek diff setelah ID pelanggan dipilih
+    const existing = findExistingWaTicket(row.nama, row.kodePelanggan, _waActiveTicketsCache);
+    if (existing) {
+        row.existingTicketId = existing.ticketid;
+        const oldDesc = normalizeWaText(existing.jenisgangguan);
+        const newDesc = normalizeWaText(row.keluhan);
+        const isOldEmpty = !oldDesc || oldDesc === '-' || oldDesc === 'belum ada keterangan';
+        const isNewReal = newDesc && newDesc !== 'belum ada keterangan';
+        row.diffStatus = (isOldEmpty && isNewReal) ? 'UPDATE' : 'SUDAH ADA';
+        row.checked = row.diffStatus === 'UPDATE';
+    } else {
+        row.existingTicketId = null;
+        row.diffStatus = 'BARU';
+        row.checked = true;
+    }
+    renderWaPreviewTable();
+}
+
+function renderWaPreviewTable() {
+    const wrap = document.getElementById('waPreviewWrap');
+    const tbody = document.getElementById('waPreviewBody');
+    const summaryEl = document.getElementById('waParseSummary');
+    const saveBtn = document.getElementById('btnSaveWaImport');
+    if (!wrap || !tbody) return;
+
+    if (_waParsedRows.length === 0) {
+        wrap.style.display = 'none';
+        if (saveBtn) saveBtn.style.display = 'none';
+        if (summaryEl) summaryEl.textContent = 'Tidak ada item gangguan yang terdeteksi.';
+        return;
+    }
+
+    let countBaru = 0, countUpdate = 0, countDup = 0;
+    const rowsHtml = [];
+
+    _waParsedRows.forEach((row, idx) => {
+        if (row.diffStatus === 'BARU') countBaru++;
+        else if (row.diffStatus === 'UPDATE') countUpdate++;
+        else countDup++;
+
+        const badgeStyle = row.diffStatus === 'BARU'
+            ? 'background:#dcfce7;color:#166534;'
+            : (row.diffStatus === 'UPDATE' ? 'background:#fef9c3;color:#854d0e;' : 'background:#f1f5f9;color:#64748b;');
+
+        let dbColHtml = '';
+        if (row.candidates && row.candidates.length > 0) {
+            const opts = row.candidates.map((c, cIdx) => {
+                const isSel = row.matchedPel && row.kodePelanggan === (c.cleanId || '-');
+                return `<option value="${cIdx}" ${isSel ? 'selected' : ''}>${sanitize(c.cleanId)} - ${sanitize(c.cleanNama)} (${sanitize(c.odp || '-')})</option>`;
+            }).join('');
+            dbColHtml = `<select onchange="onWaCandidateSelect(${idx}, this.value)" style="max-width:210px;padding:3px 6px;border:1px solid ${row.matchedPel ? '#16a34a' : '#f59e0b'};border-radius:6px;font-size:11px;">
+                <option value="">-- Pilih / Pakai '-' --</option>
+                ${opts}
+            </select>`;
+        } else {
+            dbColHtml = `<span style="color:#b45309;">⚠️ Tidak ada di DB</span>`;
+        }
+
+        const isDup = row.diffStatus === 'SUDAH ADA';
+        rowsHtml.push(`<tr style="border-top:1px solid #e2e8f0;${isDup ? 'opacity:0.55;background:#f8fafc;' : ''}">
+            <td style="padding:7px;text-align:center;"><input type="checkbox" ${row.checked ? 'checked' : ''} ${isDup ? 'disabled' : ''} onchange="_waParsedRows[${idx}].checked=this.checked"></td>
+            <td style="padding:7px;"><span style="padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;${badgeStyle}">${row.diffStatus}${isDup && row.existingTicketId ? ' (' + sanitize(row.existingTicketId) + ')' : ''}</span></td>
+            <td style="padding:7px;">
+                <select onchange="_waParsedRows[${idx}].jenisTiket=this.value" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11px;">
+                    <option value="GGN" ${row.jenisTiket === 'GGN' ? 'selected' : ''}>GGN</option>
+                    <option value="PSB" ${row.jenisTiket === 'PSB' ? 'selected' : ''}>PSB</option>
+                </select>
+            </td>
+            <td style="padding:7px;"><input type="text" value="${sanitize(row.wilayah)}" onchange="_waParsedRows[${idx}].wilayah=this.value" style="width:80px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></td>
+            <td style="padding:7px;"><input type="text" value="${sanitize(row.nama)}" onchange="_waParsedRows[${idx}].nama=this.value" style="width:135px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:600;"></td>
+            <td style="padding:7px;"><input type="text" value="${sanitize(row.keluhan)}" onchange="_waParsedRows[${idx}].keluhan=this.value" style="width:205px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></td>
+            <td style="padding:7px;font-size:11px;">${dbColHtml}</td>
+        </tr>`);
+    });
+
+    tbody.innerHTML = rowsHtml.join('');
+    wrap.style.display = 'block';
+    if (saveBtn) saveBtn.style.display = (countBaru + countUpdate > 0) ? 'inline-block' : 'none';
+    if (summaryEl) {
+        summaryEl.innerHTML = `Total di list: <b>${_waParsedRows.length}</b> &bull; <span style="color:#16a34a;">Baru: ${countBaru}</span> &bull; <span style="color:#ca8a04;">Update: ${countUpdate}</span> &bull; <span style="color:#64748b;">Sudah Ada (terkunci): ${countDup}</span>`;
+    }
+}
+
+function toggleAllWaRows(checked) {
+    _waParsedRows.forEach(r => {
+        if (r.diffStatus !== 'SUDAH ADA') {
+            r.checked = checked;
+        }
+    });
+    renderWaPreviewTable();
+}
+
+async function saveWaImportedTickets() {
+    const selected = _waParsedRows.filter(r => r.checked && r.diffStatus !== 'SUDAH ADA');
+    if (selected.length === 0) {
+        notif('Tidak ada baris baru/update yang dipilih untuk disimpan', 'warning');
+        return;
+    }
+    if (!window.sb) {
+        notif('Koneksi Supabase belum siap', 'error');
+        return;
+    }
+
+    const btn = document.getElementById('btnSaveWaImport');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+
+    try {
+        const toInsert = selected.filter(r => r.diffStatus !== 'UPDATE');
+        const toUpdate = selected.filter(r => r.diffStatus === 'UPDATE' && r.existingTicketId);
+
+        const seqMap = {};
+        for (const row of toInsert) {
+            if (!seqMap[row.jenisTiket]) {
+                const sampleId = await generateTicketId(row.jenisTiket);
+                const parts = sampleId.split('-');
+                const num = parseInt(parts[parts.length - 1], 10) || 1;
+                seqMap[row.jenisTiket] = {
+                    prefix: parts.slice(0, -1).join('-'),
+                    nextNum: num
+                };
+            }
+        }
+
+        const nowIso = new Date().toISOString();
+        const insertPayloads = toInsert.map(row => {
+            const seq = seqMap[row.jenisTiket];
+            const ticketId = seq.prefix + '-' + String(seq.nextNum++).padStart(3, '0');
+            return {
+                ticketid: ticketId,
+                customer: row.nama,
+                duration: 24,
+                jenisgangguan: row.keluhan || 'Belum ada keterangan',
+                technicians: [],
+                status: 'open',
+                createdAt: nowIso,
+                ttr: 0,
+                pendingnote: null,
+                closeticket: null,
+                closedAt: null,
+                keterangan: 'Import WA',
+                jenisperbaikan: null,
+                jenistiket: row.jenisTiket,
+                no_tlp: row.noHp || '-',
+                odp_terimbas: '-',
+                odppelanggan: row.odp || row.wilayah || '-',
+                wilayahpelanggan: row.wilayah || '-',
+                alamat: row.alamat || null,
+                kodePelanggan: row.kodePelanggan || '-',
+                taging_lokasi: row.tagingLokasi || '-',
+                taging_odp: '-',
+                imbas_gamas: null
+            };
+        });
+
+        if (insertPayloads.length > 0) {
+            const { error: insErr } = await window.sb.from('tickets').insert(insertPayloads);
+            if (insErr) throw insErr;
+        }
+
+        for (const upd of toUpdate) {
+            const { error: updErr } = await window.sb
+                .from('tickets')
+                .update({ jenisgangguan: upd.keluhan })
+                .eq('ticketid', upd.existingTicketId);
+            if (updErr) throw updErr;
+        }
+
+        notif(`✅ Berhasil: ${insertPayloads.length} tiket baru ditambahkan, ${toUpdate.length} tiket diupdate.`, 'success');
+        closeWaImportModal();
+        if (typeof refreshData === 'function') {
+            await refreshData();
+        }
+    } catch (e) {
+        console.error('Gagal import WA:', e);
+        notif('❌ Gagal menyimpan import WA: ' + (e.message || e), 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Simpan Terpilih'; }
+    }
+}
+
+window.openWaImportModal = openWaImportModal;
+window.closeWaImportModal = closeWaImportModal;
+window.parseWaChatInput = parseWaChatInput;
+window.onWaCandidateSelect = onWaCandidateSelect;
+window.toggleAllWaRows = toggleAllWaRows;
+window.saveWaImportedTickets = saveWaImportedTickets;
 
 
 
