@@ -1,4 +1,4 @@
-﻿
+
 let techs = [];
 let tickets = [];
 let timerInterval = null;
@@ -866,7 +866,7 @@ function formatNomorHp(phone) {
     return s || '-';
 }
 
-async function showTicketTemplate(ticketData) {
+async function showTicketTemplate(ticketData, skipFormReset = false) {
     const tiketId = ticketData.ticketid || '-';
     const customer = extractCustomerName(ticketData.customer, ticketData.kodePelanggan);
     const kodePelanggan = extractCustomerId(ticketData.kodePelanggan, ticketData.customer);
@@ -1066,6 +1066,8 @@ async function showTicketTemplate(ticketData) {
             });
         }
 
+        if (skipFormReset) return;
+
         // ✅ RESET FORM SETELAH MODAL COPY DITUTUP
         document.getElementById('customer').value = '';
         document.getElementById('odpPelanggan').value = '';
@@ -1102,6 +1104,16 @@ async function showTicketTemplate(ticketData) {
             document.getElementById('kodePelanggan').value = newKode;
         });
     });
+}
+
+function openTicketTemplateById(ticketId) {
+    const ticket = tickets.find(t => t.id === ticketId);
+    if (!ticket) {
+        Swal.fire('Error', 'Tiket tidak ditemukan!', 'error');
+        return;
+    }
+    Swal.close();
+    setTimeout(() => showTicketTemplate(ticket, true), 50);
 }
 
 // ============================================================
@@ -3368,7 +3380,7 @@ async function renderPsb() {
             <td>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
                     ${techDisplay}
-                    ${(!isClosed || (function(){ try { const u = JSON.parse(localStorage.getItem('user_session') || '{}'); return u.role === 'admin' || u.username === 'admin'; } catch(e) { return false; } })()) ? `
+                    ${(!isClosed || (function () { try { const u = JSON.parse(localStorage.getItem('user_session') || '{}'); return u.role === 'admin' || u.username === 'admin'; } catch (e) { return false; } })()) ? `
                         <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" title="Ganti / Tambah Teknisi" style="padding:2px 6px;font-size:12px;"><i class="fas fa-exchange-alt" style="color:#2563eb;"></i></button>
                         <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); addTicketTech('${t.id}'); return false;" title="Tambah Teknisi" style="padding:2px 6px;font-size:12px;"><i class="fas fa-plus-circle" style="color:#16a34a;"></i></button>
                     ` : ''}
@@ -10577,10 +10589,10 @@ async function closeticket(docId) {
                     <select id="swalImbasGamasSelect" class="ctm-input">
                         <option value="">-- Pilih Tiket GAMAS --</option>
                         ${(window._gamasList || []).map(g => {
-                            const tgl = g.createdAt ? new Date(g.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
-                            const statusLabel = g.status === 'close' ? '✅' : '🔴';
-                            return `<option value="${g.ticketid}">${statusLabel} ${g.ticketid} — ${g.jenisgangguan || '-'} — ${tgl}</option>`;
-                        }).join('')}
+            const tgl = g.createdAt ? new Date(g.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+            const statusLabel = g.status === 'close' ? '✅' : '🔴';
+            return `<option value="${g.ticketid}">${statusLabel} ${g.ticketid} — ${g.jenisgangguan || '-'} — ${tgl}</option>`;
+        }).join('')}
                     </select>
                 </div>
             </div>
@@ -11500,7 +11512,7 @@ function renderTickets(data = null, page = 1) {
         <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
             ${techDisplay}
         </div>
-        ${(!isClosed || (function(){ try { const u = JSON.parse(localStorage.getItem('user_session') || '{}'); return u.role === 'admin' || u.username === 'admin'; } catch(e) { return false; } })()) ? `
+        ${(!isClosed || (function () { try { const u = JSON.parse(localStorage.getItem('user_session') || '{}'); return u.role === 'admin' || u.username === 'admin'; } catch (e) { return false; } })()) ? `
             <div style="display:flex;gap:4px;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editTicketTech('${t.id}'); return false;" title="Ganti Teknisi" style="padding:2px 6px;font-size:12px;">
                     <i class="fas fa-exchange-alt" style="color:#2563eb;"></i>
@@ -13536,10 +13548,10 @@ function goToTicket(ticketId) {
                         <div style="text-align:right;flex-shrink:0;">
                             <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.16);backdrop-filter:blur(8px);padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid rgba(255,255,255,0.28);letter-spacing:0.3px;">
                                 ${isOverdue
-                                    ? '⚠️ OVERDUE'
-                                    : (isPending
-                                        ? '⏸ PENDING'
-                                        : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:blink 1s infinite;"></span> OPEN')}
+                ? '⚠️ OVERDUE'
+                : (isPending
+                    ? '⏸ PENDING'
+                    : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:blink 1s infinite;"></span> OPEN')}
                             </div>
                             <div style="font-size:11px;opacity:0.82;font-weight:600;margin-top:7px;">
                                 <i class="far fa-clock" style="margin-right:3px;"></i> ${new Date(ticket.createdAt).toLocaleString('id-ID')}
@@ -13663,6 +13675,13 @@ function goToTicket(ticketId) {
                             Memuat data...
                         </div>
                     </div>` : ''}
+
+                    <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+                        <button type="button" onclick="event.stopPropagation(); openTicketTemplateById('${ticket.id}')"
+                            style="display:inline-flex;align-items:center;gap:7px;padding:8px 15px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;border:none;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.22);">
+                            <i class="fas fa-copy"></i> Copy Template Tiket
+                        </button>
+                    </div>
                 </div>
             </div>
         `,
@@ -14566,6 +14585,13 @@ function showTicketDetail(ticket) {
                             Memuat data...
                         </div>
                     </div>` : ''}
+
+                    <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+                        <button type="button" onclick="event.stopPropagation(); openTicketTemplateById('${ticket.id}')"
+                            style="display:inline-flex;align-items:center;gap:7px;padding:8px 15px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;border:none;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.22);">
+                            <i class="fas fa-copy"></i> Copy Template Tiket
+                        </button>
+                    </div>
                 </div>
             </div>
         `,
@@ -17460,7 +17486,7 @@ async function sendTelegramNotification(ticketData, jenisTiket) {
                 inline_keyboard: [
                     [{
                         text: `📝 Buka Formulir PSB a.n ${custName}`,
-                        url: `https://t.me/Work_Order_Teknisi_bot?start=${ticketParam}`
+                        url: baseFormUrl
                     }],
                     [{
                         text: `📍 Lihat Map Pelanggan`,
@@ -20752,14 +20778,14 @@ document.addEventListener('DOMContentLoaded', initFotoKtpAutoCropListener);
 // ============================================================
 // Otomatis deteksi akses dari HP / GitHub Pages (HTTPS) via Tailscale Funnel publik,
 // atau via direct port 7878 jika dibuka langsung di browser PC lokal.
-const isLocal = window.location.protocol === 'file:' || 
-                window.location.hostname === 'localhost' || 
-                window.location.hostname === '127.0.0.1' || 
-                window.location.hostname === '' || 
-                window.location.hostname.startsWith('192.168.') || 
-                window.location.hostname.startsWith('10.') || 
-                window.location.hostname.startsWith('172.') || 
-                window.location.hostname.endsWith('.local');
+const isLocal = window.location.protocol === 'file:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === '' ||
+    window.location.hostname.startsWith('192.168.') ||
+    window.location.hostname.startsWith('10.') ||
+    window.location.hostname.startsWith('172.') ||
+    window.location.hostname.endsWith('.local');
 
 const MODEM_API_BASE = (window.location.protocol === 'https:')
     ? 'https://noc-mahawira.tail6b7a38.ts.net'
