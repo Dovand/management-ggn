@@ -293,7 +293,7 @@ async function probeModemWeb(ip, routerCfg) {
           }
           if (tempMatch && tempMatch[1] !== '0') {
             const raw = parseFloat(tempMatch[1]);
-            tempC = `${(raw > 200 ? raw / 1000 : raw).toFixed(1)} °C`;
+            tempC = `${(raw > 200 ? raw / 1000 : raw).toFixed(1)} Â°C`;
           }
         }
       } catch (_) {}
@@ -384,7 +384,7 @@ async function probeModemTelnet(ip, routerCfg) {
         }
         if (tempM) {
           const raw = parseFloat(tempM[1]);
-          tempC = `${(raw / 1000).toFixed(1)} °C`;
+          tempC = `${(raw / 1000).toFixed(1)} Â°C`;
         }
         if (voltM) {
           const raw = parseFloat(voltM[1]);
@@ -421,7 +421,7 @@ async function probeModemTelnet(ip, routerCfg) {
 
 // Master Sweep Function
 async function sweepAll() {
-  console.log('🚀 MEMULAI SWEEP MENYELURUH SELURUH MODEM PELANGGAN AKTIF...');
+  console.log('ðŸš€ MEMULAI SWEEP MENYELURUH SELURUH MODEM PELANGGAN AKTIF...');
   const cachePath = path.join(__dirname, 'data', 'modem_clients_cache.json');
   const historyPath = path.join(__dirname, 'data', 'modem_optical_history.json');
 
@@ -438,7 +438,7 @@ async function sweepAll() {
 
   // Filter only active clients with valid IP addresses
   const activeClients = clients.filter(c => c.is_active && c.ip_address && c.ip_address !== '-' && c.ip_address !== '0.0.0.0');
-  console.log(`📊 Ditemukan ${activeClients.length} klien aktif online dari total ${clients.length} pelanggan.`);
+  console.log(`ðŸ“Š Ditemukan ${activeClients.length} klien aktif online dari total ${clients.length} pelanggan.`);
 
   let probedCount = 0;
   let successCount = 0;
@@ -547,19 +547,19 @@ async function sweepAll() {
     }
   }
 
-  console.log(`⚡ Menjalankan ${CONCURRENCY} worker paralel...`);
+  console.log(`âš¡ Menjalankan ${CONCURRENCY} worker paralel...`);
   const workers = Array.from({ length: CONCURRENCY }, (_, i) => worker(i + 1));
   await Promise.all(workers);
 
   console.log(`\n=======================================================`);
-  console.log(`🎉 SWEEP SELESAI MENYELURUH!`);
+  console.log(`ðŸŽ‰ SWEEP SELESAI MENYELURUH!`);
   console.log(`Total Pelanggan Aktif Diperiksa: ${activeClients.length}`);
   console.log(`Berhasil Dibaca Fisik: ${successCount} (Web: ${webCount}, Telnet: ${telnetCount})`);
   console.log(`Menyimpan ke ${cachePath} dan ${historyPath}...`);
 
   fs.writeFileSync(cachePath, JSON.stringify(clients, null, 2));
   fs.writeFileSync(historyPath, JSON.stringify(opticalHistory, null, 2));
-  console.log(`✅ DATA DISIMPAN BERHASIL!`);
+  console.log(`âœ… DATA DISIMPAN BERHASIL!`);
 }
 
 sweepAll().catch(console.error);

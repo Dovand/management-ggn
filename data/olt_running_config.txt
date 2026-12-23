@@ -1,0 +1,5924 @@
+
+olt-DNS.NET#
+Building configuration...
+olleh
+timestamp_write: 06:41:56 12/02/2002
+config-version 2.1
+!
+crtv disable
+!
+load-balance disable
+!
+operator-mode NORMAL
+!
+system-forwarding-mode normal-mode
+!
+!
+!
+set-pnp enable
+add-rack rackno 1 racktype IEC19
+add-shelf rackno 1 shelfno 1 shelftype IEC_SHELF
+add-card rackno 1 shelfno 1 slotno 2 ETGO
+add-card rackno 1 shelfno 1 slotno 4 ETGO
+add-card rackno 1 shelfno 1 slotno 13 GTGO
+add-card rackno 1 shelfno 1 slotno 14 GTGO
+add-card rackno 1 shelfno 1 slotno 19 HUTQ
+add-card rackno 1 shelfno 1 slotno 20 HUTQ
+!
+ip tcp finwait-time 600 
+ip tcp queuemax 5 
+ip tcp synwait-time 30 
+ip tcp window-size 2144 
+!
+urpf log off 
+!
+!
+!
+!
+!
+mac aging-time 300
+mac monitor-period 10
+mac usage-threshold 70
+!
+eth-switch max-frame-length  1600
+port diaglog status-info disable
+!
+sdisk disable
+!
+auto-update backup disable
+auto-update activate disable
+file-server boot-server    ftp ipaddress 136.1.1.1   user scu password _Oa
+!
+!
+!
+!
+!
+gpon
+  profile tcont 100M type 1 fixed 100000
+  profile tcont ULO type 4 maximum 1000000
+  profile tcont ULO2 type 1 fixed 1000000
+  profile tcont dns type 1 fixed 100000
+  profile tcont BW100M type 4 maximum 102400
+!
+!
+gpon
+  onu profile ip ULO gateway 192.168.10.254 primary-dns 1.1.1.1 second-dns 8.8.8
+.8
+  onu profile vlan 300 tag-mode tag cvlan 300 pri 7
+  onu profile vlan vlan100 tag-mode tag cvlan 100 pri 7
+  onu profile vlan vlan200 tag-mode tag cvlan 200 pri 7
+  onu profile vlan vlan400 tag-mode tag cvlan 400 pri 7
+  onu profile vlan vlan500 tag-mode tag cvlan 500 pri 7
+  onu profile vlan ULO tag-mode tag cvlan 2025
+  onu profile vlan dns100 tag-mode tag cvlan 100 pri 7
+  onu profile vlan dns200 tag-mode tag cvlan 200 pri 7
+  onu profile vlan dns300 tag-mode tag cvlan 300 pri 7
+  onu profile vlan dns400 tag-mode tag cvlan 400 pri 7
+!
+!
+epon
+!
+!
+pon
+  onu-type ALL gpon
+  onu-type ZTE gpon
+  onu-type ZTE gpon max-tcont 8
+  onu-type ZTE gpon max-gemport 32
+  onu-type ZTE gpon max-switch-perslot 8
+  onu-type ZTE gpon max-flow-perswitch 8
+  onu-type ZTE gpon max-iphost 5
+  onu-type all gpon
+  onu-type ALL-ONT gpon description 4ETH,2POTS,WIFI
+  onu-type ALL-ONT gpon max-tcont 8
+  onu-type ALL-ONT gpon max-gemport 32
+  onu-type ALL-ONT gpon max-switch-perslot 32
+  onu-type ALL-ONT gpon max-flow-perswitch 8
+  onu-type ALL-ONT gpon max-iphost 8
+  onu-type ALL-EPON epon
+  onu-type OPEN_ZTE gpon
+  onu-type OPEN_ZTE gpon max-tcont 40
+  onu-type OPEN_ZTE gpon max-switch-perslot 32
+  onu-type OPEN_ZTE gpon max-flow-perswitch 200
+  onu-type OPEN_ZTE gpon max-iphost 5
+  onu-type ZTE-F609 gpon description 4ETH,2POTS,WIFI
+  onu-type ZTE-F609 gpon max-tcont 7
+  onu-type ZTE-F609 gpon max-gemport 32
+  onu-type ZTE-F609 gpon max-switch-perslot 8
+  onu-type ZTE-F609 gpon max-flow-perswitch 32
+  onu-type ZTE-F609 gpon max-iphost 5
+  onu-type ZTE-F609 gpon service-mgmt-via-non-omci wifi enable
+  onu-type ZTE-F660 gpon description 4ETH,1POTS,WIFI
+  onu-type ZTE-F660 gpon max-tcont 7
+  onu-type ZTE-F660 gpon max-gemport 32
+  onu-type ZTE-F660 gpon max-switch-perslot 8
+  onu-type ZTE-F660 gpon max-flow-perswitch 32
+  onu-type ZTE-F660 gpon max-iphost 5
+  onu-type ZTE-F660 gpon service-mgmt-via-non-omci wifi enable
+  onu-type ZTEG-F600 gpon description 4ETH
+  onu-type ZTEG-F600 gpon max-tcont 40
+  onu-type ZTEG-F600 gpon max-switch-perslot 32
+  onu-type ZTEG-F600 gpon max-flow-perswitch 200
+  onu-type ZTEG-F609 gpon description 4eth,2pots,4wifi
+  onu-type ZTEG-F609 gpon max-tcont 40
+  onu-type ZTEG-F609 gpon max-switch-perslot 32
+  onu-type ZTEG-F609 gpon max-flow-perswitch 200
+  onu-type ZTEG-F609 gpon max-iphost 5
+  onu-type ZTEG-F620 gpon description 4ETH,2POTS
+  onu-type ZTEG-F620 gpon max-tcont 40
+  onu-type ZTEG-F620 gpon max-switch-perslot 32
+  onu-type ZTEG-F620 gpon max-flow-perswitch 200
+  onu-type ZTEG-F625 gpon description 4ETH,2POTS,1CATV
+  onu-type ZTEG-F625 gpon max-tcont 40
+  onu-type ZTEG-F625 gpon max-switch-perslot 32
+  onu-type ZTEG-F625 gpon max-flow-perswitch 200
+  onu-type ZTEG-F627 gpon description 4ETH,2POTS
+  onu-type ZTEG-F660 gpon
+  onu-type ZTEG-F660 gpon max-tcont 40
+  onu-type ZTEG-F660 gpon max-switch-perslot 32
+  onu-type ZTEG-F660 gpon max-flow-perswitch 200
+  onu-type ZTEG-F660 gpon max-iphost 5
+  onu-type ZTEG-F670 gpon description 4ETH,2POTS,WIFI
+  onu-type ZTEG-F670 gpon max-switch-perslot 32
+  onu-type ZTEG-F670 gpon max-flow-perswitch 200
+  onu-type ZTEG-F670 gpon max-iphost 5
+  onu-type ZTEG-F820 gpon description 24ETH,32POTS
+  onu-type ZTEG-F820 gpon max-tcont 40
+  onu-type ZTEG-F820 gpon max-switch-perslot 32
+  onu-type ZTEG-F820 gpon max-flow-perswitch 200
+  onu-type ZTEG-F820 gpon max-iphost 3
+  onu-type ZTEG-MSAG gpon description 1ETH
+  onu-type ZTEG-MSAG gpon max-tcont 40
+  onu-type ZTEG-MSAG gpon max-switch-perslot 32
+  onu-type ZTEG-MSAG gpon max-flow-perswitch 200
+  onu-type OPEN_NOKIA gpon
+  onu-type OPEN_NOKIA gpon max-tcont 40
+  onu-type OPEN_NOKIA gpon max-switch-perslot 32
+  onu-type OPEN_NOKIA gpon max-flow-perswitch 200
+  onu-type OPEN_NOKIA gpon max-iphost 5
+  onu-type ZTEG-9806H gpon description 1ETH
+  onu-type ZTEG-9806H gpon max-tcont 40
+  onu-type ZTEG-9806H gpon max-switch-perslot 32
+  onu-type ZTEG-9806H gpon max-flow-perswitch 200
+  onu-type ZXA10-F660 gpon description 4ETH,2POTS,WIFI
+  onu-type ZXA10-F660 gpon max-tcont 7
+  onu-type ZXA10-F660 gpon max-gemport 32
+  onu-type ZXA10-F660 gpon max-switch-perslot 8
+  onu-type ZXA10-F660 gpon max-flow-perswitch 32
+  onu-type ZXA10-F660 gpon max-iphost 5
+  onu-type ZXA10-F660 gpon service-mgmt-via-non-omci wifi enable
+  onu-type OPEN_HUAWEI gpon
+  onu-type OPEN_HUAWEI gpon max-tcont 40
+  onu-type OPEN_HUAWEI gpon max-switch-perslot 32
+  onu-type OPEN_HUAWEI gpon max-flow-perswitch 200
+  onu-type OPEN_HUAWEI gpon max-iphost 5
+  onu-type HUAWEI-HG8245A gpon description 4ETH,2POTS,WIFI
+  onu-type HUAWEI-HG8245A gpon max-tcont 40
+  onu-type HUAWEI-HG8245A gpon max-switch-perslot 32
+  onu-type HUAWEI-HG8245A gpon max-flow-perswitch 200
+  onu-type HUAWEI-HG8245A gpon max-iphost 5
+  onu-type HUAWEI-HG8245U gpon description 4ETH,2POTS,WIFI
+  onu-type HUAWEI-HG8245U gpon max-tcont 40
+  onu-type HUAWEI-HG8245U gpon max-switch-perslot 32
+  onu-type HUAWEI-HG8245U gpon max-flow-perswitch 200
+  onu-type-if ZTE eth_0/1
+  onu-type-if ZTE eth_0/2
+  onu-type-if ZTE eth_0/3
+  onu-type-if ZTE eth_0/4
+  onu-type-if ZTE pots_0/1
+  onu-type-if ZTE pots_0/2
+  onu-type-if ZTE wifi_0/1
+  onu-type-if ZTE wifi_0/2
+  onu-type-if ZTE wifi_0/3
+  onu-type-if ZTE wifi_0/4
+  onu-type-if ALL-EPON eth_0/1
+  onu-type-if ALL-EPON eth_0/2
+  onu-type-if ALL-EPON eth_0/3
+  onu-type-if ALL-EPON eth_0/4
+  onu-type-if ALL-EPON pots_1/1
+  onu-type-if ALL-EPON pots_1/2
+  onu-type-if ALL-EPON wifi_0/1
+  onu-type-if ALL-EPON wifi_0/2
+  onu-type-if ALL-EPON wifi_0/3
+  onu-type-if ALL-EPON wifi_0/4
+  uncfg-onu-display-info model sn pw 
+!
+!
+onu-pnp
+  bandwidth epon 1G
+  enable
+  onu-type-default epon ALL-EPON
+  onu-vlan epon-olt_1/4/1 mode tag vlan 100
+  onu-vlan epon-olt_1/4/2 mode tag vlan 100
+  onu-vlan epon-olt_1/4/3 mode tag vlan 100
+  onu-vlan epon-olt_1/4/4 mode tag vlan 100
+  onu-vlan epon-olt_1/4/5 mode tag vlan 100
+  onu-vlan epon-olt_1/4/6 mode tag vlan 100
+  onu-vlan epon-olt_1/4/7 mode tag vlan 100
+  onu-vlan epon-olt_1/4/8 mode tag vlan 100
+  olt-vlan transparent epon-olt_1/4/1 
+  olt-vlan transparent epon-olt_1/4/2 
+  olt-vlan transparent epon-olt_1/4/3 
+  olt-vlan transparent epon-olt_1/4/4 
+  olt-vlan transparent epon-olt_1/4/5 
+  olt-vlan transparent epon-olt_1/4/6 
+  olt-vlan transparent epon-olt_1/4/7 
+  olt-vlan transparent epon-olt_1/4/8 
+  onu-uni-vlan epon-olt_1/4/1 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/1 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/1 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/1 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/2 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/2 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/2 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/2 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/3 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/3 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/3 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/3 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/4 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/4 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/4 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/4 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/5 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/5 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/5 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/5 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/6 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/6 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/6 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/6 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/7 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/7 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/7 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/7 eth_0/4 mode tag vlan 88
+  onu-uni-vlan epon-olt_1/4/8 eth_0/1 mode tag vlan 100
+  onu-uni-vlan epon-olt_1/4/8 eth_0/2 mode tag vlan 200
+  onu-uni-vlan epon-olt_1/4/8 eth_0/3 mode tag vlan 300
+  onu-uni-vlan epon-olt_1/4/8 eth_0/4 mode tag vlan 88
+!
+no vlan-reserve 4091 out-voip
+no vlan-reserve 4092 in-voip
+no vlan-reserve 4094 gpon
+!
+vlan database
+  vlan 1,88,100,200,300
+  vlan 400,500,2025
+!
+vlan 100
+  description vlan100
+!
+vlan 200
+  description vlan200
+!
+vlan 300
+  description vlan300
+!
+vlan 400
+  description vlan400
+!
+vlan 500
+  name vlan500
+  description vlan500
+!
+!
+!
+his-performance sample enable
+his-performance alarm enable
+his-performance auto-upload disable
+!
+!
+clock
+!
+!
+
+!
+clock
+!
+!
+
+!
+ptp
+!
+!
+ip dhcp snooping control-port enable
+port-identification access-node-id-type inband-mac
+port-identification rackno 1 frameno 1
+!
+igmp enable
+mld disable
+  mib-compatibility iftable v1
+!
+ip-source-guard disable
+ipv6 nd snooping disable
+!
+
+security port-protect enable
+!
+!
+!
+
+!
+gpon
+sn 4cac0X0abc49c2
+!
+!
+!
+epm
+ mode passthrough
+
+
+
+
+
+!
+!
+!
+interface mng1
+  ip address 192.168.100.10 255.255.255.0
+  config-filename startrun.dat
+  negotiation auto
+  tag-mode untag
+!
+interface vlan 500
+  ip address 192.168.166.2 255.255.255.0
+!
+interface vlan 2025
+  ip address 192.168.10.252 255.255.255.0
+!
+interface null1
+!
+interface epon-olt_1/2/1
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/2
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/3
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/4
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/5
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/6
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/7
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/2/8
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/4/1
+  no shutdown
+  linktrap disable
+  p2p mode group
+  onu 1 type ALL-EPON mac d8a8.c854.13c4 ip-cfg static
+  onu 2 type ALL-EPON mac 0011.4686.1aac ip-cfg static
+  onu 3 type ALL-EPON mac 0011.46ce.3d86 ip-cfg static
+  onu 4 type ALL-EPON mac 64f8.8ab2.e4d7 ip-cfg static
+  onu 5 type ALL-EPON mac 0011.4607.4390 ip-cfg static
+  onu 6 type ALL-EPON mac 702e.220a.f6c8 ip-cfg static
+  onu 7 type ALL-EPON mac 0011.46d7.1027 ip-cfg static
+  onu 8 type ALL-EPON mac 0011.4619.1f7c ip-cfg static
+  onu 9 type ALL-EPON mac a091.c842.f9cc ip-cfg static
+  onu 10 type ALL-EPON mac 0011.46dc.2326 ip-cfg static
+  onu 11 type ALL-EPON mac b4e4.6b6f.f3c0 ip-cfg static
+  onu 12 type ALL-EPON mac 0011.46cc.81f6 ip-cfg static
+  onu 13 type ALL-EPON mac 9813.3361.74f4 ip-cfg static
+  onu 14 type ALL-EPON mac 78c1.a7c6.80b1 ip-cfg static
+  onu 15 type ALL-EPON mac 689f.f01c.ab87 ip-cfg static
+  onu 16 type ALL-EPON mac b4b0.5574.e50b ip-cfg static
+  onu 17 type ALL-EPON mac 18cf.24da.ebc1 ip-cfg static
+  onu 18 type ALL-EPON mac 0011.46d4.bf37 ip-cfg static
+  onu 19 type ALL-EPON mac 0011.4616.7c8d ip-cfg static
+  onu 20 type ALL-EPON mac 0011.46bf.75a8 ip-cfg static
+  onu 21 type ALL-EPON mac 0011.46de.02f7 ip-cfg static
+  onu 22 type ALL-EPON mac 9813.3374.3b4e ip-cfg static
+  onu 23 type ALL-EPON mac c4a3.6688.4a48 ip-cfg static
+  onu 24 type ALL-EPON mac 0011.46f4.9fe3 ip-cfg static
+  onu 25 type ALL-EPON mac 0011.4654.ea88 ip-cfg static
+  onu 26 type ALL-EPON mac e843.686e.efc5 ip-cfg static
+  onu 27 type ALL-EPON mac 9813.33a5.bae1 ip-cfg static
+  onu 28 type ALL-EPON mac 0011.4680.0a1a ip-cfg static
+  onu 29 type ALL-EPON mac 0011.4694.5616 ip-cfg static
+  onu 30 type ALL-EPON mac 0011.4637.eb0b ip-cfg static
+  onu 31 type ALL-EPON mac 688a.f095.e9aa ip-cfg static
+  onu 32 type ALL-EPON mac 64f8.8a06.3117 ip-cfg static
+  onu 33 type ALL-EPON mac 689f.f01c.2ec7 ip-cfg static
+  onu 34 type ALL-EPON mac e881.7597.0e19 ip-cfg static
+  onu 35 type ALL-EPON mac d060.8cab.72c1 ip-cfg static
+  onu 36 type ALL-EPON mac 689f.f022.cc56 ip-cfg static
+  onu 37 type ALL-EPON mac 0011.467c.4e43 ip-cfg static
+  onu 38 type ALL-EPON mac 0011.464e.f54b ip-cfg static
+  onu 39 type ALL-EPON mac 0011.46f2.6a48 ip-cfg static
+  onu 40 type ALL-EPON mac 0011.4651.463b ip-cfg static
+  onu 41 type ALL-EPON mac 083f.bc22.c3c7 ip-cfg static
+  onu 42 type ALL-EPON mac 0011.46f0.fb96 ip-cfg static
+!
+interface epon-onu_1/4/1:1
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:2
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:3
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:4
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:5
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:6
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:7
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:8
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:9
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:10
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:11
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:12
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:13
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:14
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:15
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:16
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:17
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:18
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:19
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:20
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:21
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:22
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:23
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:24
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:25
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:26
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:27
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:28
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:29
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:30
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:31
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:32
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:33
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:34
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:35
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:36
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:37
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:38
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:39
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:40
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:41
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/1:42
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-olt_1/4/2
+  no shutdown
+  linktrap disable
+  p2p mode group
+  onu 1 type ALL-EPON mac 6413.6c47.b9a0 ip-cfg static
+!
+interface epon-onu_1/4/2:1
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-olt_1/4/3
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/4/4
+  no shutdown
+  linktrap disable
+  p2p mode group
+  onu 1 type ALL-EPON mac 689f.f006.e324 ip-cfg static
+  onu 2 type ALL-EPON mac 74b5.7eb5.7866 ip-cfg static
+  onu 3 type ALL-EPON mac 083f.bc19.633f ip-cfg static
+  onu 4 type ALL-EPON mac 689f.f01c.25e7 ip-cfg static
+  onu 5 type ALL-EPON mac d49e.046e.ac8a ip-cfg static
+  onu 6 type ALL-EPON mac 0011.4644.b7c3 ip-cfg static
+  onu 7 type ALL-EPON mac 0011.46c9.2e52 ip-cfg static
+  onu 8 type ALL-EPON mac 0011.4676.ca25 ip-cfg static
+  onu 9 type ALL-EPON mac 004a.77a5.294b ip-cfg static
+  onu 10 type ALL-EPON mac 004a.77a0.84a0 ip-cfg static
+  onu 11 type ALL-EPON mac d49e.04d5.a5d9 ip-cfg static
+  onu 12 type ALL-EPON mac 30d3.86c6.fb9f ip-cfg static
+  onu 13 type ALL-EPON mac 0011.46fd.572f ip-cfg static
+  onu 14 type ALL-EPON mac 0011.4655.05dd ip-cfg static
+  onu 15 type ALL-EPON mac 0011.46d6.2de9 ip-cfg static
+  onu 16 type ALL-EPON mac 0011.469e.5221 ip-cfg static
+  onu 17 type ALL-EPON mac d49e.04dc.151c ip-cfg static
+  onu 18 type ALL-EPON mac 083f.bc22.63c4 ip-cfg static
+  onu 19 type ALL-EPON mac 689f.f033.d0b2 ip-cfg static
+  onu 20 type ALL-EPON mac 0011.468e.d1f8 ip-cfg static
+  onu 21 type ALL-EPON mac d49e.043e.5dc3 ip-cfg static
+  onu 22 type ALL-EPON mac 0011.4604.f2a0 ip-cfg static
+  onu 23 type ALL-EPON mac 0011.462c.373b ip-cfg static
+  onu 24 type ALL-EPON mac 0011.4678.6bb6 ip-cfg static
+  onu 25 type ALL-EPON mac 688a.f093.0213 ip-cfg static
+  onu 26 type ALL-EPON mac d49e.0451.f99a ip-cfg static
+  onu 27 type ALL-EPON mac c4a3.66a4.a47c ip-cfg static
+  onu 28 type ALL-EPON mac 0011.46a5.ae7a ip-cfg static
+  onu 29 type ALL-EPON mac 0011.46e1.eaa5 ip-cfg static
+  onu 30 type ALL-EPON mac 0011.4669.e36e ip-cfg static
+  onu 31 type ALL-EPON mac 1cae.cb94.4ee5 ip-cfg static
+  onu 32 type ALL-EPON mac 30d3.86c1.8fef ip-cfg static
+  onu 33 type ALL-EPON mac 0011.46b4.e256 ip-cfg static
+  onu 34 type ALL-EPON mac 94bf.805e.6ca3 ip-cfg static
+  onu 35 type ALL-EPON mac 0011.46b3.73a4 ip-cfg static
+  onu 36 type ALL-EPON mac 0011.4619.5dbc ip-cfg static
+  onu 37 type ALL-EPON mac 78c1.a7c7.2071 ip-cfg static
+  onu 38 type ALL-EPON mac fc8e.5b6b.76b0 ip-cfg static
+  onu 39 type ALL-EPON mac 48a7.4ee7.8223 ip-cfg static
+  onu 40 type ALL-EPON mac 0011.46a3.1df4 ip-cfg static
+  onu 41 type ALL-EPON mac 20ab.485d.2235 ip-cfg static
+  onu 42 type ALL-EPON mac 1c27.0457.e92a ip-cfg static
+  onu 43 type ALL-EPON mac 0011.4685.e037 ip-cfg static
+!
+interface epon-onu_1/4/4:1
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:2
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:3
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:4
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:5
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:6
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:7
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:8
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:9
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:10
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:11
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:12
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:13
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:14
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:15
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:16
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:17
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:18
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:19
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:20
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:21
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:22
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:23
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:24
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:25
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:26
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:27
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:28
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:29
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:30
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:31
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:32
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:33
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:34
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:35
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:36
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:37
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:38
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:39
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:40
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:41
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:42
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/4:43
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-olt_1/4/5
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/4/6
+  no shutdown
+  linktrap disable
+  p2p mode group
+!
+interface epon-olt_1/4/7
+  no shutdown
+  linktrap disable
+  p2p mode group
+  onu 1 type ALL-EPON mac 0011.46e5.cd32 ip-cfg static
+  onu 2 type ALL-EPON mac 0011.4646.41ca ip-cfg static
+  onu 3 type ALL-EPON mac 0011.4611.015b ip-cfg static
+  onu 11 type ALL-EPON mac c4a3.6688.3f23 ip-cfg static
+  onu 12 type ALL-EPON mac 0011.4686.fcea ip-cfg static
+  onu 14 type ALL-EPON mac 0011.460a.76be ip-cfg static
+  onu 15 type ALL-EPON mac 0011.46e9.97a7 ip-cfg static
+  onu 16 type ALL-EPON mac 0011.46c5.151b ip-cfg static
+  onu 17 type ALL-EPON mac 0011.4615.9a4f ip-cfg static
+  onu 22 type ALL-EPON mac c4a3.669e.8175 ip-cfg static
+  onu 23 type ALL-EPON mac 30d3.86c5.bad2 ip-cfg static
+  onu 24 type ALL-EPON mac 689f.f022.e234 ip-cfg static
+  onu 25 type ALL-EPON mac 0011.465d.4c0a ip-cfg static
+  onu 26 type ALL-EPON mac 0011.46fa.b075 ip-cfg static
+  onu 27 type ALL-EPON mac 0011.46dc.2326 ip-cfg static
+  onu 28 type ALL-EPON mac 0011.4636.788e ip-cfg static
+  onu 29 type ALL-EPON mac 0011.46b5.4faa ip-cfg static
+  onu 30 type ALL-EPON mac 0011.46f7.0c28 ip-cfg static
+  onu 31 type ALL-EPON mac 0011.4689.4dda ip-cfg static
+  onu 32 type ALL-EPON mac fc40.093e.ad12 ip-cfg static
+  onu 33 type ALL-EPON mac 0011.46c6.6878 ip-cfg static
+  onu 34 type ALL-EPON mac d49e.0435.8466 ip-cfg static
+  onu 35 type ALL-EPON mac 004a.77a3.ae2b ip-cfg static
+  onu 36 type ALL-EPON mac 0011.468b.9eca ip-cfg static
+  onu 37 type ALL-EPON mac 0011.46f4.bb38 ip-cfg static
+  onu 38 type ALL-EPON mac 0011.468c.8108 ip-cfg static
+  onu 39 type ALL-EPON mac ac8b.6aa8.c674 ip-cfg static
+  onu 40 type ALL-EPON mac 0011.464b.87a8 ip-cfg static
+  onu 41 type ALL-EPON mac 0011.4643.7fbb ip-cfg static
+  onu 42 type ALL-EPON mac 0011.4639.fdbb ip-cfg static
+  onu 43 type ALL-EPON mac 0011.46ed.b5ff ip-cfg static
+  onu 44 type ALL-EPON mac 0011.4644.23b9 ip-cfg static
+  onu 45 type ALL-EPON mac 0011.4665.01f8 ip-cfg static
+  onu 46 type ALL-EPON mac 0011.46b7.fa2f ip-cfg static
+  onu 47 type ALL-EPON mac 0011.467b.d959 ip-cfg static
+  onu 48 type ALL-EPON mac 0011.46d6.165f ip-cfg static
+  onu 49 type ALL-EPON mac 0011.46ae.88b1 ip-cfg static
+  onu 50 type ALL-EPON mac 0011.465a.fee5 ip-cfg static
+  onu 51 type ALL-EPON mac 9813.3379.0723 ip-cfg static
+  onu 52 type ALL-EPON mac 083f.bc17.15ad ip-cfg static
+  onu 53 type ALL-EPON mac 9813.3352.96c3 ip-cfg static
+  onu 54 type ALL-EPON mac 0011.46d7.a066 ip-cfg static
+  onu 55 type ALL-EPON mac 74b5.7ea2.ba51 ip-cfg static
+  onu 57 type ALL-EPON mac 689f.f03f.0491 ip-cfg static
+  onu 58 type ALL-EPON mac 004a.77aa.5b77 ip-cfg static
+  onu 59 type ALL-EPON mac 688a.f097.1448 ip-cfg static
+!
+interface epon-onu_1/4/7:1
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:2
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:3
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:11
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:12
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:14
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:15
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:16
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:17
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:22
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:23
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:24
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:25
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:26
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:27
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:28
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:29
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:30
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:31
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:32
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:33
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:34
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:35
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:36
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:37
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:38
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:39
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:40
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:41
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:42
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:43
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:44
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:45
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:46
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:47
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:48
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:49
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:50
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:51
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:52
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:53
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:54
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:55
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:57
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:58
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/7:59
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-olt_1/4/8
+  no shutdown
+  linktrap disable
+  p2p mode group
+  onu 1 type ALL-EPON mac 0011.4697.7e71 ip-cfg static
+  onu 2 type ALL-EPON mac ac8b.6aa8.c674 ip-cfg static
+  onu 3 type ALL-EPON mac 0011.46f8.7ea5 ip-cfg static
+  onu 4 type ALL-EPON mac 0011.46bb.f967 ip-cfg static
+  onu 5 type ALL-EPON mac 688a.f095.d321 ip-cfg static
+  onu 6 type ALL-EPON mac 688a.f093.e148 ip-cfg static
+  onu 7 type ALL-EPON mac 9813.33a5.614d ip-cfg static
+  onu 8 type ALL-EPON mac 689f.f03e.d965 ip-cfg static
+  onu 9 type ALL-EPON mac 083f.bc2a.9b06 ip-cfg static
+  onu 10 type ALL-EPON mac 0011.4667.8d5d ip-cfg static
+  onu 11 type ALL-EPON mac 0011.46a1.f66e ip-cfg static
+  onu 12 type ALL-EPON mac 0011.4604.b82b ip-cfg static
+  onu 13 type ALL-EPON mac 0011.46ec.07b7 ip-cfg static
+  onu 14 type ALL-EPON mac 0011.4667.c407 ip-cfg static
+  onu 15 type ALL-EPON mac 0011.46dd.b9e4 ip-cfg static
+  onu 16 type ALL-EPON mac 0011.46ca.5ec4 ip-cfg static
+  onu 17 type ALL-EPON mac 0011.466e.b6d7 ip-cfg static
+  onu 19 type ALL-EPON mac 30d3.86a8.6ff7 ip-cfg static
+  onu 24 type ALL-EPON mac 0011.4665.01f8 ip-cfg static
+  onu 25 type ALL-EPON mac 0011.4639.fdbb ip-cfg static
+  onu 26 type ALL-EPON mac 0011.4643.7fbb ip-cfg static
+  onu 27 type ALL-EPON mac 0011.4644.23b9 ip-cfg static
+  onu 28 type ALL-EPON mac 0011.46e5.cd32 ip-cfg static
+  onu 29 type ALL-EPON mac 0011.464b.87a8 ip-cfg static
+  onu 30 type ALL-EPON mac 0011.46ed.b5ff ip-cfg static
+  onu 34 type ALL-EPON mac 004a.77ab.46c4 ip-cfg static
+  onu 35 type ALL-EPON mac 004a.77a6.32e6 ip-cfg static
+  onu 37 type ALL-EPON mac 004a.77a1.a9c2 ip-cfg static
+  onu 38 type ALL-EPON mac 689f.f098.b98b ip-cfg static
+  onu 39 type ALL-EPON mac 0011.464d.fb83 ip-cfg static
+  onu 40 type ALL-EPON mac e038.3fe1.b946 ip-cfg static
+  onu 42 type ALL-EPON mac 688a.f097.34d6 ip-cfg static
+  onu 43 type ALL-EPON mac 689f.f022.dfd9 ip-cfg static
+  onu 44 type ALL-EPON mac c4a3.669f.f01a ip-cfg static
+  onu 45 type ALL-EPON mac 689f.f01c.aa37 ip-cfg static
+  onu 46 type ALL-EPON mac 689f.f03f.7b2f ip-cfg static
+  onu 47 type ALL-EPON mac 0011.46a3.3d14 ip-cfg static
+  onu 48 type ALL-EPON mac 0011.46ae.88b1 ip-cfg static
+  onu 49 type ALL-EPON mac 689f.f037.1519 ip-cfg static
+  onu 50 type ALL-EPON mac 0011.46b5.4faa ip-cfg static
+  onu 51 type ALL-EPON mac 689f.f035.ebbf ip-cfg static
+  onu 53 type ALL-EPON mac 0011.46d8.d4a3 ip-cfg static
+  onu 57 type ALL-EPON mac 0011.4683.589d ip-cfg static
+  onu 58 type ALL-EPON mac c4a3.669e.f94e ip-cfg static
+  onu 59 type ALL-EPON mac 004a.77a8.afee ip-cfg static
+  onu 60 type ALL-EPON mac 0011.4649.e24c ip-cfg static
+  onu 61 type ALL-EPON mac 0011.466a.c08b ip-cfg static
+  onu 63 type ALL-EPON mac 30d3.86a9.4b0f ip-cfg static
+  onu 64 type ALL-EPON mac 0011.4675.e41c ip-cfg static
+!
+interface epon-onu_1/4/8:1
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:2
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:3
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:4
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:5
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:6
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:7
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:8
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:9
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:10
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:11
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:12
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:13
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:14
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:15
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:16
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:17
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:19
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:24
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:25
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:26
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:27
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:28
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:29
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:30
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:34
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:35
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:37
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:38
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:39
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:40
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:42
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:43
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:44
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:45
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:46
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:47
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:48
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:49
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:50
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:51
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:53
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:57
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:58
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:59
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:60
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:61
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:63
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface epon-onu_1/4/8:64
+  ems-autocfg-request disable
+  sla-profile default vport 1
+  encrypt direction downstream  enable  vport 1
+  service-port 1 vport 1 user-vlan 100 transparent 
+  service-port 2 vport 1 user-vlan 200 transparent 
+  service-port 3 vport 1 user-vlan 300 transparent 
+  service-port 4 vport 1 user-vlan 88 transparent 
+!
+interface gpon-olt_1/13/1
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn RTEGC60A4FA0
+  onu 2 type ALL sn ZXIC07A4C91F
+  onu 3 type ALL sn RTEGC60A8FFF
+  onu 4 type ALL sn RTEGC60A0872
+  onu 5 type ALL sn RTEGC60ABB63
+  onu 6 type ALL sn RTEGC60A98C0
+  onu 7 type ALL sn ZICG275D1CF9
+  onu 8 type ALL sn RTEGC60A2FF4
+  onu 9 type ALL sn ZTEGCF978012
+  onu 10 type ALL sn ZTEGD33102BB
+  onu 11 type ALL sn ZTEGC3A8B812
+  onu 12 type ALL sn ZTEGC15B4312
+!
+interface gpon-onu_1/13/1:1
+  name starha
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:2
+  name RONI
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:3
+  name liana
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:4
+  name suwadi
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:5
+  name anang
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:6
+  name farida
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:7
+  name desna
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:8
+  name faisal
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:9
+  name STARNET
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:10
+  name RIKA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:11
+  name MUJI_HARTONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/1:12
+  name RIDLO_IMAGINE
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/13/2
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn HWTJ07B2E4CF
+  onu 2 type ALL sn RTEGC60AB3D2
+  onu 3 type ALL sn HWTJ07B3146F
+  onu 4 type ALL sn HWTJ07B2E20F
+  onu 5 type ALL sn HWTJ07B30D7F
+  onu 6 type ALL sn HWTJ07B2E05F
+  onu 7 type ALL sn HWTJ07B2D22F
+  onu 8 type ALL sn ZTEGC0304612
+  onu 9 type ALL sn HWTJ07B2E0DF
+  onu 10 type ALL sn HWTJ07B2CF4F
+  onu 11 type ALL sn RTEGC60A0730
+  onu 12 type ALL sn ZTEGC52FEE12
+  onu 13 type ALL sn RTEGC60AAE0C
+  onu 14 type ALL sn HWTJ07B2E25F
+  onu 15 type ALL sn HWTJ07B311BF
+  onu 16 type ALL sn HWTC0706303F
+  onu 17 type ALL sn HWTJ07B2D02F
+  onu 18 type ALL sn HWTC070FB66F
+  onu 19 type ALL sn RTEGC60AA8F7
+  onu 20 type ALL sn ZTEGCCDCFC12
+  onu 21 type ALL sn RTEGC60A708C
+  onu 22 type ALL sn ZTEGC6E52312
+  onu 23 type ALL sn HWTJ07B2E82F
+  onu 24 type ALL sn ZTEGC120EE12
+  onu 25 type ALL sn ZTEGC66C2812
+  onu 26 type ALL sn ZTEGCB7E5B12
+  onu 27 type ALL sn ZTEGC8218F12
+  onu 28 type ALL sn ZTEGC81B3512
+  onu 29 type ALL sn ZTEGCEE18112
+  onu 30 type ALL sn ZTEGCE69A212
+  onu 31 type ALL sn ZTEGCBF63A12
+  onu 32 type ALL sn ZTEGCCFE7912
+!
+interface gpon-onu_1/13/2:1
+  name FAHRI.RAMHADANI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:2
+  name EDI_WAHONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:3
+  name RINA_SULIASTINI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:4
+  name LINA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:5
+  name fFENDI_PRAPINDRIANTO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:6
+  name FATHUR_ROHMAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:7
+  name ABDUL_CHALIM
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:8
+  name INDRIONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:9
+  name AHMAD_WAHYUDI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:10
+  name ESA_DANDI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:11
+  name NADIR_SAID
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:12
+  name FARIZA_ZAKARIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:13
+  name PRUDENCE_KHURRIN_MILLAMAZIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:14
+  name ALIK_ABIDAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:15
+  name MISRIANA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:16
+  name NURUL_KHOIRIYAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:17
+  name ROHIM
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:18
+  name SAIFUL_SOCHEH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:19
+  name SARDJONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:20
+  name SELVIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:21
+  name SUDARMO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:22
+  name SUDIHARTONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:23
+  name SUSIANTO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:24
+  name MUJI_HARTONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:25
+  name TITIN_WIDIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:26
+  name YOLANDA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:27
+  name YULIATI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:28
+  name YUNIEKA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:29
+  name YURIN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:30
+  name YUSMUN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:31
+  name ZAKARIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/2:32
+  name SARDJONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/13/3
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn RTEGC7066084
+  onu 2 type ALL sn RTEGC706347B
+  onu 3 type ALL sn RTEGC7062486
+  onu 4 type ALL sn ZTEGCBCBF312
+  onu 5 type ALL sn RTEGC7068F2F
+  onu 6 type ALL sn ZTEGCCA545F9
+  onu 7 type ALL sn RTEGC60A90AA
+  onu 8 type ALL sn RTEGC60A208A
+  onu 9 type ALL sn RTEGC60A9192
+  onu 10 type ALL sn HWTJ07B312AF
+  onu 11 type ALL sn HWTJ07B312BF
+  onu 12 type ALL sn ZTEGC810B912
+  onu 13 type ALL sn ZTEGC3063112
+  onu 15 type ALL sn HSGC1B893553
+  onu 16 type ALL sn ZTGE27758671
+!
+interface gpon-onu_1/13/3:1
+  name DENNY WAHYUDI
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:2
+  name corsteria
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:3
+  name YULIANTO
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:4
+  name LAILA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:5
+  name FIRMAN-REAL
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:6
+  name BOS_NAJIB
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:7
+  name PAK_RIZKI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:8
+  name pakadi
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:9
+  name akbar
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:10
+  name dirga
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:11
+  name NESYA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:12
+  name MUHAMMAD_FADIL
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:13
+  name PRUDENCE_KHURRIN_MILLAMAZIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:15
+  name RAYSAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/3:16
+  name ABDUL_KHOLIQ
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/13/4
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn RTEGC706374A
+  onu 2 type ALL sn ZTEGC9F10FC9
+  onu 3 type ALL sn HWTC0706966F
+  onu 4 type ALL sn RTEGC60AEFBD
+  onu 5 type ALL sn RTEGC60A3C23
+  onu 6 type ALL sn HWTJ07B311DF
+  onu 7 type ALL sn ZTEGC6260612
+  onu 8 type ALL sn RTEGC60A3632
+  onu 9 type ALL sn HSGC1B62570D
+  onu 10 type ALL sn ZTEGCB72F212
+  onu 11 type ALL sn ZTGEE61B7EF2
+  onu 12 type ALL sn ZTEGC8D18812
+  onu 13 type ALL sn ZTEGCBB52412
+!
+interface gpon-onu_1/13/4:1
+  name bos
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:2
+  name RIKA_RATNASARI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:3
+  name hesti
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:4
+  name vikri
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:5
+  name FADILATUL
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:6
+  name SUSANTO
+  sn-bind enable sn
+  tcont 1 profile dns
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:7
+  name NISA_TIRTA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:8
+  name ACMAD_SHALIK
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:9
+  name MISNIAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:10
+  name SITI_MUNKHARISAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:11
+  name WAHYU
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:12
+  name ROFIA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/4:13
+  name RENDY_LUGANDI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/13/5
+  no shutdown
+  linktrap disable
+  onu 2 type ALL sn ZTEGC7BA5712
+  onu 3 type ALL sn ZTEGC905E712
+!
+interface gpon-onu_1/13/5:2
+  name POS_SATPAM_HASANAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/5:3
+  name tes
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/13/6
+  no shutdown
+  linktrap disable
+!
+interface gpon-olt_1/13/7
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn ZTEGDC466225
+  onu 2 type ALL sn ZTEGCE08C412
+!
+interface gpon-onu_1/13/7:1
+  name MODEM_TEST
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/7:2
+  name tes
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/13/8
+  no shutdown
+  linktrap disable
+  onu 2 type ALL sn RTEGC60A510C
+  onu 3 type ALL sn ZICG29752D68
+  onu 4 type ALL sn ZTEGCD87B712
+  onu 5 type ALL sn ZTEGC4417E12
+!
+interface gpon-onu_1/13/8:2
+  name dapur
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/8:3
+  name kantoer
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/8:4
+  name MILA_ANGGRAINI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/13/8:5
+  name ALFIAN_POLSEK_SUKODONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/14/1
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn ZTEGD2326A27
+  onu 2 type ALL sn ZTEGC8BCF412
+  onu 3 type ALL sn ZTEGCFE6BD12
+  onu 4 type ALL sn ZTEGCC747312
+  onu 5 type ALL sn ZTEGCF381512
+  onu 6 type ALL sn ZTEGCA249112
+  onu 7 type ALL sn ZTEGC7803412
+  onu 8 type ALL sn ZTEGCC390212
+  onu 9 type ALL sn ZTEGC0A7F312
+  onu 10 type ALL sn ZTEGC0402212
+  onu 11 type ALL sn ZTEGCE6FFC12
+  onu 12 type ALL sn ZTEGCFD79912
+  onu 13 type ALL sn ZTEGC5AE2712
+  onu 14 type ALL sn ZTEGC1C3CC12
+  onu 15 type ALL sn ZTEGC88A1812
+  onu 16 type ALL sn ZTEGC24B0112
+  onu 17 type ALL sn ZTEGCF6EDE12
+  onu 18 type ALL sn ZTEGCC4BAF12
+  onu 19 type ALL sn ZTEGC0336B12
+  onu 20 type ALL sn ZTEGCB07CA12
+  onu 21 type ALL sn ZTEGC3969112
+  onu 22 type ALL sn ZTEGC96D1F12
+  onu 23 type ALL sn ZTEGC8D42712
+  onu 24 type ALL sn ZTEGC6421312
+  onu 25 type ALL sn ZTEGC609F912
+  onu 26 type ALL sn ZTEGCC374D12
+  onu 27 type ALL sn ZTEGC6B9F212
+  onu 28 type ALL sn ZTEGC29A1C12
+  onu 29 type ALL sn ZTEGC9E4FE12
+  onu 30 type ALL sn ZTEGC5E8E012
+  onu 31 type ALL sn ZTEGCBBF6E12
+  onu 32 type ALL sn ZTEGCBC80612
+  onu 33 type ALL sn ZTEGC3426A12
+  onu 34 type ALL sn ZTEGC68E8F12
+  onu 35 type ALL sn ZTEGCF229412
+  onu 36 type ALL sn ZTEGC0BAD212
+  onu 37 type ALL sn ZTEGC36DFF12
+  onu 38 type ALL sn ZTEGC113D312
+!
+interface gpon-onu_1/14/1:1
+  name SERVER_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:2
+  name BEBUN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:3
+  name LUKMAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:4
+  name ERNAWATI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:5
+  name VIKI_WARDANA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:6
+  name AMINAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:7
+  name NUR_JANNAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:8
+  name ABDUL_WAHID
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:9
+  name MASRUHIN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:10
+  name UMMI_LASMIAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:11
+  name AGUS
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:12
+  name AMINAH_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:13
+  name HOLIL_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:14
+  name ARI_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:15
+  name SD_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:16
+  name MUHAMMAD_FARUK
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:17
+  name PONIDI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:18
+  name EDI_SUSANTO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:19
+  name MAIMUNAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:20
+  name UMI_MUNAWAROH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:21
+  name ANDRE_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:22
+  name IKBAL_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:23
+  name ALIA_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:24
+  name AGUSTIN_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:25
+  name RAHMAT_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:26
+  name ALDI_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:27
+  name AFI_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:28
+  name ROHMAN_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:29
+  name SUPIANA_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:30
+  name YUNUS_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:31
+  name MURNITI_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:32
+  name ANDRE
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:33
+  name SUHENDRA_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:34
+  name BILAL_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:35
+  name NOVI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:36
+  name SURYATI_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:37
+  name YENI_GROBOGAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/1:38
+  name YENI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/14/2
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn ZTEGCF0B6112
+  onu 2 type ALL sn ZTEGCBEFDD12
+  onu 3 type ALL sn ZTEGC990D712
+  onu 4 type ALL sn ZTEGCB943D12
+  onu 5 type ALL sn ZTEGC132B112
+  onu 6 type ALL sn ZTEGCCA7B312
+  onu 7 type ALL sn ZTEGC6594612
+  onu 8 type ALL sn ZTEGCB2BB412
+  onu 9 type ALL sn ZTEGCF467E12
+  onu 10 type ALL sn ZTEGC8A8F612
+  onu 11 type ALL sn ZTEGC4DD4712
+  onu 12 type ALL sn ZTEGCFBE5D12
+  onu 13 type ALL sn ZTEGCE8EDA12
+  onu 14 type ALL sn ZTEGC231C512
+  onu 15 type ALL sn ZTEGC594EB12
+  onu 16 type ALL sn ZTEGC8996E12
+  onu 17 type ALL sn ZTEGC1F6DA12
+  onu 18 type ALL sn ZTEGC9C02A12
+  onu 19 type ALL sn ZTEGC2996412
+  onu 20 type ALL sn ZTEGCD243A12
+  onu 21 type ALL sn ZTEGC2C2E012
+  onu 22 type ALL sn ZTEGC2FAFA12
+  onu 23 type ALL sn ZTEGCAB3D512
+  onu 24 type ALL sn ZTEGC4436512
+  onu 25 type ALL sn ZTEGC8123912
+  onu 26 type ALL sn ZTEGC18E1F12
+  onu 27 type ALL sn ZTEGCDA3F612
+  onu 28 type ALL sn ZTEGC3C99F12
+!
+interface gpon-onu_1/14/2:1
+  name MURIK
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:2
+  name NANANG
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:3
+  name YUNUS
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:4
+  name MISNADI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:5
+  name NOVI_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:6
+  name KARISMA_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:7
+  name YULIANTO_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:8
+  name DEWI_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:9
+  name AGUS_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:10
+  name MARLIN_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:11
+  name BADRUS_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:12
+  name RIZKI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:13
+  name BADRUS_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:14
+  name WIDYANA
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:15
+  name ZAHRO_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:16
+  name WIDYA_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:17
+  name MARYANA_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:18
+  name FATIH_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:19
+  name AUFIS_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:20
+  name SALMAN_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:21
+  name SULAIMAN_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:22
+  name MISBAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:23
+  name SUNARTO_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:24
+  name SULIS_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:25
+  name KASIR
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:26
+  name SYAIFULLAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:27
+  name SUNARTO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/2:28
+  name SAYANI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/14/3
+  no shutdown
+  linktrap disable
+  onu 1 type ALL sn ZTEGC4D83B12
+  onu 2 type ALL sn ZTEGCD29DC12
+  onu 3 type ALL sn ZTEGCA630812
+  onu 4 type ALL sn ZTEGCF095812
+  onu 5 type ALL sn ZTEGCBEF2512
+  onu 6 type ALL sn ZTEGC17B0E12
+  onu 7 type ALL sn ZTEGC0161012
+  onu 8 type ALL sn ZTEGCD339012
+  onu 9 type ALL sn ZTEGCE5F2612
+  onu 10 type ALL sn ZTEGCF73C812
+  onu 11 type ALL sn ZTEGC3A8B812
+  onu 12 type ALL sn ZTEGCEC8A912
+  onu 13 type ALL sn ZTEGC5F2F812
+  onu 14 type ALL sn ZTEGCBEAD112
+  onu 15 type ALL sn ZTEGC5248512
+  onu 16 type ALL sn ZTEGCD246C12
+  onu 17 type ALL sn QXTLC16A9C98
+  onu 18 type ALL sn ZTEGC3757812
+  onu 19 type ALL sn ZTEGC5A17012
+  onu 20 type ALL sn ZTEGC7A9B012
+  onu 21 type ALL sn ZTEGC4EED812
+  onu 22 type ALL sn ZTEGC6D89E12
+  onu 23 type ALL sn ZTEGC0879212
+  onu 24 type ALL sn ZTEGC00AD912
+  onu 25 type ALL sn ZTEGC7811E12
+  onu 26 type ALL sn ZTEGC9BC6C12
+!
+interface gpon-onu_1/14/3:1
+  name ABDUL_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:2
+  name AENI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:3
+  name SUDARTO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:4
+  name ISMAIL
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:5
+  name SUA_ASEP
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:6
+  name SUNI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:7
+  name JALIL
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:8
+  name SOLIHIN_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:9
+  name SUDAR_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:10
+  name AGUS_TRIYONO_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:11
+  name MUJI_HARTONO
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:12
+  name SUNANDAR_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:13
+  name WEKIB
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:14
+  name ANDRI_IRAWAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:15
+  name SAMSUDIN_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:16
+  name EVI_SUYANI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:17
+  name SUA_ASEP
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:18
+  name NUR_ASIAH
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:19
+  name ROHATI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:20
+  name SUSANTI
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:21
+  name MATRAM
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:22
+  name MAI_KRASAK
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:23
+  name PUJI_ASTUTIK
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:24
+  name TK_ARAHMAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:25
+  name SUPAT
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-onu_1/14/3:26
+  name NANIK_KRAJAN
+  sn-bind enable sn
+  tcont 1 profile BW100M
+  gemport 1 tcont 1
+  service-port 1 vport 1 user-vlan 100 vlan 100 
+!
+interface gpon-olt_1/14/4
+  no shutdown
+  linktrap disable
+!
+interface gpon-olt_1/14/5
+  no shutdown
+  linktrap disable
+!
+interface gpon-olt_1/14/6
+  no shutdown
+  linktrap disable
+!
+interface gpon-olt_1/14/7
+  no shutdown
+  linktrap disable
+!
+interface gpon-olt_1/14/8
+  no shutdown
+  linktrap disable
+!
+interface xgei_1/19/1
+  phy-attribute lan
+  no shutdown
+  hybrid-attribute fiber
+  no negotiation auto
+  speed 10000
+  duplex full
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500,2025 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface xgei_1/19/2
+  phy-attribute lan
+  no shutdown
+  hybrid-attribute fiber
+  no negotiation auto
+  speed 10000
+  duplex full
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface gei_1/19/3
+  no shutdown
+  hybrid-attribute fiber
+  negotiation auto
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface gei_1/19/4
+  no shutdown
+  hybrid-attribute fiber
+  negotiation auto
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface xgei_1/20/1
+  phy-attribute lan
+  no shutdown
+  hybrid-attribute fiber
+  no negotiation auto
+  speed 10000
+  duplex full
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface xgei_1/20/2
+  phy-attribute lan
+  no shutdown
+  hybrid-attribute fiber
+  no negotiation auto
+  speed 10000
+  duplex full
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface gei_1/20/3
+  no shutdown
+  hybrid-attribute fiber
+  negotiation auto
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+interface gei_1/20/4
+  no shutdown
+  hybrid-attribute fiber
+  negotiation auto
+  flowcontrol disable
+  linktrap enable
+  switchport mode trunk
+  switchport vlan 1,100,200,300,400 tag
+  switchport vlan 500 tag
+  port-protect disable
+  uplink-isolate disable
+!
+!
+ip route 0.0.0.0 0.0.0.0 192.168.100.1
+!
+ipoa inatmarp-interval 10
+ipoa gateway-arp-interval 10
+!
+mpnat trans-table aging-time 60
+mpnat onu-telnet idle-time 3
+mpnat onu-ftp aging-time 5
+mpnat onu-snmp aging-time 30
+mpnat onu-ftp-data aging-time 5
+mpnat onu-mng-port auto-alloc disable
+!
+pon
+!
+!
+pon-onu-mng gpon-onu_1/13/1:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/1:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:13
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:14
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:15
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:16
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:17
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:18
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:19
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:20
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:21
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:22
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:23
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:24
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:25
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:26
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:27
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:28
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:29
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:30
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:31
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/2:32
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:13
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:15
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/3:16
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/4:13
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/5:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/5:3
+  service 1 gemport 1 vlan 100
+  wan-ip 1 mode pppoe username testing123@babel password 123 vlan-profile dns100
+ host 1
+  wan-ip 1 ping-response enable traceroute-response enable
+!
+pon-onu-mng gpon-onu_1/13/7:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/7:2
+  service 1 gemport 1 vlan 100
+  wan-ip 1 mode pppoe username tes password 123456 vlan-profile vlan100 host 1
+  wan-ip 1 ping-response enable traceroute-response enable
+!
+pon-onu-mng gpon-onu_1/13/8:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/8:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/8:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/13/8:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:13
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:14
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:15
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:16
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:17
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:18
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:19
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:20
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:21
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:22
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:23
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:24
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:25
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:26
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:27
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:28
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:29
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:30
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:31
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:32
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:33
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:34
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:35
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:36
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:37
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/1:38
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:13
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:14
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:15
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:16
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:17
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:18
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:19
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:20
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:21
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:22
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:23
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:24
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:25
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:26
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:27
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/2:28
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:1
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:2
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:3
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:4
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:5
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:6
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:7
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:8
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:9
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:10
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:11
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:12
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:13
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:14
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:15
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:16
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:17
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:18
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:19
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:20
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:21
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:22
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:23
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:24
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:25
+  service 1 gemport 1 vlan 100
+!
+pon-onu-mng gpon-onu_1/14/3:26
+  service 1 gemport 1 vlan 100
+!
+!
+!
+pon-onu-mng epon-onu_1/4/1:1
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:2
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:3
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:4
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:5
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:6
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:7
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:8
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:9
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:10
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:11
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:12
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:13
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:14
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:15
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:16
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:17
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:18
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:19
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:20
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:21
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:22
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:23
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:24
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:25
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:26
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:27
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:28
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:29
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:30
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:31
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:32
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:33
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:34
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:35
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:36
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:37
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:38
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:39
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:40
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:41
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/1:42
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/2:1
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:1
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:2
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:3
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:4
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:5
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:6
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:7
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:8
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:9
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:10
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:11
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:12
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:13
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:14
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:15
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:16
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:17
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:18
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:19
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:20
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:21
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:22
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:23
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:24
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:25
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:26
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:27
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:28
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:29
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:30
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:31
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:32
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:33
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:34
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:35
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:36
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:37
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:38
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:39
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:40
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:41
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:42
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/4:43
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:1
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:2
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:3
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:11
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:12
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:14
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:15
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:16
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:17
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:22
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:23
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:24
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:25
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:26
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:27
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:28
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:29
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:30
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:31
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:32
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:33
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:34
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:35
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:36
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:37
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:38
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:39
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:40
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:41
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:42
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:43
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:44
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:45
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:46
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:47
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:48
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:49
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:50
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:51
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:52
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:53
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:54
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:55
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:57
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:58
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/7:59
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:1
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:2
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:3
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:4
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:5
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:6
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:7
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:8
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:9
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:10
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:11
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:12
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:13
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:14
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:15
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:16
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:17
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:19
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:24
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:25
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:26
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:27
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:28
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:29
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:30
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:34
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:35
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:37
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:38
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:39
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:40
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:42
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:43
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:44
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:45
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:46
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:47
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:48
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:49
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:50
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:51
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:53
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:57
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:58
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:59
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:60
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:61
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:63
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon-onu-mng epon-onu_1/4/8:64
+auto-config
+vlan port eth_0/1 mode tag vlan 100 priority 0
+vlan port eth_0/2 mode tag vlan 200 priority 0
+vlan port eth_0/3 mode tag vlan 300 priority 0
+vlan port eth_0/4 mode tag vlan 88 priority 0
+!
+!
+pon
+!
+!
+ces
+!
+!
+!
+auto-write disable
+!
+inband-management enable
+!
+username user-suspend mode none 
+!
+username high-level-security disable
+username inactivity-day 120
+username pwd-expire-day 90
+!
+version V4.8.35
+!
+hostname olt-DNS.NET
+!
+enable secret level 15 5 RcMLuUKvnFZX9kNAV6A/UA==
+!
+service password-encryption
+!
+!
+username zte password  7 dnXspUMqxfJOgln2Hm7Olw== privilege 15 first-login true
+username zte password  7 dnXspUMqxfJOgln2Hm7Olw== max-sessions 8
+username zte enable
+username login-range name zte login-begin 00:00:00  login-end 23:59:59
+username expire-date name zte datetime 12-31-2099 23:59:59
+username password-changed name zte is-changed false
+
+username mahawira password  7 Oe0bB1X7FnZZCv0Ny6SVrA== first-login true
+username mahawira password  7 Oe0bB1X7FnZZCv0Ny6SVrA== max-sessions 8
+username mahawira enable
+username login-range name mahawira login-begin 00:00:00  login-end 23:59:59
+username expire-date name mahawira datetime 12-31-2099 23:59:59
+username password-changed name mahawira is-changed false
+
+username 123 password  7 yvGj37UF/+0NAkEw9Yxc+g== first-login true
+username 123 password  7 yvGj37UF/+0NAkEw9Yxc+g== max-sessions 8
+username 123 enable
+username login-range name 123 login-begin 00:00:00  login-end 23:59:59
+username expire-date name 123 datetime 12-31-2099 23:59:59
+username password-changed name 123 is-changed false
+
+!
+!
+!
+user-authentication-type local
+user-authorization-type local
+!
+help message full
+!
+banner incoming @
+*************************************************************************
+Welcome to ZXAN product C300 of ZTE Corporation
+*************************************************************************
+@
+!
+message-of-day @
+@
+!
+!
+service timestamps log datetime localtime
+service timestamps debug datetime localtime
+!
+!
+!
+!
+snmp-server location No.889 BiBo Rd.PuDong District, Shanghai, China
+snmp-server contact +86-21-68895000
+snmp-server packetsize 8192
+snmp-server engine-id mode mac
+snmp-server group GroupPriv15 v3 priv read AllView write AllView
+snmp-server group GroupPriv10 v3 priv read AllView write ViewPriv10
+snmp-server group GroupPriv5 v3 priv read AllView write ViewPriv5
+snmp-server group GroupPriv0 v3 priv read AllView
+snmp-server community public view allview rw
+snmp-server community jartaplok view AllView ro
+snmp-server view AllView 1.2 included 
+snmp-server view AllView 1.3 included 
+snmp-server view ViewPriv5 1.2 included 
+snmp-server view ViewPriv5 1.3 included 
+snmp-server view ViewPriv5 1.3.6.1.4.1.3902.1082.10.1 excluded 
+snmp-server view ViewPriv5 1.3.6.1.4.1.3902.1082.10.10 excluded 
+snmp-server view ViewPriv5 1.3.6.1.4.1.3902.1082.20.1 excluded 
+snmp-server view ViewPriv5 1.3.6.1.4.1.3902.1082.20.10 excluded 
+snmp-server view ViewPriv10 1.2 included 
+snmp-server view ViewPriv10 1.3 included 
+snmp-server view ViewPriv10 1.3.6.1.4.1.3902.1082.20.10 excluded 
+!
+!
+no ftp-server enable listen 21 
+ftp-server top-directory  /flash/ 
+!
+logging alarmlog enable
+logging exc-event auto-write enable
+logging level notification
+logging cmdlog enable
+logging snmplog disable
+logging igmplog disable
+syslog facility local0
+syslog severity 6
+syslog hostname-field hostname
+line console idle-timeout 1000 
+line console absolute-timeout 1440 
+line telnet idle-timeout 1000 
+line telnet absolute-timeout 1440 
+line telnet users 8 
+line cli detail-info-show disable
+
+no hotkey ctrl_g 
+no hotkey ctrl_l 
+no hotkey ctrl_o 
+no hotkey ctrl_r 
+no hotkey ctrl_s 
+no hotkey ctrl_t 
+!
+ssh server enable
+ssh server authentication mode local
+ssh server authentication type pap
+no ssh server only
+ssh server version 2
+!
+!
+radius attribute vendor-specific vendor-id 3902
+!
+!
+!
+radius server-port-check on
+!
+!
+tacacs disable 
+tacacs-server timeout 5
+tacacs-server deadtime 5
+tacacs-server packet 1024
+!
+!
+alarm enable
+alarm confirm
+alarm trap-confirm retry 3 timeout 20 
+nms-hello-trap disable
+alarm report-speed 0
+alarm anti-jitter 0 
+!
+end
+olt-DNS.NET#
+The configuration is changed,confirm to logout without saving? [yes/no]:

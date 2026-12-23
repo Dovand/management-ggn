@@ -1128,6 +1128,7 @@ function getTicketPrefix(jenisTiket) {
         'GAMAS': 'GMS',
         'PROJECT': 'PRJ',
         'MIGRASI': 'MIG',
+        'PELABELAN & VALIDASI': 'PVL',
         'LAINNYA': 'LN'
     };
     return map[jenisTiket] || 'TKT';
@@ -1399,18 +1400,26 @@ async function addTicketFromModal() {
 
     if (!ticketId) errors.push('Tiket wajib diisi');
 
-    // CUSTOMER WAJIB DIISI KECUALI: LAINNYA, MIGRASI, GAMAS, PROJECT
+    // CUSTOMER WAJIB DIISI KECUALI: LAINNYA, MIGRASI, GAMAS, PROJECT, PELABELAN & VALIDASI
     if (
         jenisTiket !== 'LAINNYA' &&
         jenisTiket !== 'MIGRASI' &&
         jenisTiket !== 'GAMAS' &&
         jenisTiket !== 'PROJECT' &&
+        jenisTiket !== 'PELABELAN & VALIDASI' &&
         !customer
     ) {
         errors.push('Customer wajib diisi');
     }
 
     if (!duration || duration <= 0) errors.push('Durasi wajib diisi');
+
+    if (jenisTiket === 'PELABELAN & VALIDASI') {
+        const pelabelanOdc = document.getElementById('pelabelanOdc')?.value.trim() || '';
+        const pelabelanOdpList = document.getElementById('pelabelanOdpList')?.value.trim() || '';
+        if (!pelabelanOdc) errors.push('ODC Tujuan wajib diisi');
+        if (!pelabelanOdpList) errors.push('List ODP yang harus diprogres wajib diisi');
+    }
 
     if ((jenisTiket === 'PSB' || jenisTiket === 'GGN') && !kodePelanggan) {
         errors.push('ID / Kode Pelanggan wajib diisi untuk tiket ' + jenisTiket);
@@ -1599,7 +1608,7 @@ function updateJenisGangguan() {
     if (psbExtra) psbExtra.style.display = 'none';
 
     // Reset visibility group
-    ['tagingLokasiGroup', 'tagingOdpGroup', 'fotoRumahGroup', 'fotoKtpGroup', 'odpTerimbasGroup', 'noHpGroup', 'wilayahGroup', 'alamatGroup'].forEach(id => {
+    ['tagingLokasiGroup', 'tagingOdpGroup', 'fotoRumahGroup', 'fotoKtpGroup', 'odpTerimbasGroup', 'noHpGroup', 'wilayahGroup', 'alamatGroup', 'pelabelanValidasiGroup'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
@@ -1796,6 +1805,45 @@ function updateJenisGangguan() {
 
         const ketGamasGrpProject = document.getElementById('keteranganGamasGroup');
         if (ketGamasGrpProject) ketGamasGrpProject.style.display = 'none';
+        return;
+    }
+
+    if (jenisTiket === 'PELABELAN & VALIDASI') {
+        selectGangguan.innerHTML = `<option value="PELABELAN & VALIDASI">PELABELAN & VALIDASI</option>`;
+        selectGangguan.value = 'PELABELAN & VALIDASI';
+        selectGangguan.disabled = false;
+
+        if (kodeGroup) {
+            kodeGroup.style.display = 'none';
+            kodeInput.required = false;
+            kodeInput.value = '';
+        }
+        var custGrpPV = document.getElementById('customerGroup');
+        if (custGrpPV) custGrpPV.style.display = 'none';
+        if (customerCol) customerCol.style.display = 'none';
+        if (customerInput) {
+            customerInput.required = false;
+            customerInput.value = '';
+        }
+        var noHpGrpPV = document.getElementById('noHpGroup');
+        if (noHpGrpPV) {
+            noHpGrpPV.style.display = 'none';
+            var noHpInpPV = document.getElementById('noHpPelanggan');
+            if (noHpInpPV) noHpInpPV.value = '';
+        }
+        if (selectGangguan) selectGangguan.closest('div').style.display = 'none';
+
+        if (odpGroup) {
+            odpGroup.style.display = 'none';
+            odpInput.required = false;
+            odpInput.value = '';
+        }
+
+        const ketGamasGrpPV = document.getElementById('keteranganGamasGroup');
+        if (ketGamasGrpPV) ketGamasGrpPV.style.display = 'none';
+
+        const pelabelanGrp = document.getElementById('pelabelanValidasiGroup');
+        if (pelabelanGrp) pelabelanGrp.style.display = 'block';
         return;
     }
 
@@ -8803,22 +8851,25 @@ function renderTechList() {
         groups[posisi].push(t);
     });
 
-    // HANYA PSB/GGN DAN BACKBONE (BUANG PROJECT)
-    const posisiOrder = ['PSB/GGN', 'BACKBONE'];
-    let html = '';
+    // Tampilkan PSB/GGN, BACKBONE, serta divisi lain yang memiliki anggota
+    const baseOrder = ['PSB/GGN', 'BACKBONE'];
+    const extraPosisi = Object.keys(groups).filter(p => !baseOrder.includes(p) && groups[p].length > 0);
+    const posisiOrder = [...baseOrder, ...extraPosisi];
+    let html = `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;">`;
 
     posisiOrder.forEach(posisi => {
         const techList = groups[posisi] || [];
 
         let headerColor = '#0b1a33';
         if (posisi === 'BACKBONE') { headerColor = '#92400e'; }
+        else if (posisi !== 'PSB/GGN') { headerColor = '#0369a1'; }
 
-        html += `<div style="margin-top:20px;border:2px solid ${headerColor};border-radius:12px;overflow:hidden;">`;
-        html += `<div style="background:${headerColor};color:white;padding:10px 16px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;">
+        html += `<div style="border:2px solid ${headerColor};border-radius:12px;overflow:hidden;">`;
+        html += `<div style="background:${headerColor};color:white;padding:10px 16px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;">
             <span>${posisi}</span>
-            <span style="font-size:13px;font-weight:100;background:rgba(255,255,255,0.2);padding:2px 14px;border-radius:20px;">${techList.length} teknisi</span>
+            <span style="font-size:13px;font-weight:500;background:rgba(255,255,255,0.2);padding:2px 14px;border-radius:20px;">${techList.length} orang</span>
         </div>`;
-        html += `<div class="table-wrap" style="border:none;border-radius:0;overflow-x:auto;">`;
+        html += `<div class="table-wrap" style="border:none;border-radius:0;overflow-x:auto;max-height:260px;overflow-y:auto;">`;
         html += `<table style="width:100%;border-collapse:collapse;table-layout:fixed;"><thead><tr>
             <th style="width:50px;padding:10px 12px;text-align:left;">No</th>
             <th style="padding:10px 12px;text-align:left;">Nama</th>
@@ -8879,6 +8930,7 @@ function renderTechList() {
 
         html += `</tbody></table></div></div>`;
     });
+    html += `</div>`;
     container.innerHTML = html;
 }
 
@@ -9801,6 +9853,11 @@ async function addTicket() {
             notif('Isi durasi dan pilih minimal 1 teknisi!', 'warning');
             return;
         }
+    } else if (jenisTiket === 'PELABELAN & VALIDASI') {
+        if (!dur || selectedTechs.length === 0) {
+            notif('Isi durasi dan pilih minimal 1 teknisi!', 'warning');
+            return;
+        }
     } else {
         if (!cust || !dur || selectedTechs.length === 0) {
             notif('Isi semua field dan pilih minimal 1 teknisi!', 'warning');
@@ -9889,13 +9946,16 @@ async function addTicket() {
             }
         }
 
+        const pelabelanOdcVal = jenisTiket === 'PELABELAN & VALIDASI' ? (document.getElementById('pelabelanOdc')?.value.trim() || '') : '';
+        const pelabelanOdpListVal = jenisTiket === 'PELABELAN & VALIDASI' ? (document.getElementById('pelabelanOdpList')?.value.trim() || '') : '';
+
         const { error } = await sb
             .from('tickets')
             .insert({
                 ticketid: id,
-                customer: (jenisTiket === 'PROJECT') ? kodePelanggan : ((jenisTiket === 'MIGRASI' || jenisTiket === 'GAMAS') ? '-' : cust),
+                customer: (jenisTiket === 'PROJECT') ? kodePelanggan : ((jenisTiket === 'MIGRASI' || jenisTiket === 'GAMAS' || jenisTiket === 'PELABELAN & VALIDASI') ? '-' : cust),
                 duration: dur,
-                jenisgangguan: (jenisTiket === 'LAINNYA') ? kodePelanggan : (jenisTiket === 'PROJECT' ? 'PROJECT' : desc),
+                jenisgangguan: (jenisTiket === 'LAINNYA') ? kodePelanggan : (jenisTiket === 'PROJECT' ? 'PROJECT' : (jenisTiket === 'PELABELAN & VALIDASI' ? 'PELABELAN & VALIDASI' : desc)),
                 technicians: selectedTechs,
                 status: 'open',
                 createdAt: createdAt,
@@ -9903,12 +9963,12 @@ async function addTicket() {
                 pendingnote: null,
                 closeticket: null,
                 closedAt: null,
-                keterangan: null,
+                keterangan: jenisTiket === 'PELABELAN & VALIDASI' ? `ODC: ${pelabelanOdcVal}\nList ODP:\n${pelabelanOdpListVal}` : null,
                 jenisperbaikan: null,
                 jenistiket: jenisTiket,
                 no_tlp: noHpVal || '-',
-                odp_terimbas: odpTerimbas || '-',
-                odppelanggan: odpPelanggan || '-',
+                odp_terimbas: jenisTiket === 'PELABELAN & VALIDASI' ? (pelabelanOdpListVal || '-') : (odpTerimbas || '-'),
+                odppelanggan: jenisTiket === 'PELABELAN & VALIDASI' ? (pelabelanOdcVal || '-') : (odpPelanggan || '-'),
                 wilayahpelanggan: wilayahVal || '-',
                 alamat: alamatVal || null,
                 kodePelanggan: (jenisTiket === 'PROJECT') ? kodePelanggan : (kodePelanggan || '-'),
@@ -15373,6 +15433,8 @@ function updateDurationByJenis() {
         dur = parseInt(getSetting('sla_project', '480'), 10) || 480;
     } else if (jenis === 'MIGRASI') {
         dur = parseInt(getSetting('sla_migrasi', '480'), 10) || 480;
+    } else if (jenis === 'PELABELAN & VALIDASI') {
+        dur = 480;
     } else if (jenis === 'LAINNYA') {
         dur = parseInt(getSetting('sla_lainnya', '60'), 10) || 60;
     } else {
@@ -19696,7 +19758,10 @@ async function loadTicketHistory(ticketId) {
 
         data.forEach((h, i) => {
             const meta = getHistoryIcon(h.action);
-            const tanggal = h.created_at ? new Date(h.created_at) : null;
+            const rawDate = (h.action === 'close' && ticket.closedAt)
+                ? (ticket.closedAt.toDate ? ticket.closedAt.toDate() : new Date(ticket.closedAt))
+                : (h.created_at ? new Date(h.created_at) : null);
+            const tanggal = (rawDate && !isNaN(rawDate.getTime())) ? rawDate : null;
             const tglFull = tanggal ? tanggal.toLocaleString('id-ID', {
                 day: '2-digit', month: 'short', year: 'numeric',
                 hour: '2-digit', minute: '2-digit', second: '2-digit'

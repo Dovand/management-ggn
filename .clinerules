@@ -1,0 +1,1 @@
+Strict Token Saver: Never scan the whole workspace. Read at most 2 relevant files per turn, keep answers concise, and do not rewrite full files unless asked

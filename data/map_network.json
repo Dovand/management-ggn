@@ -41,14 +41,6 @@
       "desa": "DESA PETAHUNAN"
     },
     {
-      "id": "odc_12",
-      "name": "ODC WNJ-007/001",
-      "lat": -8.076137198130121,
-      "lng": 113.250603242957,
-      "kec": "DESA WONOREJO",
-      "desa": "DESA WONOREJO"
-    },
-    {
       "id": "odc_14",
       "name": "ODC",
       "lat": -8.030461663417146,
@@ -458,9 +450,9 @@
     },
     {
       "id": "odp_38",
-      "name": "ODP/WNJ-007/003",
-      "lat": -8.072649447644393,
-      "lng": 113.2515461182943,
+      "name": "ODP-WNJ-007/003",
+      "lat": -8.072649,
+      "lng": 113.251546,
       "kec": "DESA WONOREJO",
       "desa": "DESA WONOREJO"
     },
@@ -3341,6 +3333,14 @@
       "lng": 113.2275116445551,
       "desa": "DESA SUKODONO",
       "kec": "DESA SUKODONO"
+    },
+    {
+      "id": "odc_12",
+      "name": "ODP-WNJ-007/001",
+      "lat": -8.076137,
+      "lng": 113.250603,
+      "desa": "DESA WONOREJO",
+      "kec": "DESA WONOREJO"
     }
   ],
   "pelanggans": [
@@ -4114,9 +4114,9 @@
     },
     {
       "id": "1465/RTL/KT-SBJ-035/004",
-      "nama": "ROFI&AMP;APOS;I AISYAH",
-      "lat": -8.117402797097444,
-      "lng": 113.257816056889,
+      "nama": "ABDUL HARIS",
+      "lat": -8.117403,
+      "lng": 113.257816,
       "odp": "ODP-SBR-035/004",
       "kec": "DESA SUMBEREJO",
       "alamat": "DESA SUMBEREJO",
@@ -10845,18 +10845,6 @@
       "desa": "DESA WONOREJO"
     },
     {
-      "id": "508/RTL/WNJ-001/007",
-      "nama": "BUARI",
-      "lat": -8.069820479829122,
-      "lng": 113.2440378708775,
-      "odp": "ODP-WNJ-001/007",
-      "kec": "DESA WONOREJO",
-      "alamat": "DESA WONOREJO",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "DESA WONOREJO"
-    },
-    {
       "id": "712/RTL/WNJ-008/002",
       "nama": "BUNASI",
       "lat": -8.081816753863313,
@@ -14289,18 +14277,6 @@
       "desa": "KELURAHAN JOGOYUDAN"
     },
     {
-      "id": "1469/RTL/KT-017/004",
-      "nama": "ALIF LAILA RAMADANI",
-      "lat": -8.134293326014877,
-      "lng": 113.2360943253805,
-      "odp": "ODP-KT-017/004",
-      "kec": "KELURAHAN JOGOYUDAN",
-      "alamat": "KELURAHAN JOGOYUDAN",
-      "hasDropcore": true,
-      "distToDropcore": 0,
-      "desa": "KELURAHAN JOGOYUDAN"
-    },
-    {
       "id": "1313/RTL/KT-015/005",
       "nama": "AHMAD ZUHDI ZAINI",
       "lat": -8.133575,
@@ -14901,10 +14877,10 @@
       "desa": "KELURAHAN JOGOTRUNAN"
     },
     {
-      "id": "",
+      "id": "1270/RTL/KT-016/001",
       "nama": "RIZKA",
-      "lat": -8.13390259148722,
-      "lng": 113.2306672513277,
+      "lat": -8.133903,
+      "lng": 113.230667,
       "odp": "ODP-KT-016/001",
       "kec": "KELURAHAN JOGOYUDAN",
       "alamat": "KELURAHAN JOGOYUDAN",
@@ -15969,10 +15945,10 @@
       "desa": "DESA LEDOKTEMPURO"
     },
     {
-      "id": "",
-      "nama": "sutihan",
-      "lat": -8.051278905319888,
-      "lng": 113.2903932805016,
+      "id": "981/RTL/RDG-034",
+      "nama": "SUTIHAM",
+      "lat": -8.051279,
+      "lng": 113.290393,
       "odp": "ODP AREA KECAMATAN RANDUAGUNG",
       "kec": "DESA LEDOKTEMPURO",
       "alamat": "DESA LEDOKTEMPURO",
@@ -17911,10 +17887,10 @@
       "desa": "KELURAHAN JOGOYUDAN"
     },
     {
-      "id": "",
+      "id": "1469/RTL/KT-017/004",
       "nama": "ALIF LAILA RAMADANI",
-      "lat": -8.134101538152597,
-      "lng": 113.2360659445978,
+      "lat": -8.134102,
+      "lng": 113.236066,
       "odp": "ODP-KT-017/004",
       "kec": "KELURAHAN JOGOYUDAN",
       "alamat": "PERUM PONDOK ABADI",
@@ -18783,17 +18759,6 @@
     },
     {
       "id": "",
-      "nama": "ODP-WNJ-007/004",
-      "lat": -8.07251,
-      "lng": 113.25045,
-      "odp": "-",
-      "kec": "DESA WONOREJO",
-      "desa": "DESA WONOREJO",
-      "alamat": "DESA WONOREJO",
-      "hasDropcore": true
-    },
-    {
-      "id": "",
       "nama": "ODP-WNJ-012/010",
       "lat": -8.04373,
       "lng": 113.21108,
@@ -18959,11 +18924,11 @@
       "sourceFileName": "export_2026_12_02-15_53_56.kmz"
     },
     {
-      "id": "1378/RTL/KT-017/022",
-      "nama": "HARIS YUDHA",
-      "lat": -8.135297363777234,
-      "lng": 113.23754865064691,
-      "odp": "-",
+      "id": "1378/RTL/KT-017/001",
+      "nama": "PANUT MAHALOKA SUTRISNO",
+      "lat": -8.135297,
+      "lng": 113.237549,
+      "odp": "ODP-KT-017/001",
       "kec": "KELURAHAN JOGOYUDAN",
       "desa": "KELURAHAN JOGOYUDAN",
       "alamat": "KELURAHAN JOGOYUDAN",
@@ -19087,18 +19052,6 @@
       "kec": "DESA KUTORENON",
       "desa": "DESA KUTORENON",
       "alamat": "DESA KUTORENON",
-      "hasDropcore": false,
-      "sourceFileName": "export_2026_12_02-15_53_56.kmz"
-    },
-    {
-      "id": "1480/RTL/BJWR-028",
-      "nama": "ABDUL GHOFUR",
-      "lat": -8.108245220052082,
-      "lng": 113.211129958091,
-      "odp": "-",
-      "kec": "DESA KEBONAGUNG",
-      "desa": "DESA KEBONAGUNG",
-      "alamat": "DESA KEBONAGUNG",
       "hasDropcore": false,
       "sourceFileName": "export_2026_12_02-15_53_56.kmz"
     },
@@ -19621,8 +19574,8 @@
     {
       "id": "618/RTL/WNJ-001/031",
       "nama": "WATI",
-      "lat": -8.069775819409161,
-      "lng": 113.2437758497716,
+      "lat": -8.069776,
+      "lng": 113.243776,
       "odp": "ODP-WNJ-001/031",
       "kec": "DESA WONOREJO",
       "desa": "DESA WONOREJO",
@@ -19960,6 +19913,94 @@
       "lat": -8.01913888888889,
       "lng": 113.24502777777778,
       "odp": "SKD ODP GRB-01/08",
+      "desa": "DESA SUKODONO",
+      "kec": "DESA SUKODONO",
+      "alamat": "DESA SUKODONO",
+      "hasDropcore": true
+    },
+    {
+      "id": "MITRA WIFI RAKYAT",
+      "nama": "MITRA WIFI RAKYAT",
+      "lat": -8.045817433689336,
+      "lng": 113.2351,
+      "odp": "LMJ/KDJ 03/26",
+      "desa": "DESA WONOREJO",
+      "kec": "DESA WONOREJO",
+      "alamat": "DESA WONOREJO",
+      "hasDropcore": true
+    },
+    {
+      "id": "1526/RTL/KT-035/004",
+      "nama": "MUHAMMAD SAHI",
+      "lat": -8.11716112644379,
+      "lng": 113.25863331658347,
+      "odp": "ODP-KT-035/004",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "1527/RTL/KT-035/004",
+      "nama": "KHUZAIMAH",
+      "lat": -8.116555,
+      "lng": 113.258018,
+      "odp": "ODP-KT-035/004",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "1528/RTL/KT-017/001",
+      "nama": "HARIS YUDHA SWASTIKA",
+      "lat": -8.135791168291139,
+      "lng": 113.23813981349328,
+      "odp": "ODP-KT-017/001",
+      "desa": "KELURAHAN LUMAJANG",
+      "kec": "KELURAHAN LUMAJANG",
+      "alamat": "KELURAHAN LUMAJANG",
+      "hasDropcore": true
+    },
+    {
+      "id": "plg_1797821139011",
+      "nama": "FASUM MASJID SUKO",
+      "lat": -8.125436893288715,
+      "lng": 113.23855966298666,
+      "odp": "ODP-KT-019/011",
+      "desa": "KELURAHAN ROGOTRUNAN",
+      "kec": "KELURAHAN ROGOTRUNAN",
+      "alamat": "KELURAHAN ROGOTRUNAN",
+      "hasDropcore": true
+    },
+    {
+      "id": "PLG_1797906863594",
+      "nama": "NUR ALVIAN TUSIMAN",
+      "lat": -8.075789686201947,
+      "lng": 113.25083613271065,
+      "odp": "ODP-WNJ-007/001",
+      "desa": "DESA WONOREJO",
+      "kec": "DESA WONOREJO",
+      "alamat": "DESA WONOREJO",
+      "hasDropcore": true
+    },
+    {
+      "id": "PLG_1797917544155",
+      "nama": "SITI BAHRO",
+      "lat": -8.069502,
+      "lng": 113.243927,
+      "odp": "ODP-WNJ-001/007",
+      "desa": "DESA WONOREJO",
+      "kec": "DESA WONOREJO",
+      "alamat": "DESA WONOREJO",
+      "hasDropcore": true
+    },
+    {
+      "id": "1156/RTL/SKD",
+      "nama": "MILA ANGGRAENI",
+      "lat": -8.097644085827614,
+      "lng": 113.23607124671561,
+      "odp": "ODP-SKD/02-02",
       "desa": "DESA SUKODONO",
       "kec": "DESA SUKODONO",
       "alamat": "DESA SUKODONO",
@@ -28767,8 +28808,8 @@
           113.2130917584539
         ],
         [
-          -8.109334302797588,
-          113.2109621319091
+          -8.1084999757377,
+          113.211150142005
         ]
       ]
     },
@@ -45700,20 +45741,6 @@
       ]
     },
     {
-      "id": "line_1141",
-      "name": "Marker 128",
-      "coords": [
-        [
-          -8.070077863941377,
-          113.2442249199764
-        ],
-        [
-          -8.069820479829122,
-          113.2440378708775
-        ]
-      ]
-    },
-    {
       "id": "line_1142",
       "name": "Marker 129",
       "coords": [
@@ -48078,8 +48105,8 @@
       "name": "Marker 81",
       "coords": [
         [
-          -8.109334302797588,
-          113.2109621319091
+          -8.1084999757377,
+          113.211150142005
         ],
         [
           -8.107348943866599,
@@ -48168,20 +48195,6 @@
         [
           -8.119284136982696,
           113.2078496323158
-        ]
-      ]
-    },
-    {
-      "id": "line_1314",
-      "name": "Penanda 189",
-      "coords": [
-        [
-          -8.108494560841281,
-          113.2111486642375
-        ],
-        [
-          -8.109317042770192,
-          113.2109849306858
         ]
       ]
     },
@@ -52060,6 +52073,196 @@
         [
           -8.176703562107638,
           113.2858387085817
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1797562832494",
+      "name": "MUHAMMAD ISROL -> ODP 03",
+      "coords": [
+        [
+          80108.9,
+          1131442.1
+        ],
+        [
+          -8.176703562107638,
+          113.2858387085817
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797563095843",
+      "name": "MITRA WIFI RAKYAT -> LMJ/KDJ 03/26",
+      "coords": [
+        [
+          -8.045817433689336,
+          113.2351
+        ],
+        [
+          -8.048450268874623,
+          113.2356378614818
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797570950748",
+      "name": "MUHAMMAD SAHI -> ODP-KT-035/004",
+      "coords": [
+        [
+          -8.11716112644379,
+          113.25863331658347
+        ],
+        [
+          -8.117652,
+          113.257765
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1797571051851",
+      "name": "MUHAMMAD SAHI -> ODP-KT-035/004",
+      "coords": [
+        [
+          -8.117161,
+          113.258633
+        ],
+        [
+          -8.117652,
+          113.257765
+        ]
+      ]
+    },
+    {
+      "id": "line_1797571691826",
+      "name": "Jalur Baru",
+      "coords": [
+        [
+          -8.116553298871684,
+          113.25801640281685
+        ],
+        [
+          -8.116553298871684,
+          113.25801640281685
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797571715775",
+      "name": "KHUZAIMAH -> ODP-KT-035/004",
+      "coords": [
+        [
+          -8.116554626190625,
+          113.25801774390669
+        ],
+        [
+          -8.116532069154017,
+          113.25728819303929
+        ],
+        [
+          -8.117521164750338,
+          113.25711116168316
+        ],
+        [
+          -8.117652,
+          113.257765
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797652453357",
+      "name": "HARIS YUDHA SWASTIKA -> ODP-KT-017/001",
+      "coords": [
+        [
+          -8.135791168291139,
+          113.23813981349328
+        ],
+        [
+          -8.13599781894674,
+          113.2386920973659
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1797779764030",
+      "name": "MUHAMMAD SAHI -> ODP-KT-035/004",
+      "coords": [
+        [
+          -8.117161,
+          113.258633
+        ],
+        [
+          -8.117652,
+          113.257765
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1797781115271",
+      "name": "HARIS YUDHA SWASTIKA -> ODP-KT-017/001",
+      "coords": [
+        [
+          -8.135791,
+          113.23814
+        ],
+        [
+          -8.13599781894674,
+          113.2386920973659
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797821139011",
+      "name": "FASUM MASJID SUKO -> ODP-KT-019/011",
+      "coords": [
+        [
+          -8.125436893288715,
+          113.23855966298666
+        ],
+        [
+          -8.125838428413092,
+          113.2387609127532
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797917544156",
+      "name": "SITI BAHRO -> ODP-WNJ-001/031",
+      "coords": [
+        [
+          -8.06950185122403,
+          113.24392671088752
+        ],
+        [
+          -8.070077863941377,
+          113.2442249199764
+        ]
+      ]
+    },
+    {
+      "id": "drop_psb_1797917899178",
+      "name": "SITI BAHRO -> ODP-WNJ-001/007",
+      "coords": [
+        [
+          -8.069502,
+          113.243927
+        ],
+        [
+          -8.070077863941377,
+          113.2442249199764
+        ]
+      ]
+    },
+    {
+      "id": "drop_1797919522915",
+      "name": "NUR ALVIAN TUSIMAN -> ODP-WNJ-007/001",
+      "coords": [
+        [
+          -8.075784176979754,
+          113.25082808523256
+        ],
+        [
+          -8.076137,
+          113.250603
         ]
       ]
     }

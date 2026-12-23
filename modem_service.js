@@ -457,7 +457,7 @@ function reloadDiskClientsCache() {
             if (cm.length === 12) diskClientsCache.set(cm, c);
           }
         });
-        console.log(`⚡ [MODEM CACHE] Memuat ${parsedDisc.length} klien seketika dari disk cache (modem_clients_cache.json)`);
+        console.log(`âš¡ [MODEM CACHE] Memuat ${parsedDisc.length} klien seketika dari disk cache (modem_clients_cache.json)`);
       }
     }
   } catch (e) {
@@ -648,7 +648,6 @@ class MikroTikClient {
               }
             }
             cleanup();
-            return reject(new Error('MikroTik trap error'));
             return reject(new Error(trapMsg));
           }
         }
@@ -1075,7 +1074,7 @@ function parseDisconnectReason(reason) {
   if (r.includes('peer-request') || r.includes('user request') || r.includes('connection closed') || r.includes('logged out')) {
     return {
       state: 'DYINGGASP',
-      label: '⚡ DyingGasp (Modem Dimatikan / Listrik Padam)',
+      label: 'âš¡ DyingGasp (Modem Dimatikan / Listrik Padam)',
       short: 'DyingGasp',
       color: '#d97706',
       badgeBg: '#fef3c7',
@@ -1086,7 +1085,7 @@ function parseDisconnectReason(reason) {
   if (r.includes('lost carrier') || r.includes('peer is not responding') || r.includes('port-error') || r.includes('link failure')) {
     return {
       state: 'LOS',
-      label: '🔴 LOS (Kabel Optik Putus / Drop Redaman)',
+      label: 'ðŸ”´ LOS (Kabel Optik Putus / Drop Redaman)',
       short: 'LOS',
       color: '#dc2626',
       badgeBg: '#fee2e2',
@@ -1097,7 +1096,7 @@ function parseDisconnectReason(reason) {
   if (r.includes('hung-up')) {
     return {
       state: 'RESET',
-      label: '⏹️ Sesi Di-reset Server',
+      label: 'â¹ï¸ Sesi Di-reset Server',
       short: 'Reset',
       color: '#6366f1',
       badgeBg: '#e0e7ff',
@@ -1107,7 +1106,7 @@ function parseDisconnectReason(reason) {
 
   return {
     state: 'OFFLINE',
-    label: `⚫ ${reason}`,
+    label: `âš« ${reason}`,
     short: reason,
     color: '#64748b',
     badgeBg: '#f1f5f9',
@@ -1295,7 +1294,7 @@ async function queryZteTelnet(ip, routerHost = null) {
           rx_power: rxDbm !== '-' ? `${rxDbm} dBm` : '-',
           rx_val: rxDbm !== '-' ? parseFloat(rxDbm) : null,
           tx_power: txDbm !== '-' ? `${txDbm} dBm` : '-',
-          temperature: tempC !== '-' ? `${tempC} °C` : '-',
+          temperature: tempC !== '-' ? `${tempC} Â°C` : '-',
           voltage: voltV !== '-' ? `${voltV} V` : '-',
           status: 'OK',
           link_state: 'WORKING',
@@ -1697,7 +1696,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices =
             voltV = `${(parseFloat(voltRaw) / 1000).toFixed(2)} V`;
           }
           if (tempRaw && !isNaN(parseFloat(tempRaw))) {
-            tempC = `${(parseFloat(tempRaw) / 1000).toFixed(1)} °C`;
+            tempC = `${(parseFloat(tempRaw) / 1000).toFixed(1)} Â°C`;
           }
           if (losRaw === '1' && (rxVal === null || rxVal <= -35)) {
             linkState = 'LOS';
@@ -1739,7 +1738,7 @@ async function queryZteWeb(ip, targetPort = 80, routerHost = null, skipDevices =
                 }
                 if (tempMatch && tempMatch[1] !== '0') {
                   const raw = parseFloat(tempMatch[1]);
-                  tempC = `${(raw > 200 ? raw / 1000 : raw).toFixed(1)} °C`;
+                  tempC = `${(raw > 200 ? raw / 1000 : raw).toFixed(1)} Â°C`;
                 }
 
                 if (losMatch && losMatch[1] === '1' && (rxVal === null || rxVal <= -35)) {
@@ -2034,7 +2033,7 @@ async function queryHuaweiWebPort(ip, port, useTls, routerHost = null) {
             rx_power: !isNaN(rxVal) ? `${rxVal.toFixed(2)} dBm` : '-',
             rx_val: !isNaN(rxVal) ? rxVal : null,
             tx_power: !isNaN(txVal) ? `${txVal.toFixed(2)} dBm` : '-',
-            temperature: !isNaN(tempVal) ? `${tempVal.toFixed(1)} °C` : '-',
+            temperature: !isNaN(tempVal) ? `${tempVal.toFixed(1)} Â°C` : '-',
             voltage: voltVal ? `${voltVal} V` : '-',
             status: 'OK',
             link_state: 'WORKING',
@@ -2140,7 +2139,7 @@ async function queryHuawei(ip, routerHost = null) {
           rx_power: rxMatch ? `${parseFloat(rxMatch[1]).toFixed(2)} dBm` : '-',
           rx_val: rxMatch ? parseFloat(rxMatch[1]) : null,
           tx_power: txMatch ? `${parseFloat(txMatch[1]).toFixed(2)} dBm` : '-',
-          temperature: tempMatch ? `${tempMatch[1]} °C` : '-',
+          temperature: tempMatch ? `${tempMatch[1]} Â°C` : '-',
           voltage: voltMatch ? `${voltMatch[1]} V` : '-',
           status: 'OK',
           link_state: 'WORKING',
@@ -2551,7 +2550,7 @@ async function rebootModem(ip, user) {
       reason: `Hardware Modem Direstart (${rebootResult.method})`,
       reason_info: {
         state: 'RESTART',
-        label: `⚡ Hardware Modem Direstart (${rebootResult.method})`,
+        label: `âš¡ Hardware Modem Direstart (${rebootResult.method})`,
         badgeBg: '#fef3c7',
         badgeColor: '#b45309'
       },
@@ -3062,7 +3061,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
   // Root Cause Determination Engine
   let rootCause = 'NORMAL';
   let severity = 'success';
-  let title = '✅ SEMUA PARAMETER NORMAL (JARINGAN SEHAT)';
+  let title = 'âœ… SEMUA PARAMETER NORMAL (JARINGAN SEHAT)';
   let summary = 'Seluruh parameter dari sisi Server ISP, Perangkat Modem, maupun Penggunaan Pelanggan terpantau sehat.';
   let detailedFindings = [];
   let recommendations = [];
@@ -3071,7 +3070,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
   if (routerPingUpstream && (routerPingUpstream.packet_loss >= 5 || parseInt(routerPingUpstream.avg_rtt) > 75)) {
     rootCause = 'SERVER';
     severity = 'danger';
-    title = '🔴 GANGGUAN PADA SISI SERVER (UPSTREAM ISP BERMASALAH)';
+    title = 'ðŸ”´ GANGGUAN PADA SISI SERVER (UPSTREAM ISP BERMASALAH)';
     summary = `Koneksi upstream dari Router Server ke internet publik mengalami packet loss ${routerPingUpstream.packet_loss}% dan latensi ${routerPingUpstream.avg_rtt}. Hal ini menyebabkan koneksi internet seluruh pelanggan di server Sukodono terhambat atau putus-putus.`;
     detailedFindings.push(`Ping Upstream ke 8.8.8.8 mengalami loss ${routerPingUpstream.packet_loss}%.`);
     recommendations.push('Periksa link upstream / fiber utama dari ISP penyedia bandwidth ke router.');
@@ -3080,7 +3079,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
   if (routerResource && routerResource.cpu_load > 85) {
     rootCause = 'SERVER';
     severity = 'danger';
-    title = '🔴 BEBAN CPU ROUTER SERVER MENCAPAI 100%';
+    title = 'ðŸ”´ BEBAN CPU ROUTER SERVER MENCAPAI 100%';
     summary = `Beban CPU Router Server saat ini sangat tinggi (${routerResource.cpu_load}%). Proses penanganan paket internet terhambat di level core router.`;
     detailedFindings.push(`CPU Load Router: ${routerResource.cpu_load}%.`);
     recommendations.push('Periksa rule firewall atau serangan loop trafik pada router Sukodono.');
@@ -3093,7 +3092,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
       if (rootCause === 'NORMAL') {
         rootCause = 'MODEM';
         severity = 'danger';
-        title = '🟡 GANGGUAN PADA JALUR FIBER / MODEM (REDAMAN BURUK)';
+        title = 'ðŸŸ¡ GANGGUAN PADA JALUR FIBER / MODEM (REDAMAN BURUK)';
         summary = `Redaman optik pelanggan sangat redup (${rx.toFixed(2)} dBm, standar batas normal: -15 s/d -24 dBm). Cahaya laser optik terlalu lemah menyebabkan paket internet rusak (packet drop) sebelum sampai di modem.`;
       }
       detailedFindings.push(`Redaman RX Optik OLT: ${rx.toFixed(2)} dBm (Kritis / Sangat Redup).`);
@@ -3107,7 +3106,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
     if (rootCause === 'NORMAL') {
       rootCause = 'MODEM';
       severity = 'danger';
-      title = '🟡 MODEM PELANGGAN MENGALAMI PACKET LOSS TINGGI (RTO)';
+      title = 'ðŸŸ¡ MODEM PELANGGAN MENGALAMI PACKET LOSS TINGGI (RTO)';
       summary = `Ping dari Router ke IP Modem Pelanggan (${ip}) mengalami packet loss ${clientPing.packet_loss}%. Koneksi fisik modem ke jaringan terputus-putus.`;
     }
     detailedFindings.push(`Ping ke Modem Pelanggan mengalami RTO/Loss sebesar ${clientPing.packet_loss}%.`);
@@ -3121,7 +3120,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
       if (rootCause === 'NORMAL') {
         rootCause = 'CLIENT_BANDWIDTH';
         severity = 'warning';
-        title = '🟢 GANGGUAN DI PERANGKAT PELANGGAN: BANDWIDTH TERCEKIK (100% PENUH)';
+        title = 'ðŸŸ¢ GANGGUAN DI PERANGKAT PELANGGAN: BANDWIDTH TERCEKIK (100% PENUH)';
         summary = `Pelanggan merasa 'internet sangat lambat / tidak bisa browsing' karena seluruh kuota bandwidth paketnya (${queueInfo.down_limit_formatted}) sedang terpakai penuh (${queueInfo.down_rate_formatted}, ${maxUtil}%). Terjadi antrian paket terbuang (${queueInfo.total_drops} drops).`;
       }
       detailedFindings.push(`Pemakaian Download saat ini: ${queueInfo.down_rate_formatted} dari batas limit ${queueInfo.down_limit_formatted} (${queueInfo.down_util_pct}%).`);
@@ -3134,7 +3133,7 @@ async function runComprehensiveDiagnosis(ip, userName, routerHint, forceRefresh 
     if (rootCause === 'NORMAL') {
       rootCause = 'CLIENT_DEVICES';
       severity = 'warning';
-      title = '🟢 GANGGUAN DI PERANGKAT PELANGGAN: TERLALU BANYAK HP TERHUBUNG';
+      title = 'ðŸŸ¢ GANGGUAN DI PERANGKAT PELANGGAN: TERLALU BANYAK HP TERHUBUNG';
       summary = `Terdeteksi ${devicesResult.count} perangkat aktif terhubung bersamaan ke Wi-Fi modem. Frekuensi Wi-Fi 2.4GHz modem mengalami interferensi/kongesti sehingga kecepatan terbagi sangat kecil per HP.`;
     }
     detailedFindings.push(`Terdeteksi ${devicesResult.count} gadget terhubung pada jaringan Wi-Fi modem.`);
@@ -3615,7 +3614,7 @@ const server = http.createServer(async (req, res) => {
                   reason: 'Modem Menyala Kembali (Online)',
                   reason_info: {
                     state: 'ONLINE',
-                    label: '🟢 Modem Menyala Kembali (ON)',
+                    label: 'ðŸŸ¢ Modem Menyala Kembali (ON)',
                     badgeBg: '#dcfce7',
                     badgeColor: '#166534'
                   },
@@ -3648,7 +3647,7 @@ const server = http.createServer(async (req, res) => {
                 reason: 'Modem Terputus / Padam (OFF)',
                 reason_info: {
                   state: 'OFFLINE',
-                  label: '🔴 Modem Terputus / Padam (OFF)',
+                  label: 'ðŸ”´ Modem Terputus / Padam (OFF)',
                   badgeBg: '#fee2e2',
                   badgeColor: '#991b1b'
                 },
@@ -3850,7 +3849,7 @@ const server = http.createServer(async (req, res) => {
               link_state: isOnline ? 'WORKING' : 'OFFLINE',
               last_logged_out: lastLogout,
               last_reason_raw: lastReasonRaw,
-              last_reason: isOnline ? { state: 'ONLINE', label: '🟢 Online (Aktif)', color: '#166534', badgeBg: '#dcfce7', badgeColor: '#166534' } : reasonInfo,
+              last_reason: isOnline ? { state: 'ONLINE', label: 'ðŸŸ¢ Online (Aktif)', color: '#166534', badgeBg: '#dcfce7', badgeColor: '#166534' } : reasonInfo,
               optical: bestOpt || null,
               history_count: historyList.length
             });
@@ -3888,7 +3887,7 @@ const server = http.createServer(async (req, res) => {
               link_state: 'WORKING',
               last_logged_out: '-',
               last_reason_raw: '',
-              last_reason: { state: 'ONLINE', label: '🟢 Online (Aktif)', color: '#166534', badgeBg: '#dcfce7', badgeColor: '#166534' },
+              last_reason: { state: 'ONLINE', label: 'ðŸŸ¢ Online (Aktif)', color: '#166534', badgeBg: '#dcfce7', badgeColor: '#166534' },
               optical: isHtb ? {
                 brand: 'Converter FO to LAN (HTB)',
                 model: 'Router / Access Point',
@@ -4789,10 +4788,10 @@ function triggerLiveOpticalSweep(force = false) {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
-  console.log(`📡 MODEM SERVICE NOC MAHAWIRA READY`);
-  console.log(`🌐 Port: http://127.0.0.1:${PORT}`);
-  console.log(`🔑 Superadmin Credentials Active (F451, F677, F663, SIGMA, Huawei)`);
-  console.log(`📊 History Redaman & Disconnect Tracking Active`);
+  console.log(`ðŸ“¡ MODEM SERVICE NOC MAHAWIRA READY`);
+  console.log(`ðŸŒ Port: http://127.0.0.1:${PORT}`);
+  console.log(`ðŸ”‘ Superadmin Credentials Active (F451, F677, F663, SIGMA, Huawei)`);
+  console.log(`ðŸ“Š History Redaman & Disconnect Tracking Active`);
   console.log(`=======================================================`);
 
   setTimeout(() => runLiveOpticalSweep(), 8000);
