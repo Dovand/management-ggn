@@ -993,6 +993,22 @@ async function showTicketTemplate(ticketData, skipFormReset = false) {
             `📍 ODP         : ${odpPelanggan}\n` +
             `🏘️ Wilayah     : ${wilayahPelanggan}\n` +
             `━━━━━━━━━━━━━━━━━━━━`;
+    } else if (jenisTiket === 'PELABELAN & VALIDASI') {
+        const odcVal = document.getElementById('pelabelanOdc')?.value.trim() || '-';
+        const rawOdpList = (skipFormReset && odpTerimbas && odpTerimbas !== '-')
+            ? odpTerimbas
+            : (document.getElementById('pelabelanOdpList')?.value.trim() || (odpTerimbas !== '-' ? odpTerimbas : '') || odpPelanggan || '-');
+        const odpListVal = rawOdpList === '-'
+            ? '-'
+            : rawOdpList.split(/[,\n]+/).map(s => s.trim()).filter(Boolean).join('\n') || '-';
+        templateText =
+            `🏷️ TIKET PELABELAN & VALIDASI\n` +
+            `━━━━━━━━━━━━━━━━━━━━\n` +
+            `📋 Tiket       : ${tiketId}\n` +
+            `⏱️ OPEN        : ${waktuOpen}\n` +
+            `🏢 ODC         : ${odcVal}\n` +
+            `📍 List ODP    :\n${odpListVal}\n` +
+            `━━━━━━━━━━━━━━━━━━━━`;
     }
 
     Swal.fire({
@@ -2528,7 +2544,7 @@ function renderDashboard() {
     }
 
     if (sortedTickets.length === 0) {
-        body.innerHTML = '<tr><td colspan="8"><div class="empty">Tidak ada tiket</div></td></tr>';
+        body.innerHTML = '<tr><td colspan="10"><div class="empty">Tidak ada tiket</div></td></tr>';
     } else {
         body.innerHTML = sortedTickets.map(t => {
             const jenisTiket = t.jenistiket || '-';
@@ -2543,8 +2559,12 @@ function renderDashboard() {
                 jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#0891b2;color:white;">MIGRASI</span>';
             } else if (jenisTiket === 'LAINNYA') {
                 jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#8a8a00;color:white;">LAIN-LAIN</span>';
-            } else {
+            } else if (jenisTiket === 'PELABELAN & VALIDASI') {
+                jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#0d9488;color:white;">PREVENTIVE</span>';
+            } else if (jenisTiket === 'RETAIL' || jenisTiket === 'GGN') {
                 jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#2563eb;color:white;">RETAIL</span>';
+            } else {
+                jenisBadge = `<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#2563eb;color:white;">${jenisTiket}</span>`;
             }
 
             const statusMap = {
@@ -2568,7 +2588,12 @@ function renderDashboard() {
                     ttrDisplay = `<span class="live-timer" style="background:#dcfce7;color:#166534;padding:2px 12px;border-radius:6px;font-weight:600;">⏳ ${formatDur(remainingMinutes)}</span>`;
                 }
             } else if (t.status === 'close') {
-                const diff = (t.ttr || 0) - t.duration;
+                let ttrVal = Number(t.ttr) || 0;
+                if (ttrVal <= 0 && t.closedAt && t.createdAt) {
+                    const rawMin = (new Date(t.closedAt).getTime() - new Date(t.createdAt).getTime()) / 60000;
+                    if (rawMin > 0) ttrVal = rawMin;
+                }
+                const diff = ttrVal - t.duration;
                 if (diff > 0) {
                     isOverdue = true;
                     ttrDisplay = `<span style="color:#dc2626;font-weight:700;">+${formatDur(diff)}</span>`;
@@ -2596,6 +2621,7 @@ function renderDashboard() {
             <td style="color:#000000; font-weight:400;">${t.ticketid}</td>
             <td>${(jenisTiket === 'PROJECT') ? (t.kodePelanggan && t.kodePelanggan !== '-' ? t.kodePelanggan : (t.customer && t.customer !== '-' ? t.customer : '-')) : ((jenisTiket === 'GAMAS' || jenisTiket === 'LAINNYA') ? '-' : extractCustomerName(t.customer, t.kodePelanggan))}</td>
             <td>${odpPelanggan}</td>   <!-- ✅ KOLOM ODP BARU -->
+            <td>${t.wilayah || '-'}</td>
             <td>${t.jenistiket === 'PSB' ? '-' : (t.jenisgangguan || '-')}</td>
             <td class="dash-ttr-cell" data-ticket-id="${t.id}">${ttrDisplay}</td>
             <td>${(t.technicians || []).join(', ') || '-'}</td>
@@ -6513,7 +6539,7 @@ async function saveEditJenisGangguanCustom(ticketId, jenisGangguanAwal) {
             .from('tickets')
             .select('*')
             .order('createdAt', { ascending: false })
-            .limit(500);
+            .limit(250);
 
         if (freshTickets) {
             tickets = freshTickets;
@@ -7070,7 +7096,7 @@ function viewStatFilter(filterType) {
     }
 
     if (sorted.length === 0) {
-        body.innerHTML = '<tr><td colspan="8"><div class="empty">Tidak ada tiket</div></td></tr>';
+        body.innerHTML = '<tr><td colspan="10"><div class="empty">Tidak ada tiket</div></td></tr>';
         return;
     }
 
@@ -7085,8 +7111,12 @@ function viewStatFilter(filterType) {
             jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#8b5cf6;color:white;">PROJECT</span>';
         } else if (jenisTiket === 'LAINNYA') {
             jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#64748b;color:white;">LAIN-LAIN</span>';
-        } else {
+        } else if (jenisTiket === 'PELABELAN & VALIDASI') {
+            jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#0d9488;color:white;">PREVENTIVE</span>';
+        } else if (jenisTiket === 'RETAIL' || jenisTiket === 'GGN') {
             jenisBadge = '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#2563eb;color:white;">RETAIL</span>';
+        } else {
+            jenisBadge = `<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:#2563eb;color:white;">${jenisTiket}</span>`;
         }
 
         const statusMap = {
@@ -7133,6 +7163,8 @@ function viewStatFilter(filterType) {
             <td>${jenisBadge}</td>
             <td style="color:#000000; font-weight:400;">${t.ticketid}</td>
             <td>${(jenisTiket === 'PROJECT') ? (t.kodePelanggan && t.kodePelanggan !== '-' ? t.kodePelanggan : (t.customer && t.customer !== '-' ? t.customer : '-')) : ((jenisTiket === 'GAMAS' || jenisTiket === 'LAINNYA') ? '-' : extractCustomerName(t.customer, t.kodePelanggan))}</td>
+            <td>${t.odp || t.odpPelanggan || '-'}</td>
+            <td>${t.wilayah || '-'}</td>
             <td>${t.jenistiket === 'PSB' ? '-' : (t.jenisgangguan || '-')}</td>
             <td class="dash-ttr-cell" data-ticket-id="${t.id}">${ttrDisplay}</td>
             <td>${(t.technicians || []).join(', ') || '-'}</td>
@@ -8434,7 +8466,13 @@ async function prepareZoomedKtpCanvas(imgSrc) {
             }
         };
         img.onerror = () => resolve(imgSrc);
-        img.src = typeof imgSrc === 'string' ? imgSrc : URL.createObjectURL(imgSrc);
+        if (typeof imgSrc === 'string') {
+            img.src = imgSrc;
+        } else if (imgSrc instanceof Blob) {
+            img.src = URL.createObjectURL(imgSrc);
+        } else {
+            resolve(imgSrc);
+        }
     });
 }
 
@@ -9880,7 +9918,7 @@ async function addTicket() {
         return;
     }
 
-    if (jenisTiket !== 'MIGRASI' && jenisTiket !== 'LAINNYA' && jenisTiket !== 'PROJECT' && jenisTiket !== 'GAMAS') {
+    if (jenisTiket !== 'MIGRASI' && jenisTiket !== 'LAINNYA' && jenisTiket !== 'PROJECT' && jenisTiket !== 'GAMAS' && jenisTiket !== 'PELABELAN & VALIDASI') {
         const canProceed = await checkDuplicateCustomer(cust);
         if (!canProceed) return;
     }
@@ -9963,7 +10001,7 @@ async function addTicket() {
                 pendingnote: null,
                 closeticket: null,
                 closedAt: null,
-                keterangan: jenisTiket === 'PELABELAN & VALIDASI' ? `ODC: ${pelabelanOdcVal}\nList ODP:\n${pelabelanOdpListVal}` : null,
+                keterangan: null,
                 jenisperbaikan: null,
                 jenistiket: jenisTiket,
                 no_tlp: noHpVal || '-',
@@ -10500,7 +10538,7 @@ async function closeticket(docId) {
         return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
     };
 
-    const minDate = new Date(createdAt.getTime() + 1000);
+    const minDate = new Date(createdAt.getTime() + pendingMs + 1000);
     const minDateStr = toLocalDateTimeInput(minDate);
     const minDateDisplay = minDate.toLocaleString('id-ID', {
         day: '2-digit', month: '2-digit', year: 'numeric',
@@ -10952,8 +10990,10 @@ async function closeticket(docId) {
                 return false;
             }
             const selectedCloseDate = new Date(valDate);
-            if (selectedCloseDate < createdAt) {
-                Swal.showValidationMessage('⚠️ Waktu close tidak boleh sebelum tiket dibuat! Minimal: ' + minDateDisplay);
+            if (selectedCloseDate < minDate) {
+                Swal.showValidationMessage(pendingMs > 0
+                    ? '⚠️ Waktu close tidak boleh sebelum waktu dibuat + durasi pending! Minimal: ' + minDateDisplay
+                    : '⚠️ Waktu close tidak boleh sebelum tiket dibuat! Minimal: ' + minDateDisplay);
                 return false;
             }
             if (selectedCloseDate > new Date(Date.now() + 60000)) {
@@ -12660,7 +12700,7 @@ async function editcloseticket(docId, opts = {}) {
         hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
 
-    const minDate = new Date(createdAt.getTime() + 1000);
+    const minDate = new Date(createdAt.getTime() + pendingMs + 1000);
     const minDateStr = toLocalDateTimeInput(minDate);
     const minDateDisplay = minDate.toLocaleString('id-ID', {
         day: '2-digit', month: '2-digit', year: 'numeric',
@@ -13735,13 +13775,6 @@ function goToTicket(ticketId) {
                             Memuat data...
                         </div>
                     </div>` : ''}
-
-                    <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-                        <button type="button" onclick="event.stopPropagation(); openTicketTemplateById('${ticket.id}')"
-                            style="display:inline-flex;align-items:center;gap:7px;padding:8px 15px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;border:none;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.22);">
-                            <i class="fas fa-copy"></i> Copy Template Tiket
-                        </button>
-                    </div>
                 </div>
             </div>
         `,
@@ -14481,7 +14514,11 @@ async function deleteMigrasiPelanggan(pelangganId, ticketId) {
 
 function showTicketDetail(ticket) {
     const durMin = Math.max(1, Number(ticket.duration) || 60);
-    const ttrVal = Number(ticket.ttr) || 0;
+    let ttrVal = Number(ticket.ttr) || 0;
+    if (ttrVal <= 0 && ticket.closedAt && ticket.createdAt) {
+        const rawMin = (new Date(ticket.closedAt).getTime() - new Date(ticket.createdAt).getTime()) / 60000;
+        if (rawMin > 0) ttrVal = rawMin;
+    }
     const diff = ttrVal - durMin;
     const isOverdue = diff > 0;
     const pctUsed = Math.min(100, Math.max(0, Math.round((ttrVal / durMin) * 100)));
@@ -14645,13 +14682,6 @@ function showTicketDetail(ticket) {
                             Memuat data...
                         </div>
                     </div>` : ''}
-
-                    <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-                        <button type="button" onclick="event.stopPropagation(); openTicketTemplateById('${ticket.id}')"
-                            style="display:inline-flex;align-items:center;gap:7px;padding:8px 15px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#ffffff;border:none;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.22);">
-                            <i class="fas fa-copy"></i> Copy Template Tiket
-                        </button>
-                    </div>
                 </div>
             </div>
         `,
@@ -14932,7 +14962,7 @@ async function refreshData() {
             .from('tickets')
             .select('*')
             .order('createdAt', { ascending: false })
-            .limit(500);
+            .limit(250);
 
         if (ticketsError) throw ticketsError;
 
@@ -16326,13 +16356,13 @@ if (reportNav2) {
     // JALANKAN
     forceRealtime();
 
-    // CEK SETIAP 10 DETIK, KALAU MATI, START ULANG
+    // CEK SETIAP 60 DETIK, KALAU MATI, START ULANG
     setInterval(function () {
         if (!window._realtimeActive) {
             console.log('⚠️ Realtime mati, start ulang...');
             forceRealtime();
         }
-    }, 10000);
+    }, 60000);
 })();
 
 // ===== TUTUP MODAL KALO KLIK DI LUAR =====
@@ -23020,3 +23050,53 @@ window.saveWaImportedTickets = saveWaImportedTickets;
 
 
 
+
+function addPelabelanOdp() {
+    const input = document.getElementById('pelabelanOdpInput');
+    if (!input) return;
+    const raw = input.value.trim();
+    if (!raw) return;
+
+    const hidden = document.getElementById('pelabelanOdpList');
+    const current = (hidden?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+    const additions = raw.split(',').map(s => s.trim()).filter(Boolean);
+
+    additions.forEach(item => {
+        if (!current.includes(item)) current.push(item);
+    });
+
+    if (hidden) hidden.value = current.join(', ');
+    input.value = '';
+    input.focus();
+    renderPelabelanOdpList();
+}
+
+function removePelabelanOdp(index) {
+    const hidden = document.getElementById('pelabelanOdpList');
+    const current = (hidden?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+    current.splice(index, 1);
+    if (hidden) hidden.value = current.join(', ');
+    renderPelabelanOdpList();
+}
+
+function renderPelabelanOdpList() {
+    const container = document.getElementById('pelabelanOdpListContainer');
+    const hidden = document.getElementById('pelabelanOdpList');
+    if (!container) return;
+
+    const items = (hidden?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (items.length === 0) {
+        container.innerHTML = '<span style="color:#94a3b8; font-size:12px;">Belum ada ODP ditambahkan</span>';
+        return;
+    }
+
+    container.innerHTML = items.map((odp, idx) => `
+        <span style="display:inline-flex; align-items:center; gap:6px; background:#dbeafe; color:#1e40af; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600;">
+            ${odp}
+            <button type="button" onclick="removePelabelanOdp(${idx})" style="background:none; border:none; color:#1e40af; cursor:pointer; font-weight:700; padding:0; line-height:1;">&times;</button>
+        </span>
+    `).join('');
+}
+
+window.addPelabelanOdp = addPelabelanOdp;
+window.removePelabelanOdp = removePelabelanOdp;
