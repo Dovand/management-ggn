@@ -58,8 +58,8 @@ try {
     GEMINI_API_KEY = parsed.apiKey || parsed.key || GEMINI_API_KEY;
   }
 } catch (_) { }
-const SUPABASE_URL = 'https://hmshfssjxudjllfgohal.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhtc2hmc3NqeHVkamxsZmdvaGFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0Njc3NjEsImV4cCI6MjEwMDA0Mzc2MX0.4lt3iRVD9ktBUiatDk6DCJlSV1FAwQ1p5qPCwex31PM';
+const SUPABASE_URL = 'https://bbdelezeaszaseiofzyi.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJiZGVsZXplYXN6YXNlaW9menlpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMzg0NTAsImV4cCI6MjExMzgxNDQ1MH0.A9ktjmQV6pgBXWgiGWmbTSHILm_7GvjnXm6fygLHcG4';
 const MODEM_SERVICE_URL = 'http://127.0.0.1:7878';
 const MAP_WEB_URL = process.env.MAP_WEB_URL || 'https://dovand.github.io/management-ggn/index.html';
 
@@ -112,7 +112,7 @@ let oltOnuCache = {};
 let oltMacToPort = {};
 
 // Master Data Pelanggan & Peta FTTH In-Memory Cache (Sinkronisasi Penuh dengan Sistem)
-let mapNetworkData = { odps: [], pelanggans: [] };
+let mapNetworkData = { odps: [], pelanggans: [], dropLines: [] };
 let mapOdpCoordMap = new Map();
 let dbPelangganList = [];
 let lastDbPelangganRefresh = 0;
@@ -179,7 +179,8 @@ function reloadMapNetworkData() {
       const parsed = JSON.parse(raw);
       mapNetworkData = {
         odps: Array.isArray(parsed.odps) ? parsed.odps : [],
-        pelanggans: Array.isArray(parsed.pelanggans) ? parsed.pelanggans : []
+        pelanggans: Array.isArray(parsed.pelanggans) ? parsed.pelanggans : [],
+        dropLines: Array.isArray(parsed.dropLines) ? parsed.dropLines : []
       };
       mapOdpCoordMap.clear();
       mapNetworkData.odps.forEach(o => {
@@ -235,7 +236,8 @@ async function syncMapNetworkFromSupabase() {
         });
         mapNetworkData = {
           odps: parsed.odps,
-          pelanggans: parsed.pelanggans
+          pelanggans: parsed.pelanggans,
+          dropLines: Array.isArray(parsed.dropLines) ? parsed.dropLines : []
         };
         mapOdpCoordMap.clear();
         mapNetworkData.odps.forEach(o => {
@@ -1459,6 +1461,142 @@ function matchMapCustomerToClient(sp, clientsList) {
 // FUNGSI UTAMA: EKSEKUSI DETAIL PELANGGAN (CEPAT & TANPA EXCUSES)
 // -------------------------------------------------------------
 
+async function sendOdpDetail(chatId, odp) {
+  const session = userSessions.get(chatId) || {};
+  session.isBusy = true;
+  userSessions.set(chatId, session);
+
+  try {
+    await sendMessage(chatId, `⏳ Mohon tunggu sebentar, sedang mengecek ODP <b>${odp.name}</b>...`);
+    await refreshClientsCache(true);
+
+    const dropLines = Array.isArray(mapNetworkData.dropLines) ? mapNetworkData.dropLines : [];
+    const mapPelanggans = Array.isArray(mapNetworkData.pelanggans) ? mapNetworkData.pelanggans : [];
+    const odpLat = Number(odp.lat);
+    const odpLng = Number(odp.lng);
+
+    const distMeters = (lat1, lng1, lat2, lng2) => {
+      const dLat = (lat2 - lat1) * 111320;
+      const dLng = (lng2 - lng1) * 111320 * Math.cos(lat1 * Math.PI / 180);
+      return Math.sqrt(dLat * dLat + dLng * dLng);
+    };
+
+    const connectedCustomers = [];
+    const seenKeys = new Set();
+
+    if (Number.isFinite(odpLat) && Number.isFinite(odpLng)) {
+      for (const line of dropLines) {
+        const coords = Array.isArray(line.coords) ? line.coords : [];
+        if (coords.length < 2) continue;
+        const first = coords[0];
+        const last = coords[coords.length - 1];
+        const dFirst = distMeters(odpLat, odpLng, Number(first[0]), Number(first[1]));
+        const dLast = distMeters(odpLat, odpLng, Number(last[0]), Number(last[1]));
+
+        let otherEnd = null;
+        if (dFirst <= 25) otherEnd = last;
+        else if (dLast <= 25) otherEnd = first;
+        if (!otherEnd) continue;
+
+        let bestCust = null;
+        let bestDist = 30;
+        for (const p of mapPelanggans) {
+          const pLat = Number(p.lat);
+          const pLng = Number(p.lng);
+          if (!Number.isFinite(pLat) || !Number.isFinite(pLng)) continue;
+          const d = distMeters(Number(otherEnd[0]), Number(otherEnd[1]), pLat, pLng);
+          if (d < bestDist) {
+            bestDist = d;
+            bestCust = p;
+          }
+        }
+
+        if (!bestCust && line.name) {
+          const ln = String(line.name).trim().toLowerCase();
+          bestCust = mapPelanggans.find(p =>
+            String(p.nama || '').trim().toLowerCase() === ln ||
+            String(p.id || '').trim().toLowerCase() === ln
+          ) || { id: line.name, nama: line.name };
+        }
+
+        if (bestCust) {
+          const key = String(bestCust.id || bestCust.nama || '').toLowerCase();
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            connectedCustomers.push(bestCust);
+          }
+        }
+      }
+    }
+
+    let onlineCount = 0;
+    let offlineCount = 0;
+    const rows = connectedCustomers.map((mc, idx) => {
+      const mcId = String(mc.id || '').trim().toLowerCase();
+      const mcName = String(mc.nama || '').trim().toLowerCase();
+      const live = cachedClients.find(c => {
+        const u = String(c.pppoe_user || '').trim().toLowerCase();
+        const n = String(c.name || '').trim().toLowerCase();
+        return (mcId && (u === mcId || u.includes(mcId))) || (mcName && (n === mcName || u.includes(mcName)));
+      });
+
+      const custName = mc.nama || live?.name || live?.pppoe_user || 'Tanpa Nama';
+      const custId = mc.id || live?.pppoe_user || '-';
+      const isOnline = live ? isClientOnline(live) : false;
+      if (isOnline) onlineCount++; else offlineCount++;
+
+      const statusIcon = isOnline ? '🟢 Online' : '🔴 Offline';
+      let lastOnlineInfo = '';
+      if (isOnline) {
+        lastOnlineInfo = live?.uptime && live.uptime !== '-' ? `Uptime: ${live.uptime}` : 'Aktif';
+      } else {
+        const lastOut = live?.last_logged_out || live?.last_seen || '';
+        lastOnlineInfo = lastOut && lastOut !== '-' ? `Terakhir Online: ${lastOut}` : 'Terakhir Online: -';
+      }
+
+      const rxRaw = live?.optical?.rx_power ?? live?.rx_power;
+      const rxNum = parseFloat(rxRaw);
+      const redamanStr = Number.isFinite(rxNum) ? `${rxNum.toFixed(2)} dBm` : '-';
+
+      return `${idx + 1}. <b>${custName}</b> | ID: <code>${custId}</code>\n` +
+        `   • Status: ${statusIcon} | ${lastOnlineInfo}\n` +
+        `   • Redaman: <code>${redamanStr}</code>`;
+    });
+
+    const hasCoords = Number.isFinite(odpLat) && Number.isFinite(odpLng);
+    const header =
+      `📡 <b>DETAIL ODP: ${odp.name}</b>\n` +
+      (odp.desa ? `🏘️ Wilayah: ${odp.desa}\n` : '') +
+      `👥 Pelanggan Terhubung (Dropcore): <b>${connectedCustomers.length}</b> (🟢 ${onlineCount} Online | 🔴 ${offlineCount} Offline)\n\n`;
+
+    const body = rows.length > 0
+      ? rows.join('\n')
+      : '<i>Tidak ada pelanggan dengan dropcore yang terhubung ke ODP ini.</i>';
+
+    const fullMsg = header + body;
+    const replyMarkup = {
+      inline_keyboard: []
+    };
+    if (hasCoords) {
+      const odpMapUrl = `${MAP_WEB_URL}?view=map&lat=${odpLat}&lng=${odpLng}&name=${encodeURIComponent(odp.name)}`;
+      replyMarkup.inline_keyboard.push([{ text: '📍 Lihat Map ODP', web_app: { url: odpMapUrl } }]);
+    }
+    replyMarkup.inline_keyboard.push([{ text: '🔄 Cek ODP Lagi', callback_data: 'start_odp_search' }]);
+    replyMarkup.inline_keyboard.push([{ text: '🔍 Cari Pelanggan', callback_data: 'start_search' }]);
+
+    if (fullMsg.length <= 4000) {
+      await sendMessage(chatId, fullMsg, replyMarkup);
+    } else {
+      await sendMessage(chatId, fullMsg.slice(0, 3950) + '\n\n<i>... (daftar terpotong karena batas pesan Telegram)</i>', replyMarkup);
+    }
+  } catch (err) {
+    console.error('[ODP DETAIL ERROR]:', err.message);
+    await sendMessage(chatId, `❌ Gagal mengambil detail ODP: ${err.message}`);
+  } finally {
+    userSessions.set(chatId, { step: 'IDLE', matches: [], isBusy: false });
+  }
+}
+
 async function sendCustomerDetail(chatId, client) {
   const session = userSessions.get(chatId) || {};
   session.isBusy = true;
@@ -1961,7 +2099,7 @@ async function sendCustomerDetail(chatId, client) {
     await sendMessage(
       chatId,
       `⚠️ Terjadi kendala saat membaca data pelanggan. Silakan klik tombol di bawah untuk mencoba lagi:`,
-      { inline_keyboard: [[{ text: '🔍 Cari Pelanggan', callback_data: 'start_search' }]] }
+      { inline_keyboard: [[{ text: '🔍 Cari Pelanggan', callback_data: 'start_search' }, { text: '📡 Cek ODP', callback_data: 'start_odp_search' }]] }
     );
   } finally {
     // Selesai: Tutup sesi progres
@@ -2308,7 +2446,10 @@ async function handleIncomingMessage(msg) {
       `Duh senengnya disamperin abang.. 🥰 Monica siap nemenin abang cek redaman, intip status router, sampai nyariin lokasi pelanggan biar abang nggak capek di lapangan!\n\n` +
       `Mau cari pelanggan siapa nih bang? Yuk klik tombol manja di bawah ini yaa~ 👇💋`,
       {
-        inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }]]
+        inline_keyboard: [
+          [{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }],
+          [{ text: '📡 Cek ODP', callback_data: 'start_odp_search' }]
+        ]
       }
     );
     return;
@@ -2344,7 +2485,7 @@ async function handleIncomingMessage(msg) {
 
     // Di japri: sertakan tombol cari pelanggan
     await sendMessage(chatId, aiReply, {
-      inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }]]
+      inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }], [{ text: '📡 Cek ODP', callback_data: 'start_odp_search' }]]
     });
     return;
   }
@@ -2355,6 +2496,52 @@ async function handleIncomingMessage(msg) {
     userSessions.set(chatId, { step: 'IDLE', matches: [], isBusy: false });
     return;
   }
+  if (session.step === 'AWAITING_ODP_QUERY') {
+    const query = text.trim().toLowerCase();
+    if (query.length < 2) {
+      await sendMessage(chatId, `⚠️ Abang, masukkan minimal 2 karakter kode/nama ODP ya.`);
+      return;
+    }
+    userSessions.set(chatId, { step: 'IDLE', matches: [], isBusy: true });
+    const cleanQ = query.replace(/[^a-z0-9]/gi, '');
+    const odps = Array.isArray(mapNetworkData.odps) ? mapNetworkData.odps : [];
+    const matches = odps.filter(o => {
+      const name = String(o.name || '').toLowerCase();
+      const cleanName = name.replace(/[^a-z0-9]/gi, '');
+      return name.includes(query) || (cleanQ && cleanName.includes(cleanQ));
+    });
+
+    if (matches.length === 0) {
+      userSessions.set(chatId, { step: 'IDLE', matches: [], isBusy: false });
+      await sendMessage(chatId, `❌ ODP dengan kata kunci <b>"${text}"</b> tidak ditemukan di data map.`, {
+        inline_keyboard: [
+          [{ text: '🔄 Cek ODP Lagi', callback_data: 'start_odp_search' }],
+          [{ text: '🔍 Cari Pelanggan', callback_data: 'start_search' }]
+        ]
+      });
+      return;
+    }
+
+    if (matches.length === 1) {
+      await sendOdpDetail(chatId, matches[0]);
+      return;
+    }
+
+    const topMatches = matches.slice(0, 10);
+    userSessions.set(chatId, { step: 'AWAITING_CHOICE', matches: topMatches, isBusy: false });
+    const buttons = topMatches.map((o, idx) => ([{
+      text: `📡 ${o.name}${o.desa ? ` (${o.desa})` : ''}`,
+      callback_data: `odp_sel:${idx}`
+    }]));
+    buttons.push([{ text: '🔄 Cek ODP Lagi', callback_data: 'start_odp_search' }]);
+    await sendMessage(
+      chatId,
+      `📡 Ditemukan <b>${matches.length}</b> ODP yang cocok. Pilih salah satu ya bang:`,
+      { inline_keyboard: buttons }
+    );
+    return;
+  }
+
   if (session.step === 'AWAITING_QUERY') {
     const query = text.toLowerCase();
     if (query.length < 2) {
@@ -2681,6 +2868,43 @@ async function handleCallbackQuery(cb) {
   }
 
   try {
+    if (data === 'start_odp_search') {
+      const now = Date.now();
+      const lastAction = userLastCallbackTime.get(chatId) || 0;
+      const currentSession = userSessions.get(chatId);
+      if (now - lastAction < 2000 || (currentSession && currentSession.step === 'AWAITING_ODP_QUERY')) {
+        return;
+      }
+      userLastCallbackTime.set(chatId, now);
+      userSessions.set(chatId, { step: 'AWAITING_ODP_QUERY', matches: [], isBusy: false });
+      await sendMessage(
+        chatId,
+        `📡 <b>Cek ODP Bareng Monica</b>\n\nKetik nama atau kode ODP yang mau dicek ya bang (contoh: <code>ODP-KT-035/001</code> atau <code>KT-035</code>):`
+      );
+      return;
+    }
+
+    if (data.startsWith('odp_sel:')) {
+      const now = Date.now();
+      const lastAction = userLastCallbackTime.get(chatId) || 0;
+      if (now - lastAction < 2000) return;
+      userLastCallbackTime.set(chatId, now);
+
+      const index = parseInt(data.split(':')[1], 10);
+      const session = userSessions.get(chatId);
+      if (session && session.matches && session.matches[index]) {
+        const selectedOdp = session.matches[index];
+        userSessions.set(chatId, { step: 'IDLE', matches: [], isBusy: true });
+        await sendOdpDetail(chatId, selectedOdp);
+        return;
+      } else {
+        await sendMessage(chatId, `Yuk klik tombol di bawah buat cek ODP lagi ya bang:`, {
+          inline_keyboard: [[{ text: '📡 Cek ODP', callback_data: 'start_odp_search' }]]
+        });
+        return;
+      }
+    }
+
     // 1. KLIK TOMBOL "CARI PELANGGAN" / "CARI ULANG" -> Buka jendela input teks
     if (data === 'start_search') {
       const now = Date.now();
@@ -2724,7 +2948,7 @@ async function handleCallbackQuery(cb) {
         return;
       } else {
         await sendMessage(chatId, `Yuk klik tombol di bawah buat cari pelanggan bareng Monica lagi ya bang: 👇💋`, {
-          inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }]]
+          inline_keyboard: [[{ text: '\uD83D\uDD0D Cari Pelanggan Bareng Monica \u2728', callback_data: 'start_search' }], [{ text: '📡 Cek ODP', callback_data: 'start_odp_search' }]]
         });
         return;
       }
