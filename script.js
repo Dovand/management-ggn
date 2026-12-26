@@ -2621,7 +2621,7 @@ function renderDashboard() {
             <td style="color:#000000; font-weight:400;">${t.ticketid}</td>
             <td>${(jenisTiket === 'PROJECT') ? (t.kodePelanggan && t.kodePelanggan !== '-' ? t.kodePelanggan : (t.customer && t.customer !== '-' ? t.customer : '-')) : ((jenisTiket === 'GAMAS' || jenisTiket === 'LAINNYA') ? '-' : extractCustomerName(t.customer, t.kodePelanggan))}</td>
             <td>${odpPelanggan}</td>   <!-- ✅ KOLOM ODP BARU -->
-            <td>${t.wilayah || '-'}</td>
+            <td>${t.wilayahpelanggan || t.wilayah || '-'}</td>
             <td>${t.jenistiket === 'PSB' ? '-' : (t.jenisgangguan || '-')}</td>
             <td class="dash-ttr-cell" data-ticket-id="${t.id}">${ttrDisplay}</td>
             <td>${(t.technicians || []).join(', ') || '-'}</td>
@@ -7164,7 +7164,7 @@ function viewStatFilter(filterType) {
             <td style="color:#000000; font-weight:400;">${t.ticketid}</td>
             <td>${(jenisTiket === 'PROJECT') ? (t.kodePelanggan && t.kodePelanggan !== '-' ? t.kodePelanggan : (t.customer && t.customer !== '-' ? t.customer : '-')) : ((jenisTiket === 'GAMAS' || jenisTiket === 'LAINNYA') ? '-' : extractCustomerName(t.customer, t.kodePelanggan))}</td>
             <td>${t.odp || t.odpPelanggan || '-'}</td>
-            <td>${t.wilayah || '-'}</td>
+            <td>${t.wilayahpelanggan || t.wilayah || '-'}</td>
             <td>${t.jenistiket === 'PSB' ? '-' : (t.jenisgangguan || '-')}</td>
             <td class="dash-ttr-cell" data-ticket-id="${t.id}">${ttrDisplay}</td>
             <td>${(t.technicians || []).join(', ') || '-'}</td>
