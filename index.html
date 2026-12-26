@@ -2,7 +2,8 @@
 <html lang="id">
 
 <head>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Great+Vibes&display=swap"
+        rel="stylesheet">
     <!-- ANTI KEDIP & BLOKIR AUTO-REFRESH DARI LIVE SERVER -->
     <script>
         (function () {
@@ -46,7 +47,7 @@
     <title>NOC MAHAWIRA GRUP</title>
     <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/headset.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261208-2">
+    <link rel="stylesheet" href="style.css?v=20261224-1">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -605,24 +606,29 @@
             #loginPage {
                 padding: 16px !important;
             }
+
             #loginPage .login-container {
                 width: 100% !important;
                 max-width: 360px !important;
                 padding: 24px 18px !important;
                 border-radius: 18px !important;
             }
+
             #loginPage .xmas-badge-pill {
                 font-size: 16px !important;
                 padding: 5px 14px !important;
             }
+
             #loginPage .logo h1 {
                 font-size: 20px !important;
                 letter-spacing: 1.2px !important;
             }
+
             #loginPage .form-group input {
                 font-size: 14px !important;
                 padding: 10px 12px !important;
             }
+
             #loginPage .btn-login {
                 font-size: 14px !important;
                 padding: 11px !important;
@@ -1237,7 +1243,8 @@
                         <i class="fas fa-clock" style="color:#2563eb;"></i> Tiket Terbaru <span
                             style="font-weight:400;color:#5b6e89;font-size:13px;" id="dashTicketCount">0 tiket</span>
                     </div>
-                    <div style="position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;">
+                    <div
+                        style="position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;">
                         <button class="btn btn-primary btn-sm" onclick="openTicketModalFromStat()"
                             style="padding:4px 16px;background:#2563eb;color:white;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:12px;">
                             <i class="fas fa-plus"></i> Buat Tiket
@@ -1259,6 +1266,7 @@
                                 <th>Tiket</th>
                                 <th>Customer</th>
                                 <th>ODP</th> <!-- ✅ TAMBAHKAN INI -->
+                                <th>Wilayah</th>
                                 <th>Jenis Gangguan</th>
                                 <th>TTR</th>
                                 <th>Teknisi</th>
@@ -5015,6 +5023,11 @@
                             title="Upload & Preview file Google Earth (.kml atau .kmz) di peta sebelum simpan">
                             <i class="fas fa-file-import" style="color:#16a34a;"></i> Import KML/KMZ
                         </button>
+                        <button class="gis-tool-btn" onclick="window.gisExportExcelModal()"
+                            style="background:#ecfdf5; border-color:#6ee7b7; color:#047857; font-weight:700;"
+                            title="Download data Pelanggan, ODP, atau ODC beserta tagging lokasi ke Excel">
+                            <i class="fas fa-file-excel" style="color:#059669;"></i> Export Excel
+                        </button>
                         <input type="file" id="gisKmlFileInput" accept=".kml,.kmz" style="display:none;"
                             onchange="window.gisHandleFileImport(event)">
 
@@ -5837,13 +5850,13 @@
                         <div style="margin-bottom:12px;">
                             <label
                                 style="display:block; font-size:12px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
-                                <i class="fas fa-network-wired" style="color:#2563eb; margin-right:6px; font-size:11px;"></i>
+                                <i class="fas fa-network-wired"
+                                    style="color:#2563eb; margin-right:6px; font-size:11px;"></i>
                                 Nama ODC <span style="color:#dc2626;">*</span>
                             </label>
                             <input type="text" id="pelabelanOdc" placeholder="Contoh: ODC-KT-021"
                                 style="width:100%; padding:12px 16px; border:2px solid #e2e8f0; border-radius:14px; font-size:14px; background:white; outline:none; font-weight:500; color:#0b1a33;"
-                                onfocus="this.style.borderColor='#2563eb'"
-                                onblur="this.style.borderColor='#e2e8f0'">
+                                onfocus="this.style.borderColor='#2563eb'" onblur="this.style.borderColor='#e2e8f0'">
                         </div>
                         <div>
                             <label
@@ -5852,7 +5865,8 @@
                                 List ODP (Validasi / Pelabelan Ulang) <span style="color:#dc2626;">*</span>
                             </label>
                             <div style="display:flex; gap:8px; margin-bottom:8px;">
-                                <input type="text" id="pelabelanOdpInput" placeholder="Ketik nama ODP lalu klik + Tambah (bisa lebih dari 10, atau pisah koma)"
+                                <input type="text" id="pelabelanOdpInput"
+                                    placeholder="Ketik nama ODP lalu klik + Tambah (bisa lebih dari 10, atau pisah koma)"
                                     onkeydown="if(event.key==='Enter'){event.preventDefault(); addPelabelanOdp();}"
                                     style="flex:1; padding:10px 14px; border:2px solid #e2e8f0; border-radius:12px; font-size:13px; background:white; outline:none; font-weight:500; color:#0b1a33;"
                                     onfocus="this.style.borderColor='#2563eb'"
@@ -5866,6 +5880,7 @@
                                 style="min-height:48px; max-height:180px; overflow-y:auto; padding:10px; border:2px dashed #cbd5e1; border-radius:12px; background:#f8fafc; display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start;">
                                 <span style="color:#94a3b8; font-size:12px;">Belum ada ODP ditambahkan</span>
                             </div>
+                            <input type="hidden" id="pelabelanOdpList" value="">
                         </div>
                     </div>
                     <div id="odpTerimbasGroup" style="display:none; grid-column:1/3;">
@@ -5941,40 +5956,54 @@
     </div> <!-- PENUTUP modal -->
 
     <!-- MODAL IMPORT CHAT WA -->
-    <div id="waImportModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-        <div style="background:#fff;border-radius:16px;width:100%;max-width:960px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 22px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;">
+    <div id="waImportModal" class="modal"
+        style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div
+            style="background:#fff;border-radius:16px;width:100%;max-width:960px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;">
+            <div
+                style="display:flex;justify-content:space-between;align-items:center;padding:16px 22px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;">
                 <div style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;">
                     <i class="fab fa-whatsapp" style="font-size:20px;"></i> Import &amp; Diff List Gangguan WA
                 </div>
-                <button onclick="closeWaImportModal()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;">&times;</button>
+                <button onclick="closeWaImportModal()"
+                    style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;">&times;</button>
             </div>
             <div style="padding:18px 22px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px;">
-                <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
-                    Paste list terbaru dari grup WA (walaupun admin kirim ulang seluruh list). Sistem otomatis memisahkan <b>Wilayah</b>, <b>Nama</b>, <b>Keluhan/Catatan</b>, mencocokkan ke <b>Database Pelanggan</b>, dan menyaring mana yang <b>BARU</b> vs <b>SUDAH ADA</b>.
+                <div
+                    style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+                    Paste list terbaru dari grup WA (walaupun admin kirim ulang seluruh list). Sistem otomatis
+                    memisahkan <b>Wilayah</b>, <b>Nama</b>, <b>Keluhan/Catatan</b>, mencocokkan ke <b>Database
+                        Pelanggan</b>, dan menyaring mana yang <b>BARU</b> vs <b>SUDAH ADA</b>.
                 </div>
                 <div>
-                    <label style="font-size:12px;font-weight:700;color:#1e293b;display:block;margin-bottom:6px;">Paste Chat WA Terbaru:</label>
-                    <textarea id="waRawInput" rows="7" placeholder="Contoh:&#10;List gangguan baru :&#10;*Kbg*&#10;1. Toni (mau cabut orang e)&#10;2. Abdul Ghofur"
+                    <label style="font-size:12px;font-weight:700;color:#1e293b;display:block;margin-bottom:6px;">Paste
+                        Chat WA Terbaru:</label>
+                    <textarea id="waRawInput" rows="7"
+                        placeholder="Contoh:&#10;List gangguan baru :&#10;*Kbg*&#10;1. Toni (mau cabut orang e)&#10;2. Abdul Ghofur"
                         style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-family:monospace;resize:vertical;box-sizing:border-box;"></textarea>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
                     <div style="display:flex;gap:8px;align-items:center;">
-                        <button type="button" onclick="parseWaChatInput()" style="padding:8px 18px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
+                        <button type="button" onclick="parseWaChatInput()"
+                            style="padding:8px 18px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">
                             <i class="fas fa-magic"></i> Analisis &amp; Cek Duplikat
                         </button>
-                        <button type="button" onclick="document.getElementById('waRawInput').value='';document.getElementById('waPreviewWrap').style.display='none';" style="padding:8px 12px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">
+                        <button type="button"
+                            onclick="document.getElementById('waRawInput').value='';document.getElementById('waPreviewWrap').style.display='none';"
+                            style="padding:8px 12px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">
                             Bersihkan
                         </button>
                     </div>
                     <div id="waParseSummary" style="font-size:12px;font-weight:600;color:#334155;"></div>
                 </div>
-                <div id="waPreviewWrap" style="display:none;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+                <div id="waPreviewWrap"
+                    style="display:none;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
                     <div style="max-height:300px;overflow:auto;">
                         <table style="width:100%;border-collapse:collapse;font-size:12px;">
                             <thead style="background:#f1f5f9;position:sticky;top:0;z-index:2;">
                                 <tr>
-                                    <th style="padding:8px;text-align:center;width:36px;"><input type="checkbox" id="waCheckAll" onchange="toggleAllWaRows(this.checked)"></th>
+                                    <th style="padding:8px;text-align:center;width:36px;"><input type="checkbox"
+                                            id="waCheckAll" onchange="toggleAllWaRows(this.checked)"></th>
                                     <th style="padding:8px;text-align:left;">Diff</th>
                                     <th style="padding:8px;text-align:left;">Jenis</th>
                                     <th style="padding:8px;text-align:left;">Wilayah</th>
@@ -5988,11 +6017,15 @@
                     </div>
                 </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-top:1px solid #e2e8f0;background:#f8fafc;">
-                <span style="font-size:12px;color:#64748b;">Tiket baru dibuat dengan status <b>Open</b> (durasi default 24 jam, teknisi bisa di-assign menyusul).</span>
+            <div
+                style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-top:1px solid #e2e8f0;background:#f8fafc;">
+                <span style="font-size:12px;color:#64748b;">Tiket baru dibuat dengan status <b>Open</b> (durasi default
+                    24 jam, teknisi bisa di-assign menyusul).</span>
                 <div style="display:flex;gap:10px;">
-                    <button type="button" onclick="closeWaImportModal()" style="padding:9px 20px;background:#e2e8f0;color:#334155;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Batal</button>
-                    <button type="button" id="btnSaveWaImport" onclick="saveWaImportedTickets()" style="padding:9px 22px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:none;">
+                    <button type="button" onclick="closeWaImportModal()"
+                        style="padding:9px 20px;background:#e2e8f0;color:#334155;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Batal</button>
+                    <button type="button" id="btnSaveWaImport" onclick="saveWaImportedTickets()"
+                        style="padding:9px 22px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;display:none;">
                         <i class="fas fa-save"></i> Simpan Terpilih
                     </button>
                 </div>
