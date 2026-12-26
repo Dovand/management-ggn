@@ -160,19 +160,7 @@
   function openBbmTab(url) {
     const win = window.open(url, '_blank');
     if (!win || win.closed || typeof win.closed === 'undefined') {
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          icon: 'info',
-          title: 'Buka Halaman Cetak',
-          html: `Browser menahan tab baru otomatis. Klik tombol di bawah untuk membuka:<br><br>
-            <a href="${url}" target="_blank" onclick="Swal.close()" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-right:8px;">Buka di Tab Baru</a>
-            <button type="button" onclick="window.location.href='${url}'" style="padding:10px 18px;background:#475569;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Buka di Tab Ini</button>`,
-          showConfirmButton: false,
-          showCloseButton: true
-        });
-      } else {
-        window.location.href = url;
-      }
+      window.location.href = url;
     }
   }
 
