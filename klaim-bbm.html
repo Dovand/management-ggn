@@ -837,7 +837,7 @@ async function initKlaimBBM() {
   // ==========================================================
   if (mode === 'induk') {
     document.getElementById('badgeMode').innerHTML = '<i class="fas fa-layer-group"></i> View Induk (Semua Tim)';
-    const stored = sessionStorage.getItem('klaim_bbm_induk_data');
+    const stored = sessionStorage.getItem('klaim_bbm_induk_data') || localStorage.getItem('klaim_bbm_induk_data');
     if (!stored) {
       document.getElementById('sheetsContainer').innerHTML = `
         <div style="background:white;padding:40px;border-radius:12px;text-align:center;max-width:500px;margin:40px auto;color:#64748b;">

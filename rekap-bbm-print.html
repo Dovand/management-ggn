@@ -1714,7 +1714,7 @@
 
     async function initData() {
       try {
-        const raw = sessionStorage.getItem('rekap_bbm_print_data');
+        const raw = sessionStorage.getItem('rekap_bbm_print_data') || localStorage.getItem('rekap_bbm_print_data');
         if (raw) {
           const parsed = JSON.parse(raw);
           bbmData = parsed.rows || [];

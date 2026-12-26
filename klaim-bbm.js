@@ -157,11 +157,31 @@
     return 'R2';
   }
 
+  function openBbmTab(url) {
+    const win = window.open(url, '_blank');
+    if (!win || win.closed || typeof win.closed === 'undefined') {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'info',
+          title: 'Buka Halaman Cetak',
+          html: `Browser menahan tab baru otomatis. Klik tombol di bawah untuk membuka:<br><br>
+            <a href="${url}" target="_blank" onclick="Swal.close()" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#fff;border-radius:8px;font-weight:700;text-decoration:none;margin-right:8px;">Buka di Tab Baru</a>
+            <button type="button" onclick="window.location.href='${url}'" style="padding:10px 18px;background:#475569;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Buka di Tab Ini</button>`,
+          showConfirmButton: false,
+          showCloseButton: true
+        });
+      } else {
+        window.location.href = url;
+      }
+    }
+  }
+
   // ============================================================
   // VIEW INDUK KLAIM BBM (SEMUA TIM / FORM SEKALIGUS)
   // ============================================================
   function openKlaimBBMInduk(e) {
     if (e && e.preventDefault) e.preventDefault();
+    try {
     const rekapBody = document.getElementById('rekapBody');
     if (!rekapBody) return;
 
@@ -237,8 +257,18 @@
       groups: payload
     };
 
-    sessionStorage.setItem('klaim_bbm_induk_data', JSON.stringify(dataObj));
-    window.open('klaim-bbm.html?mode=induk', '_blank');
+    const jsonStr = JSON.stringify(dataObj);
+    sessionStorage.setItem('klaim_bbm_induk_data', jsonStr);
+    try { localStorage.setItem('klaim_bbm_induk_data', jsonStr); } catch (err) {}
+    openBbmTab('klaim-bbm.html?mode=induk');
+    } catch (err) {
+      console.error('Error openKlaimBBMInduk:', err);
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ icon: 'error', title: 'Gagal Membuka View Nota', text: err.message || String(err) });
+      } else {
+        alert('Gagal Membuka View Nota: ' + (err.message || String(err)));
+      }
+    }
   }
 
   window.openKlaimBBMInduk = openKlaimBBMInduk;
@@ -249,6 +279,7 @@
   // ============================================================
   function openPrintRekapBBM(e) {
     if (e && e.preventDefault) e.preventDefault();
+    try {
 
     const dateFrom = document.getElementById('rekapDate')?.value || '';
     const dateTo   = document.getElementById('rekapDateTo')?.value || '';
@@ -457,8 +488,18 @@
       totalTickets: filtered.length
     };
 
-    sessionStorage.setItem('rekap_bbm_print_data', JSON.stringify(payload));
-    window.open('rekap-bbm-print.html?v=20261203-1', '_blank');
+    const payloadStr = JSON.stringify(payload);
+    sessionStorage.setItem('rekap_bbm_print_data', payloadStr);
+    try { localStorage.setItem('rekap_bbm_print_data', payloadStr); } catch (err) {}
+    openBbmTab('rekap-bbm-print.html?v=20261226-1');
+    } catch (err) {
+      console.error('Error openPrintRekapBBM:', err);
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ icon: 'error', title: 'Gagal Membuka Print Pencairan BBM', text: err.message || String(err) });
+      } else {
+        alert('Gagal Membuka Print Pencairan BBM: ' + (err.message || String(err)));
+      }
+    }
   }
 
   window.openPrintRekapBBM = openPrintRekapBBM;
