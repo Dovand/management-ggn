@@ -10556,7 +10556,7 @@ async function closeticket(docId) {
     let odpTerimbas = ticket.odp_terimbas || '';
 
     var jenisTiket = ticket.jenistiket || '';
-    var isSkipJenisPerbaikan = (jenisTiket === 'PSB' || jenisTiket === 'PROJECT' || jenisTiket === 'LAINNYA' || jenisTiket === 'MIGRASI');
+    var isSkipJenisPerbaikan = (jenisTiket === 'PSB' || jenisTiket === 'PROJECT' || jenisTiket === 'LAINNYA' || jenisTiket === 'MIGRASI' || jenisTiket === 'PELABELAN & VALIDASI');
 
     // Ambil daftar barang dari inventaris (untuk GGN & GAMAS)
     let inventoryList = [];
@@ -15260,6 +15260,19 @@ window.getTicketTechVehicle = function (ticketId, techName) {
     // Fallback 2: Jika pernah diset per-tiket
     const ticketOnly = localStorage.getItem('ticket_vehicle_' + cleanTicket);
     if (ticketOnly) return ticketOnly.toUpperCase();
+
+    // Default: R4 jika tiket GAMAS dengan jumlah teknisi >= 5 (5-6 orang)
+    if (typeof tickets !== 'undefined' && Array.isArray(tickets)) {
+        const matchedTicket = tickets.find(t => String(t.ticketid || t.ticketId || '').trim() === cleanTicket);
+        if (matchedTicket && String(matchedTicket.jenistiket || '').toUpperCase() === 'GAMAS') {
+            const validTechs = Array.isArray(matchedTicket.technicians)
+                ? matchedTicket.technicians.filter(n => typeof INVALID_TECH_NAMES !== 'undefined' ? !INVALID_TECH_NAMES.includes(n) : Boolean(n))
+                : [];
+            if (validTechs.length >= 5) {
+                return 'R4';
+            }
+        }
+    }
 
     // Default: R2 (Motor)
     return 'R2';
